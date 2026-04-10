@@ -1,0 +1,675 @@
+// pages/index.js
+import { useState } from "react";
+import Head from "next/head";
+import { INDUSTRIES, STATES } from "../lib/industries";
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+const fmt = (n) => new Intl.NumberFormat("en-IN").format(Math.round(n));
+
+// ── Gap colour grading ─────────────────────────────────────────────────────
+// ratio = realWageP50 / dwi.monthly
+//   ratio >= 1.5  → wages way above DWI → blue  "WAGES STRONG"
+//   ratio >= 1.0  → wages above/at DWI  → green "MEETS STANDARD"
+//   ratio >= 0.75 → wages a little low  → orange "DIGNITY GAP"
+//   ratio <  0.75 → wages far below DWI → red   "DIGNITY CRISIS"
+function gapConfig(ratio, severity) {
+  // dignity_crisis verdict always overrides to red regardless of ratio
+  if (severity === "critical") {
+    return { bg:"#FEF2F0", border:"#B33A2A", text:"#B33A2A", badge:"#B33A2A", label:"DIGNITY CRISIS", icon:"⚠" };
+  }
+  if (severity === "anomaly") {
+    return { bg:"#F5F0FA", border:"#7B52AB", text:"#4A2A80", badge:"#7B52AB", label:"CHECK DATA", icon:"?" };
+  }
+  if (severity === "underestimate") {
+    return { bg:"#EEF3F8", border:"#1A4F7A", text:"#0F2336", badge:"#1A4F7A", label:"WAGES STRONG", icon:"↑" };
+  }
+  // For gap / match / surplus — grade by ratio
+  if (ratio >= 1.5) {
+    return { bg:"#EEF3F8", border:"#1A4F7A", text:"#0F2336", badge:"#1A4F7A", label:"WAGES STRONG", icon:"↑" };
+  }
+  if (ratio >= 1.0) {
+    return { bg:"#F0F9F6", border:"#0E7C69", text:"#0A5C4D", badge:"#0E7C69", label:"MEETS STANDARD", icon:"✓" };
+  }
+  if (ratio >= 0.75) {
+    return { bg:"#FFF8EC", border:"#C47E17", text:"#8A5600", badge:"#C47E17", label:"DIGNITY GAP", icon:"↕" };
+  }
+  return { bg:"#FEF2F0", border:"#B33A2A", text:"#B33A2A", badge:"#B33A2A", label:"DIGNITY CRISIS", icon:"⚠" };
+}
+
+// ── Confidence colour ──────────────────────────────────────────────────────
+// >= 0.88 → green, >= 0.75 → blue, >= 0.60 → orange, < 0.60 → red
+function confidenceColor(conf) {
+  if (conf >= 0.88) return "#0E7C69";
+  if (conf >= 0.75) return "#1A4F7A";
+  if (conf >= 0.60) return "#C47E17";
+  return "#B33A2A";
+}
+
+// ── Gap stat colour (the 4th stat card) ───────────────────────────────────
+function gapCardAccent(ratio) {
+  if (ratio >= 1.5) return "#1A4F7A";   // blue  — wages way above
+  if (ratio >= 1.0) return "#0E7C69";   // green — meets/above
+  if (ratio >= 0.75) return "#C47E17";  // orange — small gap
+  return "#B33A2A";                      // red   — crisis
+}
+
+const MASLOW_META = {
+  food:       { label: "Food & Water",      icon: "🌾", maslow: "Physiological" },
+  energy:     { label: "Energy",            icon: "⚡", maslow: "Physiological" },
+  housing:    { label: "Housing",           icon: "🏠", maslow: "Safety"        },
+  healthcare: { label: "Healthcare",        icon: "🏥", maslow: "Safety"        },
+  transport:  { label: "Transport",         icon: "🚌", maslow: "Safety"        },
+  social:     { label: "Social & Family",   icon: "👨‍👩‍👧", maslow: "Belonging"     },
+  leisure:    { label: "Leisure & Culture", icon: "🎬", maslow: "Esteem"        },
+};
+
+// ── Components ────────────────────────────────────────────────────────────────
+
+function LifestyleBar({ score }) {
+  const pct = (score / 10) * 100;
+  const color = score >= 7 ? "#1A4F7A" : score >= 5 ? "#0E7C69" : score >= 3 ? "#C47E17" : "#B33A2A";
+  return (
+    <div style={{ margin: "8px 0" }}>
+      <div style={{ display:"flex", justifyContent:"space-between", fontSize:12, color:"#6B7F90", marginBottom:4 }}>
+        <span>Basic</span><span>Luxury</span>
+      </div>
+      <div style={{ height:8, background:"#E8EFF5", borderRadius:4, overflow:"hidden" }}>
+        <div style={{ height:"100%", width:`${pct}%`, background:color, borderRadius:4, transition:"width 0.8s ease" }} />
+      </div>
+      <div style={{ display:"flex", justifyContent:"space-between", marginTop:4, fontSize:12 }}>
+        <span style={{ color, fontWeight:600 }}>{score.toFixed(1)} / 10</span>
+      </div>
+    </div>
+  );
+}
+
+function StatCard({ label, value, sub, accent }) {
+  return (
+    <div style={{
+      background:"#fff", border:`1px solid rgba(15,35,54,0.1)`, borderRadius:12,
+      padding:"16px 20px", borderTop:`3px solid ${accent || "#1A4F7A"}`
+    }}>
+      <div style={{ fontSize:11, textTransform:"uppercase", letterSpacing:"0.08em", color:"#6B7F90", marginBottom:6 }}>{label}</div>
+      <div style={{ fontSize:26, fontWeight:600, color:"#0F2336", fontFamily:"'DM Serif Display',serif" }}>{value}</div>
+      {sub && <div style={{ fontSize:12, color:"#6B7F90", marginTop:4 }}>{sub}</div>}
+    </div>
+  );
+}
+
+function CostBar({ label, icon, value, total, maslow }) {
+  const pct = total > 0 ? (value / total) * 100 : 0;
+  const MASLOW_COLORS = { Physiological:"#0E7C69", Safety:"#1A4F7A", Belonging:"#C47E17", Esteem:"#7B52AB" };
+  const color = MASLOW_COLORS[maslow] || "#1A4F7A";
+  return (
+    <div style={{ marginBottom:10 }}>
+      <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:4 }}>
+        <div style={{ display:"flex", alignItems:"center", gap:6 }}>
+          <span style={{ fontSize:14 }}>{icon}</span>
+          <span style={{ fontSize:13, color:"#4A6178" }}>{label}</span>
+          <span style={{ fontSize:10, padding:"1px 6px", borderRadius:8, background:`${color}18`, color, fontWeight:500 }}>{maslow}</span>
+        </div>
+        <span style={{ fontSize:13, fontWeight:500, color:"#0F2336" }}>₹{fmt(value)}</span>
+      </div>
+      <div style={{ height:5, background:"#EEF3F8", borderRadius:3, overflow:"hidden" }}>
+        <div style={{ height:"100%", width:`${pct}%`, background:color, borderRadius:3, transition:"width 0.8s ease" }} />
+      </div>
+    </div>
+  );
+}
+
+function WageComparison({ wages, dwi, unit }) {
+  // Convert all values to the selected unit
+  const HOURLY_DAYS = 26 * 8;
+  const convert = (monthly) => {
+    if (unit === "hourly")   return monthly / HOURLY_DAYS;
+    if (unit === "annually") return monthly * 12;
+    return monthly;
+  };
+  const suffix = unit === "hourly" ? "/hr" : unit === "annually" ? "/yr" : "/mo";
+
+  const bars = [
+    { label: "DWI (Need)", value: convert(dwi.monthly),            color: "#0F2336" },
+    { label: "Min Wage",   value: convert(wages.effectiveMinWage),  color: "#1A4F7A" },
+    { label: "P25 Wage",   value: convert(wages.realWageP25),       color: "#C47E17" },
+    { label: "P50 Wage",   value: convert(wages.realWageP50),       color: "#0E7C69" },
+    { label: "P75 Wage",   value: convert(wages.realWageP75),       color: "#7B52AB" },
+  ];
+  const max = Math.max(...bars.map(b => b.value)) * 1.1;
+
+  return (
+    <div style={{ marginTop:8 }}>
+      {bars.map(b => (
+        <div key={b.label} style={{ marginBottom:10 }}>
+          <div style={{ display:"flex", justifyContent:"space-between", fontSize:12, marginBottom:3 }}>
+            <span style={{ color:"#4A6178" }}>{b.label}</span>
+            <span style={{ fontWeight:500, color:"#0F2336" }}>₹{fmt(b.value)}{suffix}</span>
+          </div>
+          <div style={{ height:10, background:"#EEF3F8", borderRadius:5, overflow:"hidden" }}>
+            <div style={{
+              height:"100%", width:`${(b.value/max)*100}%`, background:b.color,
+              borderRadius:5, transition:"width 0.8s ease"
+            }} />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ResultPanel({ result }) {
+  const [unit, setUnit] = useState("monthly");
+
+  const HOURLY_DAYS = 26 * 8;
+  const ratio = result.wages.ratio; // realWageP50 / dwi.monthly
+
+  // Derive gap config from ratio + verdict severity
+  const sev = gapConfig(ratio, result.verdict.severity);
+  const confColor = confidenceColor(result.verdict.confidence);
+
+  // Unit-aware formatters
+  const toUnit = (monthly) => {
+    if (unit === "hourly")   return monthly / HOURLY_DAYS;
+    if (unit === "annually") return monthly * 12;
+    return monthly;
+  };
+  const suffix = unit === "hourly" ? "/hr" : unit === "annually" ? "/yr" : "/mo";
+  const fmtU = (monthly) => `₹${fmt(toUnit(monthly))}${suffix}`;
+
+  // Gap card — show in selected unit, with sign
+  const gapMonthly    = result.dwi.monthly - result.wages.effectiveMinWage;
+  const gapConverted  = toUnit(Math.abs(gapMonthly));
+  const gapLabel      = gapMonthly > 0 ? "Dignity Gap" : "Dignity Surplus";
+  const gapSub        = gapMonthly > 0 ? "DWI above min wage" : "Min wage above DWI";
+  const gapAccent     = gapCardAccent(ratio);
+
+  const industryLabel = INDUSTRIES.find(i => i.value === result.input.industry)?.label || result.input.industry;
+  const stateLabel    = STATES.find(s => s.value === result.input.state)?.label || result.input.state;
+
+  return (
+    <div style={{ animation:"fadeUp 0.4s ease" }}>
+      {/* Verdict Banner */}
+      <div style={{
+        background: sev.bg, border:`1.5px solid ${sev.border}`, borderRadius:14,
+        padding:"20px 24px", marginBottom:24, display:"flex", alignItems:"flex-start", gap:16
+      }}>
+        <div style={{
+          width:40, height:40, borderRadius:"50%", background:sev.border,
+          display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0,
+          fontSize:18, color:"#fff"
+        }}>
+          {sev.icon}
+        </div>
+        <div style={{ flex:1 }}>
+          <div style={{ display:"flex", alignItems:"center", gap:10, flexWrap:"wrap", marginBottom:6 }}>
+            <span style={{
+              fontSize:11, fontWeight:700, letterSpacing:"0.1em", textTransform:"uppercase",
+              color:"#fff", background:sev.badge, padding:"3px 10px", borderRadius:20
+            }}>{sev.label}</span>
+            <span style={{ fontSize:12, color:"#6B7F90" }}>
+              {industryLabel} · {stateLabel} · Family of {result.input.familySize}
+            </span>
+          </div>
+          <p style={{ fontSize:14, color:sev.text, lineHeight:1.6 }}>{result.verdict.policy}</p>
+          {result.wages.informality && (
+            <p style={{ fontSize:13, color:"#B33A2A", marginTop:6, fontWeight:500 }}>
+              ⚠ Informality detected — actual market wages appear below the legal minimum wage
+            </p>
+          )}
+        </div>
+        {/* Confidence score — colour-graded */}
+        <div style={{
+          textAlign:"center", flexShrink:0,
+          padding:"8px 14px", borderRadius:10,
+          background:`${confColor}14`, border:`1px solid ${confColor}40`
+        }}>
+          <div style={{ fontSize:11, color:"#6B7F90", marginBottom:2 }}>Confidence</div>
+          <div style={{ fontSize:22, fontWeight:700, color:confColor }}>
+            {Math.round(result.verdict.confidence * 100)}%
+          </div>
+          <div style={{ fontSize:10, color:confColor, marginTop:1 }}>
+            {result.verdict.confidence >= 0.88 ? "High" :
+             result.verdict.confidence >= 0.75 ? "Good" :
+             result.verdict.confidence >= 0.60 ? "Moderate" : "Low"}
+          </div>
+        </div>
+      </div>
+
+      {/* Unit toggle */}
+      <div style={{ display:"flex", gap:6, marginBottom:20 }}>
+        {["hourly","monthly","annually"].map(u => (
+          <button key={u} onClick={() => setUnit(u)} style={{
+            padding:"6px 16px", borderRadius:20, border:"1px solid",
+            borderColor: unit===u ? "#0F2336" : "rgba(15,35,54,0.15)",
+            background: unit===u ? "#0F2336" : "transparent",
+            color: unit===u ? "#fff" : "#4A6178",
+            fontSize:13, cursor:"pointer", fontFamily:"inherit", fontWeight: unit===u ? 500 : 400,
+            transition:"all 0.2s"
+          }}>
+            {u.charAt(0).toUpperCase() + u.slice(1)}
+          </button>
+        ))}
+      </div>
+
+      {/* Top stat cards — all update with unit */}
+      <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))", gap:14, marginBottom:24 }}>
+        <StatCard
+          label="Dignity Wage (DWI)"
+          value={fmtU(result.dwi.monthly)}
+          sub="Need-based living floor"
+          accent="#0F2336"
+        />
+        <StatCard
+          label="Legal Minimum Wage"
+          value={fmtU(result.wages.effectiveMinWage)}
+          sub={unit === "monthly"
+            ? `₹${fmt(result.wages.effectiveMinWage / HOURLY_DAYS)}/hr`
+            : unit === "hourly"
+            ? `₹${fmt(result.wages.effectiveMinWage)}/mo`
+            : `₹${fmt(result.wages.effectiveMinWage)}/mo`}
+          accent="#1A4F7A"
+        />
+        <StatCard
+          label="Prevailing Wage (P50)"
+          value={fmtU(result.wages.realWageP50)}
+          sub={`Range ${fmtU(result.wages.realWageP25)}–${fmtU(result.wages.realWageP75)}`}
+          accent="#0E7C69"
+        />
+        <StatCard
+          label={gapLabel}
+          value={`₹${fmt(gapConverted)}${suffix}`}
+          sub={gapSub}
+          accent={gapAccent}
+        />
+      </div>
+
+      {/* Two-column detail */}
+      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:20 }}>
+        {/* Cost basket */}
+        <div style={{ background:"#fff", border:"1px solid rgba(15,35,54,0.1)", borderRadius:14, padding:"20px 24px" }}>
+          <div style={{ fontWeight:600, fontSize:14, color:"#0F2336", marginBottom:4 }}>Maslow Cost Basket</div>
+          <div style={{ fontSize:12, color:"#6B7F90", marginBottom:16 }}>Monthly spend for family of {result.input.familySize}</div>
+          {Object.entries(MASLOW_META).map(([key, meta]) => (
+            <CostBar
+              key={key}
+              label={meta.label}
+              icon={meta.icon}
+              value={result.costBasket[key]}
+              total={result.costBasket.totalWithBuffer}
+              maslow={meta.maslow}
+            />
+          ))}
+          <div style={{
+            marginTop:16, paddingTop:12, borderTop:"1px solid rgba(15,35,54,0.1)",
+            display:"flex", justifyContent:"space-between", alignItems:"center"
+          }}>
+            <span style={{ fontSize:13, color:"#4A6178" }}>Total + 15% savings buffer</span>
+            <span style={{ fontSize:16, fontWeight:700, color:"#0F2336" }}>₹{fmt(result.costBasket.totalWithBuffer)}</span>
+          </div>
+        </div>
+
+        {/* Wage comparison — unit-aware */}
+        <div style={{ background:"#fff", border:"1px solid rgba(15,35,54,0.1)", borderRadius:14, padding:"20px 24px" }}>
+          <div style={{ fontWeight:600, fontSize:14, color:"#0F2336", marginBottom:4 }}>Wage Comparison</div>
+          <div style={{ fontSize:12, color:"#6B7F90", marginBottom:16 }}>
+            {unit === "hourly" ? "Hourly INR" : unit === "annually" ? "Annual INR" : "Monthly INR"} — DWI vs market reality
+          </div>
+          <WageComparison wages={result.wages} dwi={result.dwi} unit={unit} />
+
+          <div style={{ marginTop:20, padding:"12px 16px", background:"#F7F9FB", borderRadius:10 }}>
+            <div style={{ fontSize:12, color:"#6B7F90", marginBottom:8 }}>Worker Lifestyle Profile</div>
+            <div style={{ fontSize:13, fontWeight:500, color:"#0F2336", marginBottom:6 }}>
+              {result.lifestyle.tier} · Score {result.lifestyle.score.toFixed(1)} / 10
+            </div>
+            <LifestyleBar score={result.lifestyle.score} />
+          </div>
+
+          <div style={{ marginTop:16, display:"grid", gridTemplateColumns:"1fr 1fr", gap:8 }}>
+            <div style={{ padding:"10px 12px", background:"#F7F9FB", borderRadius:8 }}>
+              <div style={{ fontSize:11, color:"#6B7F90" }}>Real/Cost Ratio</div>
+              <div style={{
+                fontSize:16, fontWeight:600,
+                color: ratio >= 1.5 ? "#1A4F7A" : ratio >= 1.0 ? "#0E7C69" : ratio >= 0.75 ? "#C47E17" : "#B33A2A"
+              }}>{ratio.toFixed(2)}×</div>
+              <div style={{ fontSize:11, color:"#6B7F90" }}>0.85–1.5 = healthy</div>
+            </div>
+            <div style={{ padding:"10px 12px", background:"#F7F9FB", borderRadius:8 }}>
+              <div style={{ fontSize:11, color:"#6B7F90" }}>
+                {unit === "hourly" ? "Hourly DWI" : unit === "annually" ? "Annual DWI" : "Annual DWI"}
+              </div>
+              <div style={{ fontSize:16, fontWeight:600, color:"#0F2336" }}>
+                {unit === "hourly"
+                  ? `₹${fmt(result.dwi.hourly)}/hr`
+                  : `₹${fmt(result.dwi.annual)}/yr`}
+              </div>
+              <div style={{ fontSize:11, color:"#6B7F90" }}>
+                {unit === "hourly" ? "26 days × 8 hrs" : "12 months"}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <style>{`
+        @keyframes fadeUp {
+          from { opacity:0; transform:translateY(16px); }
+          to   { opacity:1; transform:translateY(0); }
+        }
+      `}</style>
+    </div>
+  );
+}
+
+// ── Main Page ─────────────────────────────────────────────────────────────────
+
+export default function Home() {
+  const [industry, setIndustry] = useState("");
+  const [state,    setState]    = useState("");
+  const [family,   setFamily]   = useState("3");
+  const [loading,  setLoading]  = useState(false);
+  const [result,   setResult]   = useState(null);
+  const [error,    setError]    = useState("");
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    if (!industry || !state) { setError("Please select both an industry and a state."); return; }
+    setError(""); setLoading(true); setResult(null);
+    try {
+      const res = await fetch("/api/dwi", {
+        method:"POST",
+        headers:{ "Content-Type":"application/json" },
+        body: JSON.stringify({ industry, state, familySize: parseInt(family) }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Server error");
+      setResult(data);
+    } catch(err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // Group industries
+  const groups = [
+    { label: "Knowledge & Professional", items: INDUSTRIES.filter(i => i.lifestyle >= 7) },
+    { label: "Services & Mid-tier",      items: INDUSTRIES.filter(i => i.lifestyle >= 4 && i.lifestyle < 7) },
+    { label: "Informal & Primary",       items: INDUSTRIES.filter(i => i.lifestyle < 4) },
+  ];
+
+  return (
+    <>
+      <Head>
+        <title>Dignity Wage Index — India</title>
+        <meta name="description" content="Estimate the minimum wage required for a dignified life by industry and location in India" />
+        <link rel="icon" href="/favicon.ico" />
+      </Head>
+
+      {/* Nav */}
+      <nav style={{
+        borderBottom:"1px solid rgba(15,35,54,0.1)", background:"#fff",
+        position:"sticky", top:0, zIndex:100
+      }}>
+        <div className="container" style={{ display:"flex", alignItems:"center", justifyContent:"space-between", height:60 }}>
+          <div style={{ display:"flex", alignItems:"center", gap:10 }}>
+            <div style={{
+              width:32, height:32, background:"#0F2336", borderRadius:8,
+              display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontSize:14, fontWeight:700
+            }}>DW</div>
+            <span style={{ fontFamily:"'DM Serif Display',serif", fontSize:18, color:"#0F2336" }}>
+              Dignity Wage Index
+            </span>
+            <span style={{
+              fontSize:11, padding:"2px 8px", background:"#EEF3F8", color:"#4A6178",
+              borderRadius:10, marginLeft:4, fontWeight:500
+            }}>India · v2</span>
+          </div>
+          <a
+            href="https://github.com"
+            style={{ fontSize:13, color:"#4A6178", textDecoration:"none", display:"flex", alignItems:"center", gap:6 }}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+            </svg>
+            GitHub
+          </a>
+        </div>
+      </nav>
+
+      {/* Hero */}
+      <div style={{ background:"#0F2336", color:"#fff", padding:"56px 0 48px" }}>
+        <div className="container">
+          <div style={{ maxWidth:640 }}>
+            <p style={{ fontSize:12, letterSpacing:"0.12em", textTransform:"uppercase", color:"#7FA8C8", marginBottom:16 }}>
+              Three-stage Random Forest Pipeline
+            </p>
+            <h1 style={{
+              fontFamily:"'DM Serif Display',serif", fontSize:"clamp(28px,5vw,48px)",
+              lineHeight:1.15, marginBottom:20, fontWeight:400
+            }}>
+              What does it cost to live<br/>
+              <em style={{ color:"#5BB8A0" }}>with dignity</em> in India?
+            </h1>
+            <p style={{ fontSize:16, color:"#A8C4D8", lineHeight:1.7, maxWidth:520 }}>
+              Enter your industry and location. The model estimates a need-based living wage
+              grounded in Maslow's hierarchy, compares it against prevailing wages and the
+              legal minimum, and flags when workers face a dignity crisis.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Main content */}
+      <div className="container" style={{ padding:"40px 24px 80px" }}>
+        <div style={{ display:"grid", gridTemplateColumns:"340px 1fr", gap:32, alignItems:"start" }}>
+
+          {/* Form panel */}
+          <div style={{
+            background:"#fff", border:"1px solid rgba(15,35,54,0.1)", borderRadius:16,
+            padding:"28px 24px", position:"sticky", top:80
+          }}>
+            <h2 style={{ fontFamily:"'DM Serif Display',serif", fontSize:20, color:"#0F2336", marginBottom:6 }}>
+              Query the model
+            </h2>
+            <p style={{ fontSize:13, color:"#6B7F90", marginBottom:24 }}>
+              Select an industry and state to estimate the Dignity Wage Index
+            </p>
+
+            <form onSubmit={handleSubmit}>
+              {/* Industry */}
+              <div style={{ marginBottom:18 }}>
+                <label style={{ display:"block", fontSize:12, fontWeight:600, color:"#4A6178", letterSpacing:"0.06em", textTransform:"uppercase", marginBottom:8 }}>
+                  Industry / Sector
+                </label>
+                <select
+                  value={industry}
+                  onChange={e => setIndustry(e.target.value)}
+                  style={{
+                    width:"100%", padding:"10px 14px", borderRadius:10, border:"1px solid rgba(15,35,54,0.2)",
+                    fontSize:14, color:"#0F2336", background:"#fff", fontFamily:"inherit",
+                    appearance:"none", cursor:"pointer", outline:"none"
+                  }}
+                >
+                  <option value="">Select an industry…</option>
+                  {groups.map(g => (
+                    <optgroup key={g.label} label={g.label}>
+                      {g.items.map(i => (
+                        <option key={i.value} value={i.value}>{i.label}</option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </div>
+
+              {/* State */}
+              <div style={{ marginBottom:18 }}>
+                <label style={{ display:"block", fontSize:12, fontWeight:600, color:"#4A6178", letterSpacing:"0.06em", textTransform:"uppercase", marginBottom:8 }}>
+                  State
+                </label>
+                <select
+                  value={state}
+                  onChange={e => setState(e.target.value)}
+                  style={{
+                    width:"100%", padding:"10px 14px", borderRadius:10, border:"1px solid rgba(15,35,54,0.2)",
+                    fontSize:14, color:"#0F2336", background:"#fff", fontFamily:"inherit",
+                    appearance:"none", cursor:"pointer", outline:"none"
+                  }}
+                >
+                  <option value="">Select a state…</option>
+                  {[
+                    { group:"Metro States", items: STATES.filter(s => s.tier === "metro") },
+                    { group:"Tier 1 States", items: STATES.filter(s => s.tier === "tier1") },
+                    { group:"Tier 2 States", items: STATES.filter(s => s.tier === "tier2") },
+                    { group:"Tier 3 States", items: STATES.filter(s => s.tier === "tier3") },
+                  ].map(g => (
+                    <optgroup key={g.group} label={g.group}>
+                      {g.items.map(s => (
+                        <option key={s.value} value={s.value}>{s.label}</option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </div>
+
+              {/* Family size */}
+              <div style={{ marginBottom:24 }}>
+                <label style={{ display:"block", fontSize:12, fontWeight:600, color:"#4A6178", letterSpacing:"0.06em", textTransform:"uppercase", marginBottom:8 }}>
+                  Family Size
+                </label>
+                <div style={{ display:"flex", gap:8 }}>
+                  {["1","2","3","4","5"].map(n => (
+                    <button
+                      key={n} type="button" onClick={() => setFamily(n)}
+                      style={{
+                        flex:1, padding:"8px 0", borderRadius:8,
+                        border:`1px solid ${family===n ? "#0F2336" : "rgba(15,35,54,0.2)"}`,
+                        background: family===n ? "#0F2336" : "transparent",
+                        color: family===n ? "#fff" : "#4A6178",
+                        fontSize:14, cursor:"pointer", fontFamily:"inherit", transition:"all 0.15s"
+                      }}
+                    >{n}</button>
+                  ))}
+                </div>
+                <div style={{ fontSize:11, color:"#6B7F90", marginTop:6 }}>
+                  1 earning adult + dependents
+                </div>
+              </div>
+
+              {error && (
+                <div style={{ fontSize:13, color:"#B33A2A", marginBottom:16, padding:"10px 14px", background:"#FEF2F0", borderRadius:8 }}>
+                  {error}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading}
+                style={{
+                  width:"100%", padding:"13px", borderRadius:10,
+                  background: loading ? "#4A6178" : "#0F2336",
+                  color:"#fff", border:"none", fontSize:15, fontWeight:500,
+                  cursor: loading ? "not-allowed" : "pointer",
+                  fontFamily:"inherit", transition:"background 0.2s",
+                  display:"flex", alignItems:"center", justifyContent:"center", gap:8
+                }}
+              >
+                {loading ? (
+                  <>
+                    <span style={{
+                      width:14, height:14, border:"2px solid rgba(255,255,255,0.3)",
+                      borderTopColor:"#fff", borderRadius:"50%", animation:"spin 0.7s linear infinite", display:"inline-block"
+                    }} />
+                    Computing…
+                  </>
+                ) : "Estimate Dignity Wage →"}
+              </button>
+            </form>
+
+            {/* Model info chips */}
+            <div style={{ marginTop:20, paddingTop:16, borderTop:"1px solid rgba(15,35,54,0.08)" }}>
+              <div style={{ fontSize:11, color:"#6B7F90", marginBottom:10 }}>Pipeline</div>
+              {[
+                { label:"Model A", desc:"Industry → Lifestyle Score" },
+                { label:"Model B", desc:"Location + Score → Cost Basket" },
+                { label:"Model C", desc:"Cost + Wages → Final DWI" },
+              ].map((m,i) => (
+                <div key={i} style={{ display:"flex", alignItems:"center", gap:10, marginBottom:8 }}>
+                  <div style={{
+                    width:28, height:28, borderRadius:6, background:"#EEF3F8",
+                    display:"flex", alignItems:"center", justifyContent:"center",
+                    fontSize:10, fontWeight:700, color:"#1A4F7A"
+                  }}>{m.label}</div>
+                  <span style={{ fontSize:12, color:"#4A6178" }}>{m.desc}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Result area */}
+          <div>
+            {!result && !loading && (
+              <div style={{
+                border:"2px dashed rgba(15,35,54,0.12)", borderRadius:16,
+                padding:"60px 40px", textAlign:"center", color:"#6B7F90"
+              }}>
+                <div style={{ fontSize:40, marginBottom:16 }}>📊</div>
+                <div style={{ fontSize:18, fontFamily:"'DM Serif Display',serif", color:"#0F2336", marginBottom:8 }}>
+                  Select industry and state to begin
+                </div>
+                <p style={{ fontSize:14, lineHeight:1.7, maxWidth:400, margin:"0 auto" }}>
+                  The model will estimate a need-based dignity wage, compare it against
+                  prevailing wages, and surface a verdict with policy implications.
+                </p>
+                <div style={{ marginTop:32, display:"flex", justifyContent:"center", gap:24 }}>
+                  {[
+                    { label:"20 Industries", icon:"🏭" },
+                    { label:"20 States", icon:"🗺️" },
+                    { label:"3 RF Models", icon:"🌲" },
+                  ].map(p => (
+                    <div key={p.label} style={{ textAlign:"center" }}>
+                      <div style={{ fontSize:24, marginBottom:4 }}>{p.icon}</div>
+                      <div style={{ fontSize:12, fontWeight:500, color:"#4A6178" }}>{p.label}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {loading && (
+              <div style={{ textAlign:"center", padding:"80px 0", color:"#6B7F90" }}>
+                <div style={{
+                  width:48, height:48, border:"3px solid #EEF3F8", borderTopColor:"#0F2336",
+                  borderRadius:"50%", animation:"spin 0.8s linear infinite", margin:"0 auto 20px"
+                }} />
+                <div style={{ fontSize:16, color:"#0F2336" }}>Running pipeline…</div>
+                <div style={{ fontSize:13, marginTop:6 }}>Model A → Model B → Model C</div>
+              </div>
+            )}
+
+            {result && <ResultPanel result={result} />}
+          </div>
+        </div>
+      </div>
+
+      {/* Footer */}
+      <div style={{ borderTop:"1px solid rgba(15,35,54,0.1)", background:"#fff", padding:"24px 0" }}>
+        <div className="container" style={{ display:"flex", justifyContent:"space-between", alignItems:"center", flexWrap:"wrap", gap:12 }}>
+          <div style={{ fontSize:12, color:"#6B7F90" }}>
+            Data: India Labour Bureau 2024 · Annual Survey of Industries 2022-23 · State Minimum Wage Notifications 2024
+          </div>
+          <div style={{ fontSize:12, color:"#6B7F90" }}>
+            MIT License · <a href="https://github.com" style={{ color:"#1A4F7A" }}>GitHub</a>
+          </div>
+        </div>
+      </div>
+
+      <style>{`
+        @keyframes spin { to { transform: rotate(360deg); } }
+        select:focus { outline: 2px solid #1A4F7A; outline-offset: 2px; }
+        @media (max-width: 768px) {
+          .container > div { grid-template-columns: 1fr !important; }
+          div[style*="position:sticky"] { position: relative !important; top: 0 !important; }
+        }
+      `}</style>
+    </>
+  );
+}

@@ -1,0 +1,38 @@
+/* styles/globals.css */
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --navy:   #0F2336;
+  --blue:   #1A4F7A;
+  --teal:   #0E7C69;
+  --amber:  #C47E17;
+  --red:    #B33A2A;
+  --slate:  #4A6178;
+  --mist:   #EEF3F8;
+  --paper:  #F7F9FB;
+  --white:  #FFFFFF;
+  --ink:    #0F2336;
+  --mid:    #6B7F90;
+  --border: rgba(15,35,54,0.12);
+  --radius: 12px;
+  --serif:  'DM Serif Display', Georgia, serif;
+  --sans:   'DM Sans', system-ui, sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--sans);
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* Layout */
+.container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+/* Typography */
+.serif { font-family: var(--serif); }
