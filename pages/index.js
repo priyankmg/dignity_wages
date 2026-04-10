@@ -751,7 +751,7 @@ export default function Home() {
         </div>
       </div>
 
-      <style>{`      <style>{`
+      <style>{`
         * { box-sizing: border-box; }
         body { margin: 0; }
         .container { max-width: 960px; margin: 0 auto; padding: 0 16px; }
