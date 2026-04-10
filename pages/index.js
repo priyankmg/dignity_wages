@@ -186,7 +186,9 @@ function MaslowPyramid({ maslowTierShares, spendingShares, lifestyleScore }) {
   );
 }
 
-function WageComparison({ wages, dwi, sym, country }) {
+function WageComparison({ wages, dwi, sym, country, toUnit, unitLabel }) {
+  const convert = toUnit || ((v) => v);
+  const lbl = unitLabel || "/mo";
   const max = Math.max(wages.realWageP75, dwi.monthly) * 1.1;
   const bars = [
     { label:"DWI (Need)",  value:dwi.monthly,           color:"#0F2336" },
@@ -201,7 +203,7 @@ function WageComparison({ wages, dwi, sym, country }) {
         <div key={b.label} style={{ marginBottom:10 }}>
           <div style={{ display:"flex", justifyContent:"space-between", fontSize:12, marginBottom:3 }}>
             <span style={{ color:"#4A6178" }}>{b.label}</span>
-            <span style={{ fontWeight:500, color:"#0F2336" }}>{sym}{fmt(b.value, country)}/mo</span>
+            <span style={{ fontWeight:500, color:"#0F2336" }}>{sym}{fmt(convert(b.value), country)}{lbl}</span>
           </div>
           <div style={{ height:10, background:"#EEF3F8", borderRadius:5, overflow:"hidden" }}>
             <div style={{ height:"100%", width:`${(b.value/max)*100}%`, background:b.color, borderRadius:5, transition:"width 0.8s ease" }} />
@@ -218,11 +220,16 @@ function ResultPanel({ result }) {
   const sym = SYM[result.country] || "₹";
   const countryInfo = COUNTRIES.find(c => c.value === result.country);
 
-  const dwiValue = unit === "hourly"
-    ? `${sym}${fmt(result.dwi.hourly, result.country)}/hr`
-    : unit === "annually"
-    ? `${sym}${fmt(result.dwi.annual, result.country)}/yr`
-    : `${sym}${fmt(result.dwi.monthly, result.country)}/mo`;
+  // Unit-aware converter: takes a monthly value and returns it in the selected unit
+  const toUnit = (monthly) => {
+    if (unit === "hourly")   return monthly / 208;          // 26 days × 8 hrs
+    if (unit === "annually") return monthly * 12;
+    return monthly;
+  };
+  const unitLabel = unit === "hourly" ? "/hr" : unit === "annually" ? "/yr" : "/mo";
+  const unitFmt = (monthly) => `${sym}${fmt(toUnit(monthly), result.country)}${unitLabel}`;
+
+  const dwiValue = unitFmt(result.dwi.monthly);
 
   return (
     <div style={{ animation:"fadeUp 0.4s ease" }}>
@@ -261,26 +268,51 @@ function ResultPanel({ result }) {
       {/* Stat cards */}
       <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(175px,1fr))", gap:14, marginBottom:24 }}>
         <StatCard label="Dignity Wage (DWI)" value={dwiValue} sub="Need-based living floor" accent="#0F2336" />
-        <StatCard label="Legal Minimum Wage" value={`${sym}${fmt(result.wages.effectiveMinWage, result.country)}/mo`} sub={`${sym}${fmt(result.wages.effectiveMinWage/(26*8), result.country)}/hr`} accent="#1A4F7A" />
-        <StatCard label="Prevailing Wage (P50)" value={`${sym}${fmt(result.wages.realWageP50, result.country)}/mo`} sub={`Range ${sym}${fmt(result.wages.realWageP25, result.country)}–${sym}${fmt(result.wages.realWageP75, result.country)}`} accent="#0E7C69" />
+        <StatCard label="Legal Minimum Wage" value={unitFmt(result.wages.effectiveMinWage)} sub="Statutory floor — state or central" accent="#1A4F7A" />
+        <StatCard label="Prevailing Wage (P50)" value={unitFmt(result.wages.realWageP50)} sub={`Range ${sym}${fmt(toUnit(result.wages.realWageP25), result.country)} – ${sym}${fmt(toUnit(result.wages.realWageP75), result.country)}${unitLabel}`} accent="#0E7C69" />
         {result.dwi.gap > 0
-          ? <StatCard label="Dignity Gap" value={`${sym}${fmt(result.dwi.gap, result.country)}/mo`} sub="DWI above legal minimum" accent="#B33A2A" />
-          : <StatCard label="Dignity Surplus" value={`${sym}${fmt(result.dwi.surplus, result.country)}/mo`} sub="Min wage above DWI" accent="#0E7C69" />
+          ? <StatCard label="Dignity Gap" value={unitFmt(result.dwi.gap)} sub="DWI above legal minimum" accent="#B33A2A" />
+          : <StatCard label="Basket vs DWI" value={unitFmt(result.dwi.surplus)} sub="Min wage floor applied — see note" accent="#0E7C69" />
         }
       </div>
+
+      {/* Floor explanation note — shown when legal min > computed basket */}
+      {result.dwi.surplus > 0 && (
+        <div style={{ marginBottom:20, padding:"14px 18px", background:"#EEF6FF", border:"1px solid #B5D4F4", borderRadius:12, display:"flex", gap:12, alignItems:"flex-start" }}>
+          <div style={{ fontSize:18, flexShrink:0 }}>ℹ</div>
+          <div>
+            <div style={{ fontSize:13, fontWeight:500, color:"#0C447C", marginBottom:4 }}>
+              Why is the Dignity Wage equal to the Legal Minimum Wage?
+            </div>
+            <div style={{ fontSize:12, color:"#185FA5", lineHeight:1.7 }}>
+              The Maslow cost basket for a <strong>{result.lifestyle.tier.toLowerCase()}-tier</strong> worker
+              in this location computes to <strong>{unitFmt(result.costBasket.totalWithBuffer)}</strong>.
+              However, the effective legal minimum wage (<strong>{unitFmt(result.wages.effectiveMinWage)}</strong>) is
+              already higher than what the basket requires. The Dignity Wage Index never falls below the
+              statutory floor — so the DWI is set to the legal minimum. This means the law is doing its job
+              here: the minimum wage already exceeds what Maslow's hierarchy estimates as necessary for
+              this worker's lifestyle tier and location.
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Detail panels */}
       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:20 }}>
         <div style={{ background:"#fff", border:"1px solid rgba(15,35,54,0.1)", borderRadius:14, padding:"20px 24px" }}>
-          <div style={{ fontWeight:600, fontSize:14, color:"#0F2336", marginBottom:4 }}>Monthly Cost Breakdown</div>
-          <div style={{ fontSize:12, color:"#6B7F90", marginBottom:16 }}>Family of {result.input.familySize} · {countryInfo?.currency}</div>
+          <div style={{ fontWeight:600, fontSize:14, color:"#0F2336", marginBottom:4 }}>Cost Breakdown</div>
+          <div style={{ fontSize:12, color:"#6B7F90", marginBottom:16 }}>Family of {result.input.familySize} · {countryInfo?.currency} · shown {unit}</div>
           {Object.entries(MASLOW_META).map(([key, meta]) => (
-            <CostBar key={key} label={meta.label} icon={meta.icon} value={result.costBasket[key]} total={result.costBasket.totalWithBuffer} maslow={meta.maslow} sym={sym} country={result.country} />
+            <CostBar key={key} label={meta.label} icon={meta.icon}
+              value={toUnit(result.costBasket[key])}
+              total={toUnit(result.costBasket.totalWithBuffer)}
+              maslow={meta.maslow} sym={sym} country={result.country} />
           ))}
-          <div style={{ marginTop:16, paddingTop:12, borderTop:"1px solid rgba(15,35,54,0.1)", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-            <span style={{ fontSize:13, color:"#4A6178" }}>Total + 15% savings buffer</span>
-            <span style={{ fontSize:16, fontWeight:700, color:"#0F2336" }}>{sym}{fmt(result.costBasket.totalWithBuffer, result.country)}</span>
+          <div style={{ marginTop:12, paddingTop:12, borderTop:"1px solid rgba(15,35,54,0.1)", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+            <span style={{ fontSize:13, color:"#4A6178" }}>Maslow basket + 15% buffer</span>
+            <span style={{ fontSize:15, fontWeight:700, color:"#0F2336" }}>{unitFmt(result.costBasket.totalWithBuffer)}</span>
           </div>
+
         </div>
 
         <div style={{ background:"#fff", border:"1px solid rgba(15,35,54,0.1)", borderRadius:14, padding:"20px 24px" }}>
@@ -311,23 +343,23 @@ function ResultPanel({ result }) {
       {/* Wage comparison — full width below pyramid + basket */}
       <div style={{ background:"#fff", border:"1px solid rgba(15,35,54,0.1)", borderRadius:14, padding:"20px 24px", marginTop:20 }}>
         <div style={{ fontWeight:600, fontSize:14, color:"#0F2336", marginBottom:4 }}>Wage comparison</div>
-        <div style={{ fontSize:12, color:"#6B7F90", marginBottom:16 }}>Monthly {countryInfo?.currency} — dignity need vs market reality</div>
-        <WageComparison wages={result.wages} dwi={result.dwi} sym={sym} country={result.country} />
+        <div style={{ fontSize:12, color:"#6B7F90", marginBottom:16 }}>{countryInfo?.currency} shown {unit} — dignity need vs market reality</div>
+        <WageComparison wages={result.wages} dwi={result.dwi} sym={sym} country={result.country} toUnit={toUnit} unitLabel={unitLabel} />
         <div style={{ marginTop:16, display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:10 }}>
           <div style={{ padding:"10px 12px", background:"#F7F9FB", borderRadius:8 }}>
-            <div style={{ fontSize:11, color:"#6B7F90" }}>Real / cost ratio</div>
+            <div style={{ fontSize:11, color:"#6B7F90" }}>Real / basket ratio</div>
             <div style={{ fontSize:18, fontWeight:600, color:"#0F2336" }}>{result.wages.ratio.toFixed(2)}×</div>
             <div style={{ fontSize:11, color:"#6B7F90" }}>healthy: 0.85 – 1.5</div>
           </div>
           <div style={{ padding:"10px 12px", background:"#F7F9FB", borderRadius:8 }}>
-            <div style={{ fontSize:11, color:"#6B7F90" }}>Annual DWI</div>
-            <div style={{ fontSize:18, fontWeight:600, color:"#0F2336" }}>{sym}{fmt(result.dwi.annual, result.country)}</div>
-            <div style={{ fontSize:11, color:"#6B7F90" }}>per year</div>
+            <div style={{ fontSize:11, color:"#6B7F90" }}>Basket + 15% buffer</div>
+            <div style={{ fontSize:18, fontWeight:600, color:"#0F2336" }}>{unitFmt(result.costBasket.totalWithBuffer)}</div>
+            <div style={{ fontSize:11, color:"#6B7F90" }}>Maslow-computed need</div>
           </div>
           <div style={{ padding:"10px 12px", background:"#F7F9FB", borderRadius:8 }}>
-            <div style={{ fontSize:11, color:"#6B7F90" }}>Hourly DWI</div>
-            <div style={{ fontSize:18, fontWeight:600, color:"#0F2336" }}>{sym}{fmt(result.dwi.hourly, result.country)}</div>
-            <div style={{ fontSize:11, color:"#6B7F90" }}>per hour (208 hrs/mo)</div>
+            <div style={{ fontSize:11, color:"#6B7F90" }}>Dignity Wage (DWI)</div>
+            <div style={{ fontSize:18, fontWeight:600, color:"#0F2336" }}>{dwiValue}</div>
+            <div style={{ fontSize:11, color:"#6B7F90" }}>max(basket, legal min)</div>
           </div>
         </div>
       </div>
