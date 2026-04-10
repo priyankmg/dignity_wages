@@ -523,177 +523,249 @@ export default function Home() {
       <Head>
         <title>Dignity Wage Index</title>
         <meta name="description" content="Determine how much a person should be paid to live a dignified life" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
 
       {/* Nav */}
       <nav style={{ borderBottom:"1px solid rgba(15,35,54,0.1)", background:"#fff", position:"sticky", top:0, zIndex:100 }}>
-        <div className="container" style={{ display:"flex", alignItems:"center", justifyContent:"space-between", height:60 }}>
-          <div style={{ display:"flex", alignItems:"center", gap:10 }}>
-            <div style={{ width:32, height:32, background:"#0F2336", borderRadius:8, display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontSize:14, fontWeight:700 }}>DW</div>
-            <span style={{ fontFamily:"'DM Serif Display',serif", fontSize:18, color:"#0F2336" }}>Dignity Wage Index</span>
-            <span style={{ fontSize:11, padding:"2px 8px", background:"#EEF3F8", color:"#4A6178", borderRadius:10, marginLeft:4, fontWeight:500 }}>v2</span>
+        <div className="container" style={{ display:"flex", alignItems:"center", justifyContent:"space-between", height:56, gap:12 }}>
+          <div style={{ display:"flex", alignItems:"center", gap:8, flexShrink:0 }}>
+            <div style={{ width:30, height:30, background:"#0F2336", borderRadius:7, display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontSize:12, fontWeight:700 }}>DW</div>
+            <span style={{ fontFamily:"'DM Serif Display',serif", fontSize:17, color:"#0F2336" }}>Dignity Wage Index</span>
+            <span style={{ fontSize:10, padding:"2px 6px", background:"#EEF3F8", color:"#4A6178", borderRadius:8, fontWeight:500 }}>v2</span>
           </div>
-          <div style={{ display:"flex", alignItems:"center", gap:16 }}>
+          <div style={{ display:"flex", alignItems:"center", gap:4, flexWrap:"wrap" }}>
             {COUNTRIES.map(c => (
-              <button key={c.value} onClick={()=>handleCountryChange(c.value)} style={{ background:"none", border:"none", cursor:"pointer", fontSize:13, color: country===c.value?"#0F2336":"#6B7F90", fontWeight: country===c.value?600:400, padding:"4px 8px", borderRadius:6, fontFamily:"inherit", borderBottom: country===c.value?"2px solid #0F2336":"2px solid transparent" }}>
+              <button key={c.value} onClick={()=>handleCountryChange(c.value)} style={{ background:"none", border:"none", cursor:"pointer", fontSize:12, color:country===c.value?"#0F2336":"#6B7F90", fontWeight:country===c.value?600:400, padding:"4px 8px", borderRadius:6, fontFamily:"inherit", borderBottom:country===c.value?"2px solid #0F2336":"2px solid transparent", whiteSpace:"nowrap" }}>
                 {c.flag} {c.label}
               </button>
             ))}
-            <a href="https://github.com/priyankmg/dignity_wages" style={{ fontSize:13, color:"#4A6178", textDecoration:"none", display:"flex", alignItems:"center", gap:6 }}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
-              GitHub
-            </a>
+            <a href="https://github.com/priyankmg/dignity_wages" target="_blank" rel="noreferrer" style={{ fontSize:12, color:"#4A6178", textDecoration:"none", padding:"4px 8px" }}>GitHub</a>
           </div>
         </div>
       </nav>
 
       {/* Hero */}
-      <div style={{ background:"#0F2336", color:"#fff", padding:"56px 0 48px" }}>
+      <div style={{ background:"#0F2336", color:"#fff", padding:"40px 0 36px" }}>
         <div className="container">
-          <div style={{ maxWidth:640 }}>
-            <p style={{ fontSize:12, letterSpacing:"0.12em", textTransform:"uppercase", color:"#7FA8C8", marginBottom:16 }}>
-              {COUNTRIES.map(c => `${c.flag} ${c.label}`).join("  ·  ")}
-            </p>
-            <h1 style={{ fontFamily:"'DM Serif Display',serif", fontSize:"clamp(28px,5vw,48px)", lineHeight:1.15, marginBottom:20, fontWeight:400 }}>
-              What does it cost to live<br/>
-              <em style={{ color:"#5BB8A0" }}>with dignity?</em>
-            </h1>
-            <p style={{ fontSize:16, color:"#A8C4D8", lineHeight:1.7, maxWidth:520 }}>
-              Welcome to the Dignity Wage Index Calculator. Use this service to determine
-              how much a person should be paid to live a dignified life — wherever they work.
-            </p>
-          </div>
+          <p style={{ fontSize:11, letterSpacing:"0.12em", textTransform:"uppercase", color:"#7FA8C8", marginBottom:12 }}>
+            {COUNTRIES.map(c => `${c.flag} ${c.label}`).join("  ·  ")}
+          </p>
+          <h1 style={{ fontFamily:"'DM Serif Display',serif", fontSize:"clamp(24px,5vw,42px)", lineHeight:1.2, marginBottom:14, fontWeight:400 }}>
+            What does it cost to live <em style={{ color:"#5BB8A0" }}>with dignity?</em>
+          </h1>
+          <p style={{ fontSize:14, color:"#A8C4D8", lineHeight:1.7, maxWidth:520 }}>
+            The Dignity Wage Index estimates a need-based living floor using Maslow's hierarchy —
+            grounded in statutory minimums and real wage data across India, Bangladesh, and Vietnam.
+          </p>
         </div>
       </div>
 
-      {/* Main */}
-      <div className="container" style={{ padding:"40px 24px 80px" }}>
-        <div style={{ display:"grid", gridTemplateColumns:"340px 1fr", gap:32, alignItems:"start" }}>
+      {/* Main content */}
+      <div className="container" style={{ padding:"28px 16px 60px" }}>
 
-          {/* Form */}
-          <div style={{ background:"#fff", border:"1px solid rgba(15,35,54,0.1)", borderRadius:16, padding:"28px 24px", position:"sticky", top:80 }}>
-            <h2 style={{ fontFamily:"'DM Serif Display',serif", fontSize:20, color:"#0F2336", marginBottom:6 }}>Calculate</h2>
-            <p style={{ fontSize:13, color:"#6B7F90", marginBottom:24 }}>Select a country, industry, and region to get a dignity wage estimate</p>
+        {/* ── Calculator form ── */}
+        <div style={{ background:"#fff", border:"1px solid rgba(15,35,54,0.1)", borderRadius:14, padding:"22px 20px", marginBottom:24 }}>
+          <h2 style={{ fontFamily:"'DM Serif Display',serif", fontSize:18, color:"#0F2336", marginBottom:4 }}>Calculate</h2>
+          <p style={{ fontSize:12, color:"#6B7F90", marginBottom:20 }}>Select a country, industry, and region to get a dignity wage estimate</p>
 
-            <form onSubmit={handleSubmit}>
-              {/* Country */}
-              <div style={{ marginBottom:18 }}>
-                <label style={{ display:"block", fontSize:12, fontWeight:600, color:"#4A6178", letterSpacing:"0.06em", textTransform:"uppercase", marginBottom:8 }}>Country</label>
-                <div style={{ display:"flex", gap:6 }}>
-                  {COUNTRIES.map(c => (
-                    <button key={c.value} type="button" onClick={()=>handleCountryChange(c.value)} style={{ flex:1, padding:"9px 4px", borderRadius:8, border:`1px solid ${country===c.value?"#0F2336":"rgba(15,35,54,0.2)"}`, background:country===c.value?"#0F2336":"transparent", color:country===c.value?"#fff":"#4A6178", fontSize:13, cursor:"pointer", fontFamily:"inherit", transition:"all 0.15s", display:"flex", flexDirection:"column", alignItems:"center", gap:2 }}>
-                      <span style={{ fontSize:18 }}>{c.flag}</span>
-                      <span style={{ fontSize:10 }}>{c.label}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Industry */}
-              <div style={{ marginBottom:18 }}>
-                <label style={{ display:"block", fontSize:12, fontWeight:600, color:"#4A6178", letterSpacing:"0.06em", textTransform:"uppercase", marginBottom:8 }}>Industry</label>
-                <select value={industry} onChange={e=>setIndustry(e.target.value)} style={{ width:"100%", padding:"10px 14px", borderRadius:10, border:"1px solid rgba(15,35,54,0.2)", fontSize:14, color: industry?"#0F2336":"#9BA8B5", background:"#fff", fontFamily:"inherit", appearance:"none", cursor:"pointer", outline:"none" }}>
-                  <option value="">Select an industry…</option>
-                  {industryGroups.map(g => (
-                    <optgroup key={g.label} label={g.label}>
-                      {g.items.map(i => <option key={i.value} value={i.value}>{i.label}</option>)}
-                    </optgroup>
-                  ))}
-                </select>
-              </div>
-
-              {/* Region */}
-              <div style={{ marginBottom:18 }}>
-                <label style={{ display:"block", fontSize:12, fontWeight:600, color:"#4A6178", letterSpacing:"0.06em", textTransform:"uppercase", marginBottom:8 }}>{country==="IN"?"State":country==="BD"?"Division":"Province / City"}</label>
-                <select value={region} onChange={e=>setRegion(e.target.value)} style={{ width:"100%", padding:"10px 14px", borderRadius:10, border:"1px solid rgba(15,35,54,0.2)", fontSize:14, color:region?"#0F2336":"#9BA8B5", background:"#fff", fontFamily:"inherit", appearance:"none", cursor:"pointer", outline:"none" }}>
-                  <option value="">Select a region…</option>
-                  {regionGroups.map(g => (
-                    <optgroup key={g.label} label={g.label}>
-                      {g.items.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
-                    </optgroup>
-                  ))}
-                </select>
-              </div>
-
-              {/* Family size */}
-              <div style={{ marginBottom:24 }}>
-                <label style={{ display:"block", fontSize:12, fontWeight:600, color:"#4A6178", letterSpacing:"0.06em", textTransform:"uppercase", marginBottom:8 }}>Family Size</label>
-                <div style={{ display:"flex", gap:8 }}>
-                  {["1","2","3","4","5"].map(n => (
-                    <button key={n} type="button" onClick={()=>setFamily(n)} style={{ flex:1, padding:"8px 0", borderRadius:8, border:`1px solid ${family===n?"#0F2336":"rgba(15,35,54,0.2)"}`, background:family===n?"#0F2336":"transparent", color:family===n?"#fff":"#4A6178", fontSize:14, cursor:"pointer", fontFamily:"inherit", transition:"all 0.15s" }}>{n}</button>
-                  ))}
-                </div>
-                <div style={{ fontSize:11, color:"#6B7F90", marginTop:6 }}>1 earning adult + dependents</div>
-              </div>
-
-              {error && <div style={{ fontSize:13, color:"#B33A2A", marginBottom:16, padding:"10px 14px", background:"#FEF2F0", borderRadius:8 }}>{error}</div>}
-
-              <button type="submit" disabled={loading} style={{ width:"100%", padding:"13px", borderRadius:10, background:loading?"#4A6178":"#0F2336", color:"#fff", border:"none", fontSize:15, fontWeight:500, cursor:loading?"not-allowed":"pointer", fontFamily:"inherit", transition:"background 0.2s", display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
-                {loading ? (<><span style={{ width:14, height:14, border:"2px solid rgba(255,255,255,0.3)", borderTopColor:"#fff", borderRadius:"50%", animation:"spin 0.7s linear infinite", display:"inline-block" }} />Computing…</>) : "Calculate Dignity Wage →"}
-              </button>
-            </form>
-
-            {/* Data note */}
-            <div style={{ marginTop:20, paddingTop:16, borderTop:"1px solid rgba(15,35,54,0.08)" }}>
-              <div style={{ fontSize:11, color:"#6B7F90", marginBottom:8 }}>Coverage</div>
+          {/* Country row */}
+          <div style={{ marginBottom:16 }}>
+            <label style={{ display:"block", fontSize:11, fontWeight:600, color:"#4A6178", letterSpacing:"0.06em", textTransform:"uppercase", marginBottom:8 }}>Country</label>
+            <div style={{ display:"flex", gap:6 }}>
               {COUNTRIES.map(c => (
-                <div key={c.value} style={{ display:"flex", alignItems:"center", gap:8, marginBottom:6 }}>
-                  <span style={{ fontSize:14 }}>{c.flag}</span>
-                  <span style={{ fontSize:12, color:"#4A6178" }}>{c.label} · {c.currency}</span>
-                </div>
+                <button key={c.value} type="button" onClick={()=>handleCountryChange(c.value)}
+                  style={{ flex:1, padding:"9px 4px", borderRadius:8, border:`1px solid ${country===c.value?"#0F2336":"rgba(15,35,54,0.2)"}`, background:country===c.value?"#0F2336":"transparent", color:country===c.value?"#fff":"#4A6178", fontSize:12, cursor:"pointer", fontFamily:"inherit", transition:"all 0.15s", display:"flex", flexDirection:"column", alignItems:"center", gap:2 }}>
+                  <span style={{ fontSize:20 }}>{c.flag}</span>
+                  <span style={{ fontSize:10 }}>{c.label}</span>
+                </button>
               ))}
             </div>
           </div>
 
-          {/* Result */}
-          <div>
-            {!result && !loading && (
-              <div style={{ border:"2px dashed rgba(15,35,54,0.12)", borderRadius:16, padding:"60px 40px", textAlign:"center", color:"#6B7F90" }}>
-                <div style={{ fontSize:40, marginBottom:16 }}>🌏</div>
-                <div style={{ fontSize:18, fontFamily:"'DM Serif Display',serif", color:"#0F2336", marginBottom:8 }}>Select your inputs to begin</div>
-                <p style={{ fontSize:14, lineHeight:1.7, maxWidth:420, margin:"0 auto" }}>
-                  Choose a country, industry, and region. The calculator will estimate a need-based
-                  dignity wage, compare it against current prevailing wages, and surface a verdict
-                  with relevant context.
-                </p>
-                <div style={{ marginTop:32, display:"flex", justifyContent:"center", gap:32 }}>
-                  {[{label:"Countries",icon:"🌏",val:"3"},{label:"Industries",icon:"🏭",val:"23"},{label:"Regions",icon:"📍",val:"45+"}].map(p => (
-                    <div key={p.label} style={{ textAlign:"center" }}>
-                      <div style={{ fontSize:24, marginBottom:4 }}>{p.icon}</div>
-                      <div style={{ fontSize:20, fontWeight:600, color:"#0F2336", fontFamily:"'DM Serif Display',serif" }}>{p.val}</div>
-                      <div style={{ fontSize:12, color:"#4A6178" }}>{p.label}</div>
-                    </div>
-                  ))}
+          {/* Industry + Region side by side on wide, stacked on mobile */}
+          <div className="form-row" style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12, marginBottom:16 }}>
+            <div>
+              <label style={{ display:"block", fontSize:11, fontWeight:600, color:"#4A6178", letterSpacing:"0.06em", textTransform:"uppercase", marginBottom:8 }}>Industry</label>
+              <select value={industry} onChange={e=>setIndustry(e.target.value)}
+                style={{ width:"100%", padding:"10px 12px", borderRadius:10, border:"1px solid rgba(15,35,54,0.2)", fontSize:13, color:industry?"#0F2336":"#9BA8B5", background:"#fff", fontFamily:"inherit", appearance:"none", cursor:"pointer", outline:"none" }}>
+                <option value="">Select industry…</option>
+                {industryGroups.map(g => (
+                  <optgroup key={g.label} label={g.label}>
+                    {g.items.map(i => <option key={i.value} value={i.value}>{i.label}</option>)}
+                  </optgroup>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label style={{ display:"block", fontSize:11, fontWeight:600, color:"#4A6178", letterSpacing:"0.06em", textTransform:"uppercase", marginBottom:8 }}>
+                {country==="IN"?"State":country==="BD"?"Division":"Province / City"}
+              </label>
+              <select value={region} onChange={e=>setRegion(e.target.value)}
+                style={{ width:"100%", padding:"10px 12px", borderRadius:10, border:"1px solid rgba(15,35,54,0.2)", fontSize:13, color:region?"#0F2336":"#9BA8B5", background:"#fff", fontFamily:"inherit", appearance:"none", cursor:"pointer", outline:"none" }}>
+                <option value="">Select region…</option>
+                {regionGroups.map(g => (
+                  <optgroup key={g.label} label={g.label}>
+                    {g.items.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
+                  </optgroup>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Family size + Submit side by side */}
+          <div className="form-row" style={{ display:"grid", gridTemplateColumns:"auto 1fr", gap:12, alignItems:"end" }}>
+            <div>
+              <label style={{ display:"block", fontSize:11, fontWeight:600, color:"#4A6178", letterSpacing:"0.06em", textTransform:"uppercase", marginBottom:8 }}>Family Size</label>
+              <div style={{ display:"flex", gap:6 }}>
+                {["1","2","3","4","5"].map(n => (
+                  <button key={n} type="button" onClick={()=>setFamily(n)}
+                    style={{ width:40, height:40, borderRadius:8, border:`1px solid ${family===n?"#0F2336":"rgba(15,35,54,0.2)"}`, background:family===n?"#0F2336":"transparent", color:family===n?"#fff":"#4A6178", fontSize:14, cursor:"pointer", fontFamily:"inherit", transition:"all 0.15s" }}>
+                    {n}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              {error && <div style={{ fontSize:12, color:"#B33A2A", marginBottom:8, padding:"8px 12px", background:"#FEF2F0", borderRadius:8 }}>{error}</div>}
+              <button onClick={handleSubmit} disabled={loading}
+                style={{ width:"100%", height:40, borderRadius:10, background:loading?"#4A6178":"#0F2336", color:"#fff", border:"none", fontSize:14, fontWeight:500, cursor:loading?"not-allowed":"pointer", fontFamily:"inherit", transition:"background 0.2s", display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
+                {loading
+                  ? (<><span style={{ width:13, height:13, border:"2px solid rgba(255,255,255,0.3)", borderTopColor:"#fff", borderRadius:"50%", animation:"spin 0.7s linear infinite", display:"inline-block" }} />Computing…</>)
+                  : "Calculate Dignity Wage →"}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* ── Result panel ── */}
+        {loading && (
+          <div style={{ textAlign:"center", padding:"60px 0", color:"#6B7F90" }}>
+            <div style={{ width:44, height:44, border:"3px solid #EEF3F8", borderTopColor:"#0F2336", borderRadius:"50%", animation:"spin 0.8s linear infinite", margin:"0 auto 16px" }} />
+            <div style={{ fontSize:15, color:"#0F2336" }}>Calculating…</div>
+          </div>
+        )}
+        {result && <ResultPanel result={result} />}
+
+        {/* ── Priority Tier Guide — always visible ── */}
+        <div style={{ marginTop:40, background:"#fff", border:"1px solid rgba(15,35,54,0.1)", borderRadius:14, overflow:"hidden" }}>
+          <div style={{ background:"#0F2336", padding:"18px 22px" }}>
+            <div style={{ fontSize:15, fontWeight:600, color:"#fff", marginBottom:4 }}>Understanding the Priority Tiers</div>
+            <div style={{ fontSize:12, color:"#A8C4D8", lineHeight:1.6 }}>
+              The Dignity Wage Index uses a three-way comparison between the Maslow cost basket,
+              the legal minimum wage, and the prevailing market wage to classify every result into
+              one of four priority tiers.
+            </div>
+          </div>
+
+          {/* Tier cards */}
+          <div className="tier-grid" style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:0 }}>
+            {[
+              {
+                num:1, short:"Dignity Met",
+                border:"#0E7C69", bg:"#F0F9F6", text:"#0A5C4D", numBg:"#0E7C69",
+                headline:"Maslow basket is the operative floor",
+                rule:"Prevailing wage ≥ DWI basket",
+                meaning:"Employers are paying at or above the dignity standard. Workers can meet all needs at their lifestyle tier.",
+                action:"No intervention required. Monitor for drift.",
+                example:"IT / Software · Bangalore",
+              },
+              {
+                num:2, short:"Law Protecting",
+                border:"#1A4F7A", bg:"#EEF6FF", text:"#0C447C", numBg:"#1A4F7A",
+                headline:"Legal minimum is the operative floor",
+                rule:"Legal min ≥ Maslow basket",
+                meaning:"The law already mandates more than bare needs require. Dignity is met by statute — the basket is less than the legal floor.",
+                action:"Ensure legal minimum is actually enforced and paid.",
+                example:"Plantations · Himachal Pradesh",
+              },
+              {
+                num:3, short:"Basket Minimum",
+                border:"#C47E17", bg:"#FFF8EC", text:"#8A5600", numBg:"#C47E17",
+                headline:"Maslow basket is the operative floor",
+                rule:"Prevailing wage < DWI basket",
+                meaning:"Market wages fall below the dignity basket. Workers cannot meet their full needs. The basket is the preferred minimum regardless of legal compliance.",
+                action:"Advocate for wages at or above the DWI basket.",
+                example:"Textiles / RMG · Dhaka",
+              },
+              {
+                num:4, short:"Dignity Crisis",
+                border:"#B33A2A", bg:"#FEF2F0", text:"#B33A2A", numBg:"#B33A2A",
+                headline:"Both basket and legal min are unmet",
+                rule:"Prevailing wage < basket AND < legal min",
+                meaning:"Enforcement failure and wage inadequacy are both present. Workers are paid below both the dignity standard and the statutory floor.",
+                action:"Urgent enforcement, audit, and structural reform required.",
+                example:"Agriculture · Uttar Pradesh",
+              },
+            ].map((tier, idx) => (
+              <div key={tier.num} style={{ borderTop:`3px solid ${tier.border}`, borderRight: idx < 3 ? "1px solid rgba(15,35,54,0.08)" : "none", padding:"18px 16px", background:tier.bg }}>
+                <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:10 }}>
+                  <div style={{ width:28, height:28, borderRadius:"50%", background:tier.numBg, color:"#fff", display:"flex", alignItems:"center", justifyContent:"center", fontSize:13, fontWeight:700, flexShrink:0 }}>{tier.num}</div>
+                  <div>
+                    <div style={{ fontSize:12, fontWeight:600, color:tier.text, textTransform:"uppercase", letterSpacing:"0.06em" }}>{tier.short}</div>
+                  </div>
                 </div>
+                <div style={{ fontSize:12, fontWeight:500, color:tier.text, marginBottom:6 }}>{tier.headline}</div>
+                <div style={{ fontSize:11, color:tier.text, background:`${tier.border}18`, borderRadius:6, padding:"4px 8px", marginBottom:10, fontFamily:"monospace" }}>{tier.rule}</div>
+                <div style={{ fontSize:12, color:"#4A6178", lineHeight:1.6, marginBottom:8 }}>{tier.meaning}</div>
+                <div style={{ fontSize:11, color:"#6B7F90", marginBottom:8 }}><strong style={{ color:"#0F2336" }}>Action:</strong> {tier.action}</div>
+                <div style={{ fontSize:11, color:"#6B7F90" }}><strong style={{ color:"#0F2336" }}>Example:</strong> {tier.example}</div>
               </div>
-            )}
+            ))}
+          </div>
 
-            {loading && (
-              <div style={{ textAlign:"center", padding:"80px 0", color:"#6B7F90" }}>
-                <div style={{ width:48, height:48, border:"3px solid #EEF3F8", borderTopColor:"#0F2336", borderRadius:"50%", animation:"spin 0.8s linear infinite", margin:"0 auto 20px" }} />
-                <div style={{ fontSize:16, color:"#0F2336" }}>Calculating…</div>
+          {/* Priority order footnote */}
+          <div style={{ padding:"14px 22px", borderTop:"1px solid rgba(15,35,54,0.08)", background:"#F7F9FB", display:"flex", alignItems:"center", gap:8, flexWrap:"wrap" }}>
+            <span style={{ fontSize:11, color:"#6B7F90" }}>DWI priority order:</span>
+            {[
+              { label:"Maslow basket", color:"#0E7C69" },
+              { label:"Legal minimum", color:"#1A4F7A" },
+              { label:"Prevailing wage", color:"#6B7F90" },
+            ].map((item, i) => (
+              <div key={i} style={{ display:"flex", alignItems:"center", gap:4 }}>
+                {i > 0 && <span style={{ color:"#9BA8B5", fontSize:12 }}>›</span>}
+                <span style={{ fontSize:11, fontWeight:500, color:item.color, padding:"2px 8px", background:`${item.color}15`, borderRadius:10, border:`1px solid ${item.color}30` }}>{item.label}</span>
               </div>
-            )}
+            ))}
+            <span style={{ fontSize:11, color:"#9BA8B5", marginLeft:4 }}>· Maslow basket is the normative ideal; legal minimum is the statutory floor; prevailing wage is the diagnostic</span>
+          </div>
+        </div>
 
-            {result && <ResultPanel result={result} />}
+        {/* Data sources note */}
+        <div style={{ marginTop:16, padding:"12px 16px", background:"#F7F9FB", borderRadius:10 }}>
+          <div style={{ fontSize:11, color:"#6B7F90", lineHeight:1.7 }}>
+            <strong style={{ color:"#4A6178" }}>Data sources:</strong>{" "}
+            India: Labour Bureau Central Sphere 2024, State notifications 2024, ASI 2022–23 ·
+            Bangladesh: Min Wage Board Dec 2023 (+9% Dec 2024), BBS HES 2022, FLA Wage Trends 2024 ·
+            Vietnam: Decree 293/2025/ND-CP (Jan 2026), GSO Living Standards Survey 2022
           </div>
         </div>
       </div>
 
       {/* Footer */}
-      <div style={{ borderTop:"1px solid rgba(15,35,54,0.1)", background:"#fff", padding:"24px 0" }}>
-        <div className="container" style={{ display:"flex", justifyContent:"space-between", alignItems:"center", flexWrap:"wrap", gap:12 }}>
-          <div style={{ fontSize:12, color:"#6B7F90" }}>
-            India: Labour Bureau 2024 · Bangladesh: Minimum Wage Board 2023, FLA Wage Trends 2024 · Vietnam: Decree 74/2024, Decree 293/2025
-          </div>
-          <div style={{ fontSize:12, color:"#6B7F90" }}>
-            MIT License · <a href="https://github.com/priyankmg/dignity_wages" style={{ color:"#1A4F7A" }}>GitHub</a>
-          </div>
+      <div style={{ borderTop:"1px solid rgba(15,35,54,0.1)", background:"#fff", padding:"20px 0" }}>
+        <div className="container" style={{ display:"flex", justifyContent:"space-between", alignItems:"center", flexWrap:"wrap", gap:8 }}>
+          <div style={{ fontSize:11, color:"#6B7F90" }}>Dignity Wage Index · Built by Priyank Mohan</div>
+          <div style={{ fontSize:11, color:"#6B7F90" }}>MIT License · <a href="https://github.com/priyankmg/dignity_wages" style={{ color:"#1A4F7A" }}>GitHub</a></div>
         </div>
       </div>
 
-      <style>{`@keyframes spin{to{transform:rotate(360deg)}} select:focus{outline:2px solid #1A4F7A;outline-offset:2px} @media(max-width:768px){.container>div{grid-template-columns:1fr!important} div[style*="position:sticky"]{position:relative!important;top:0!important}}`}</style>
+      <style>{`      <style>{`
+        * { box-sizing: border-box; }
+        body { margin: 0; }
+        .container { max-width: 960px; margin: 0 auto; padding: 0 16px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+        select:focus { outline: 2px solid #1A4F7A; outline-offset: 2px; }
+        @media (max-width: 640px) {
+          .form-row { grid-template-columns: 1fr !important; }
+          .tier-grid { grid-template-columns: 1fr 1fr !important; }
+        }
+        @media (max-width: 400px) {
+          .tier-grid { grid-template-columns: 1fr !important; }
+        }
+      `}</style>
     </>
   );
 }
