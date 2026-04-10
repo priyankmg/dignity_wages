@@ -382,7 +382,10 @@ export default function Home() {
         headers:{ "Content-Type":"application/json" },
         body: JSON.stringify({ country, industry, region, familySize: parseInt(family) }),
       });
-      const data = await res.json();
+      const text = await res.text();
+      let data;
+      try { data = JSON.parse(text); }
+      catch(e) { throw new Error(`Server returned an unexpected response (status ${res.status}). Please try again.`); }
       if (!res.ok) throw new Error(data.error || "Server error");
       setResult(data);
     } catch(err) {

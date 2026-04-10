@@ -9,8 +9,8 @@
 // Install the Neon serverless driver first:
 //   npm install @neondatabase/serverless
 
-// @neondatabase/serverless loaded dynamically in handler to support both
-// CommonJS and ESM Next.js API routes without transpilation config changes
+// @neondatabase/serverless is loaded via dynamic import inside the handler.
+// This avoids any CJS/ESM conflict and works in all Next.js configurations.
 
 // ── In-memory cache ───────────────────────────────────────────────────────────
 // Reduces DB calls on warm serverless instances. TTL: 1 hour.
@@ -392,4 +392,4 @@ async function handler(req, res) {
   return res.status(200).json(result);
 }
 
-module.exports = handler;
+export default handler;
