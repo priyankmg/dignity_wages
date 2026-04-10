@@ -12,6 +12,41 @@ const fmt = (n, country) => {
 
 const SYM = { IN:"₹", BD:"৳", VN:"₫" };
 
+// ── DWI Priority Hierarchy ───────────────────────────────────────────────────
+// Tier 1 IDEAL:   DWI (basket) > Legal Min > Prevailing  → employer pays at/above DWI
+// Tier 2 GOOD:    Legal Min > DWI (basket) > Prevailing  → law protects; basket already met
+// Tier 3 MINIMUM: DWI (basket) > Prevailing              → basket operative floor; law may not be enforced
+// Tier 4 CRISIS:  Prevailing < DWI AND Prevailing < Legal Min → enforcement failure + wage inadequacy
+
+const HIERARCHY_TIER = {
+  // tier: { number, label, shortLabel, description, bg, border, text, badge }
+  1: { number:1, label:"Tier 1 — Dignity Met",      shortLabel:"DIGNITY MET",      bg:"#F0F9F6", border:"#0E7C69", text:"#0A5C4D", badge:"#0E7C69", description:"Prevailing wages meet or exceed the dignity standard. Workers can meet all Maslow needs at their lifestyle tier." },
+  2: { number:2, label:"Tier 2 — Law Protecting",   shortLabel:"LAW PROTECTING",   bg:"#EEF6FF", border:"#1A4F7A", text:"#0C447C", badge:"#1A4F7A", description:"The legal minimum wage exceeds the Maslow basket — the law already mandates more than bare needs require. Dignity is met by statute." },
+  3: { number:3, label:"Tier 3 — Basket Minimum",   shortLabel:"BASKET MINIMUM",   bg:"#FFF8EC", border:"#C47E17", text:"#8A5600", badge:"#C47E17", description:"Prevailing wages fall below the dignity basket. The Maslow basket is the operative floor — workers cannot meet their full needs at this lifestyle tier." },
+  4: { number:4, label:"Tier 4 — Dignity Crisis",   shortLabel:"DIGNITY CRISIS",   bg:"#FEF2F0", border:"#B33A2A", text:"#B33A2A", badge:"#B33A2A", description:"Prevailing wages fall below both the dignity basket and the legal minimum. Enforcement failure and wage inadequacy are both present." },
+};
+
+// Compute hierarchy tier from result data
+function getHierarchyTier(result) {
+  const prevailing = result.wages.realWageP50;
+  const legalMin   = result.wages.effectiveMinWage;
+  const dwi        = result.dwi.monthly;
+  const basket     = result.costBasket.totalWithBuffer;
+
+  // Tier 2: law already exceeds basket (DWI floored to legal min)
+  if (legalMin >= basket && prevailing >= legalMin) return 2;
+  if (legalMin >= basket && prevailing < legalMin)  return 4; // law is strong but not enforced
+
+  // Tier 1: prevailing meets or exceeds DWI
+  if (prevailing >= dwi) return 1;
+
+  // Tier 4: prevailing below both basket and legal min
+  if (prevailing < basket && prevailing < legalMin) return 4;
+
+  // Tier 3: prevailing below basket but above legal min (or legal min weakly set)
+  return 3;
+}
+
 const SEVERITY_CONFIG = {
   critical:     { bg:"#FEF2F0", border:"#B33A2A", text:"#B33A2A", badge:"#B33A2A", label:"DIGNITY CRISIS"  },
   gap:          { bg:"#FFF8EC", border:"#C47E17", text:"#8A5600", badge:"#C47E17", label:"DIGNITY GAP"     },
@@ -230,29 +265,60 @@ function ResultPanel({ result }) {
   const unitFmt = (monthly) => `${sym}${fmt(toUnit(monthly), result.country)}${unitLabel}`;
 
   const dwiValue = unitFmt(result.dwi.monthly);
+  const hierarchyTier = getHierarchyTier(result);
+  const ht = HIERARCHY_TIER[hierarchyTier];
 
   return (
     <div style={{ animation:"fadeUp 0.4s ease" }}>
-      {/* Verdict banner */}
-      <div style={{ background:sev.bg, border:`1.5px solid ${sev.border}`, borderRadius:14, padding:"20px 24px", marginBottom:24, display:"flex", alignItems:"flex-start", gap:16 }}>
-        <div style={{ width:40, height:40, borderRadius:"50%", background:sev.border, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, fontSize:18, color:"#fff" }}>
-          {result.verdict.severity==="critical"?"⚠":result.verdict.severity==="gap"?"↕":result.verdict.severity==="surplus"||result.verdict.severity==="match"?"✓":"i"}
-        </div>
-        <div style={{ flex:1 }}>
-          <div style={{ display:"flex", alignItems:"center", gap:10, flexWrap:"wrap", marginBottom:6 }}>
-            <span style={{ fontSize:11, fontWeight:700, letterSpacing:"0.1em", textTransform:"uppercase", color:"#fff", background:sev.badge, padding:"3px 10px", borderRadius:20 }}>{sev.label}</span>
-            <span style={{ fontSize:12, color:"#6B7F90" }}>{countryInfo?.flag} {countryInfo?.label} · Family of {result.input.familySize}</span>
+      {/* Verdict banner — hierarchy-first */}
+      <div style={{ background:ht.bg, border:`1.5px solid ${ht.border}`, borderRadius:14, padding:"20px 24px", marginBottom:24 }}>
+        <div style={{ display:"flex", alignItems:"flex-start", gap:16 }}>
+          <div style={{ width:44, height:44, borderRadius:"50%", background:ht.border, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, fontSize:20, color:"#fff", fontWeight:700 }}>
+            {hierarchyTier}
           </div>
-          <p style={{ fontSize:14, color:sev.text, lineHeight:1.6 }}>{result.verdict.policy}</p>
-          {result.wages.informality && (
-            <p style={{ fontSize:13, color:"#B33A2A", marginTop:6, fontWeight:500 }}>
-              ⚠ Informality detected — market wages appear below the legal minimum wage
-            </p>
-          )}
+          <div style={{ flex:1 }}>
+            <div style={{ display:"flex", alignItems:"center", gap:10, flexWrap:"wrap", marginBottom:6 }}>
+              <span style={{ fontSize:11, fontWeight:700, letterSpacing:"0.1em", textTransform:"uppercase", color:"#fff", background:ht.badge, padding:"3px 12px", borderRadius:20 }}>
+                {ht.shortLabel}
+              </span>
+              <span style={{ fontSize:12, fontWeight:500, color:ht.text }}>{ht.label}</span>
+              <span style={{ fontSize:12, color:"#6B7F90" }}>· {countryInfo?.flag} {countryInfo?.label} · Family of {result.input.familySize}</span>
+            </div>
+            <p style={{ fontSize:13, color:ht.text, lineHeight:1.7, marginBottom:6 }}>{ht.description}</p>
+            <p style={{ fontSize:12, color:"#6B7F90", lineHeight:1.6 }}>{result.verdict.policy}</p>
+            {result.wages.informality && (
+              <p style={{ fontSize:13, color:"#B33A2A", marginTop:8, fontWeight:500 }}>
+                ⚠ Informality detected — prevailing wages appear below the legal minimum
+              </p>
+            )}
+          </div>
+          <div style={{ textAlign:"right", flexShrink:0 }}>
+            <div style={{ fontSize:11, color:"#6B7F90", marginBottom:2 }}>Model confidence</div>
+            <div style={{ fontSize:20, fontWeight:600, color:ht.text }}>{Math.round(result.verdict.confidence*100)}%</div>
+          </div>
         </div>
-        <div style={{ textAlign:"right", flexShrink:0 }}>
-          <div style={{ fontSize:11, color:"#6B7F90", marginBottom:2 }}>Confidence</div>
-          <div style={{ fontSize:20, fontWeight:600, color:sev.text }}>{Math.round(result.verdict.confidence*100)}%</div>
+
+        {/* Hierarchy priority ladder — always visible */}
+        <div style={{ marginTop:16, paddingTop:14, borderTop:`1px solid ${ht.border}30`, display:"flex", gap:6, flexWrap:"wrap", alignItems:"center" }}>
+          <span style={{ fontSize:11, color:"#6B7F90", marginRight:4 }}>Priority order:</span>
+          {[
+            { label:`DWI ${unitFmt(result.dwi.monthly)}`,           active: hierarchyTier === 1 || hierarchyTier === 3, color:"#0F2336" },
+            { label:`Legal min ${unitFmt(result.wages.effectiveMinWage)}`, active: hierarchyTier === 2,              color:"#1A4F7A" },
+            { label:`Prevailing ${unitFmt(result.wages.realWageP50)}`,     active: false,                            color:"#6B7F90" },
+          ].map((item, i) => (
+            <div key={i} style={{ display:"flex", alignItems:"center", gap:4 }}>
+              {i > 0 && <span style={{ color:"#9BA8B5", fontSize:12 }}>›</span>}
+              <span style={{
+                fontSize:11, fontWeight: item.active ? 600 : 400,
+                color: item.active ? item.color : "#9BA8B5",
+                padding:"2px 8px", borderRadius:12,
+                background: item.active ? `${item.color}15` : "transparent",
+                border: item.active ? `1px solid ${item.color}40` : "1px solid transparent",
+              }}>
+                {item.label}
+              </span>
+            </div>
+          ))}
         </div>
       </div>
 
@@ -270,28 +336,53 @@ function ResultPanel({ result }) {
         <StatCard label="Dignity Wage (DWI)" value={dwiValue} sub="Need-based living floor" accent="#0F2336" />
         <StatCard label="Legal Minimum Wage" value={unitFmt(result.wages.effectiveMinWage)} sub="Statutory floor — state or central" accent="#1A4F7A" />
         <StatCard label="Prevailing Wage (P50)" value={unitFmt(result.wages.realWageP50)} sub={`Range ${sym}${fmt(toUnit(result.wages.realWageP25), result.country)} – ${sym}${fmt(toUnit(result.wages.realWageP75), result.country)}${unitLabel}`} accent="#0E7C69" />
-        {result.dwi.gap > 0
-          ? <StatCard label="Dignity Gap" value={unitFmt(result.dwi.gap)} sub="DWI above legal minimum" accent="#B33A2A" />
-          : <StatCard label="Basket vs DWI" value={unitFmt(result.dwi.surplus)} sub="Min wage floor applied — see note" accent="#0E7C69" />
-        }
+        <div style={{ background:"#fff", border:`2px solid ${ht.border}`, borderRadius:14, padding:"16px 18px" }}>
+          <div style={{ fontSize:11, color:"#6B7F90", marginBottom:6, textTransform:"uppercase", letterSpacing:"0.06em" }}>Priority Tier</div>
+          <div style={{ fontSize:22, fontWeight:700, color:ht.text, marginBottom:4 }}>Tier {hierarchyTier}</div>
+          <div style={{ fontSize:11, fontWeight:500, color:ht.badge, textTransform:"uppercase", letterSpacing:"0.07em", marginBottom:6 }}>{ht.shortLabel}</div>
+          <div style={{ fontSize:11, color:"#6B7F90", lineHeight:1.5 }}>
+            {hierarchyTier === 1 && "Operative floor: Maslow basket"}
+            {hierarchyTier === 2 && "Operative floor: Legal minimum"}
+            {hierarchyTier === 3 && "Operative floor: Maslow basket"}
+            {hierarchyTier === 4 && "Both basket & legal min unmet"}
+          </div>
+        </div>
       </div>
 
-      {/* Floor explanation note — shown when legal min > computed basket */}
-      {result.dwi.surplus > 0 && (
+      {/* Tier 2 explanation — legal min exceeds basket */}
+      {hierarchyTier === 2 && (
         <div style={{ marginBottom:20, padding:"14px 18px", background:"#EEF6FF", border:"1px solid #B5D4F4", borderRadius:12, display:"flex", gap:12, alignItems:"flex-start" }}>
-          <div style={{ fontSize:18, flexShrink:0 }}>ℹ</div>
+          <div style={{ width:28, height:28, borderRadius:"50%", background:"#1A4F7A", color:"#fff", display:"flex", alignItems:"center", justifyContent:"center", fontSize:13, fontWeight:700, flexShrink:0 }}>2</div>
           <div>
             <div style={{ fontSize:13, fontWeight:500, color:"#0C447C", marginBottom:4 }}>
-              Why is the Dignity Wage equal to the Legal Minimum Wage?
+              Tier 2 — Law Protecting: why the Dignity Wage equals the Legal Minimum
             </div>
             <div style={{ fontSize:12, color:"#185FA5", lineHeight:1.7 }}>
-              The Maslow cost basket for a <strong>{result.lifestyle.tier.toLowerCase()}-tier</strong> worker
-              in this location computes to <strong>{unitFmt(result.costBasket.totalWithBuffer)}</strong>.
-              However, the effective legal minimum wage (<strong>{unitFmt(result.wages.effectiveMinWage)}</strong>) is
-              already higher than what the basket requires. The Dignity Wage Index never falls below the
-              statutory floor — so the DWI is set to the legal minimum. This means the law is doing its job
-              here: the minimum wage already exceeds what Maslow's hierarchy estimates as necessary for
-              this worker's lifestyle tier and location.
+              The Maslow basket for a <strong>{result.lifestyle.tier.toLowerCase()}-tier</strong> worker
+              here computes to <strong>{unitFmt(result.costBasket.totalWithBuffer)}</strong>.
+              The legal minimum wage (<strong>{unitFmt(result.wages.effectiveMinWage)}</strong>) already
+              exceeds this — so the DWI floors at the statutory level. The law is doing its job:
+              the legislature has mandated more than bare needs require at this tier.
+              The operative floor is the <strong>legal minimum</strong>, not the Maslow basket.
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Tier 3 explanation — basket is operative floor, market falls short */}
+      {hierarchyTier === 3 && (
+        <div style={{ marginBottom:20, padding:"14px 18px", background:"#FFF8EC", border:"1px solid #F0C070", borderRadius:12, display:"flex", gap:12, alignItems:"flex-start" }}>
+          <div style={{ width:28, height:28, borderRadius:"50%", background:"#C47E17", color:"#fff", display:"flex", alignItems:"center", justifyContent:"center", fontSize:13, fontWeight:700, flexShrink:0 }}>3</div>
+          <div>
+            <div style={{ fontSize:13, fontWeight:500, color:"#8A5600", marginBottom:4 }}>
+              Tier 3 — Basket Minimum: the Maslow basket is the operative floor
+            </div>
+            <div style={{ fontSize:12, color:"#8A5600", lineHeight:1.7 }}>
+              Prevailing wages (<strong>{unitFmt(result.wages.realWageP50)}</strong>) fall below
+              the dignity basket (<strong>{unitFmt(result.costBasket.totalWithBuffer)}</strong>).
+              The Maslow basket is the preferred minimum — workers cannot meet their full needs
+              at the prevailing rate. Even if the legal minimum is being paid, it is not sufficient
+              for dignity at this lifestyle tier and location.
             </div>
           </div>
         </div>
