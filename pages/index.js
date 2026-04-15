@@ -472,7 +472,39 @@ function ResultPanel({ result }) {
         </div>
       </div>
 
-      <style>{`@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}`}</style>
+      {/* Code on Wages 2019 compliance notes — shown when relevant */}
+      {(result.wages.isPieceRate || result.wages.ctcDistortionRisk || result.wages.overtimeRisk) && (
+        <div style={{ marginTop:16, background:"#fff", border:"1px solid rgba(15,35,54,0.1)", borderRadius:14, padding:"16px 20px" }}>
+          <div style={{ fontSize:12, fontWeight:500, color:"#0F2336", marginBottom:10 }}>
+            Code on Wages 2019 — compliance notes for this industry
+          </div>
+          <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
+            {result.wages.isPieceRate && (
+              <div style={{ display:"flex", gap:10, alignItems:"flex-start", padding:"8px 12px", background:"#FFF8EC", borderRadius:8, borderLeft:"3px solid #C47E17" }}>
+                <div style={{ fontSize:11, color:"#8A5600", lineHeight:1.6 }}>
+                  <strong>Piece-rate industry.</strong> Workers are paid per unit produced, not per day. Under Code on Wages 2019 Section 12, they must receive at least the time-rate minimum — but enforcement is weak in informal piece-rate work. Prevailing wages shown may reflect actual piece-rate earnings which can fall below the daily legal minimum.
+                </div>
+              </div>
+            )}
+            {result.wages.ctcDistortionRisk && (
+              <div style={{ display:"flex", gap:10, alignItems:"flex-start", padding:"8px 12px", background:"#EEF6FF", borderRadius:8, borderLeft:"3px solid #1A4F7A" }}>
+                <div style={{ fontSize:11, color:"#0C447C", lineHeight:1.6 }}>
+                  <strong>CTC structure risk.</strong> In formally structured compensation packages (common in IT, finance, and pharma), employers may structure salaries with high allowances to reduce PF and gratuity liabilities. Under Code on Wages 2019 Section 2, statutory "wages" (basic + dearness allowance) must form at least 50% of total CTC. The gross market wage shown may overstate effective purchasing power by 30–50% for workers in such arrangements.
+                </div>
+              </div>
+            )}
+            {result.wages.overtimeRisk && (
+              <div style={{ display:"flex", gap:10, alignItems:"flex-start", padding:"8px 12px", background:"#F0F9F6", borderRadius:8, borderLeft:"3px solid #0E7C69" }}>
+                <div style={{ fontSize:11, color:"#0A5C4D", lineHeight:1.6 }}>
+                  <strong>Overtime risk.</strong> This industry commonly involves working hours exceeding 8 hours/day. Under Code on Wages 2019 Section 14, overtime must be paid at twice the normal rate. Unpaid or underpaid overtime effectively reduces the hourly wage below the legal minimum. The DWI hourly rate shown assumes a standard 208-hour month (26 days × 8 hours).
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      <style>{\`@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}`}</style>
     </div>
   );
 }

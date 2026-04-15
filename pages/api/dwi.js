@@ -218,30 +218,30 @@ const FB_INDUSTRIES = {
     Finance_Banking:      { lifestyle:8.8, p25:32000,  p50:60000,  p75:100000, minDay:954  },
     Legal_Consulting:     { lifestyle:8.0, p25:30000,  p50:60000,  p75:120000, minDay:954  },
     Ecommerce:            { lifestyle:8.5, p25:30000,  p50:55000,  p75:100000, minDay:954  },
-    Media_Entertainment:  { lifestyle:7.0, p25:20000,  p50:40000,  p75:80000,  minDay:868  },
-    Pharmaceuticals:      { lifestyle:7.5, p25:25000,  p50:45000,  p75:80000,  minDay:868  },
-    Healthcare_Private:   { lifestyle:7.8, p25:22000,  p50:45000,  p75:90000,  minDay:868  },
+    Media_Entertainment:  { lifestyle:7.0, p25:20000,  p50:40000,  p75:80000,  minDay:556  },
+    Pharmaceuticals:      { lifestyle:7.5, p25:25000,  p50:45000,  p75:80000,  minDay:556  },
+    Healthcare_Private:   { lifestyle:7.8, p25:22000,  p50:45000,  p75:90000,  minDay:556  },
     Government_PSU:       { lifestyle:6.5, p25:20000,  p50:35000,  p75:60000,  minDay:954  },
-    Education_Private:    { lifestyle:5.8, p25:12000,  p50:22000,  p75:40000,  minDay:868  },
-    Manufacturing_Heavy:  { lifestyle:5.2, p25:15000,  p50:25000,  p75:45000,  minDay:868  },
-    Mining:               { lifestyle:4.5, p25:14000,  p50:24000,  p75:40000,  minDay:868  },
-    Retail_Trade:         { lifestyle:4.5, p25:10000,  p50:18000,  p75:28000,  minDay:783  },
-    Transport_Logistics:  { lifestyle:4.2, p25:12000,  p50:20000,  p75:35000,  minDay:783  },
-    Hospitality:          { lifestyle:4.0, p25:9000,   p50:16000,  p75:28000,  minDay:783  },
-    Manufacturing_Light:  { lifestyle:4.8, p25:12000,  p50:20000,  p75:35000,  minDay:783  },
-    Construction:         { lifestyle:3.5, p25:10000,  p50:18000,  p75:30000,  minDay:783  },
-    Textiles_Garment:     { lifestyle:3.8, p25:8000,   p50:14000,  p75:22000,  minDay:783  },
-    Pottery_Handicraft:   { lifestyle:2.5, p25:6500,   p50:11000,  p75:16000,  minDay:783  },
-    Plantations:          { lifestyle:2.2, p25:6000,   p50:10000,  p75:15000,  minDay:783  },
-    Agriculture:          { lifestyle:2.0, p25:5500,   p50:9000,   p75:14000,  minDay:783  },
-    Aquaculture_Seafood:  { lifestyle:2.1, p25:5500,   p50:9500,   p75:15000,  minDay:783  },
-    Brick_Kiln:           { lifestyle:1.8, p25:5000,   p50:8000,   p75:13000,  minDay:783  },
-    Domestic_Workers:     { lifestyle:1.7, p25:4500,   p50:7500,   p75:12000,  minDay:783  },
-    Security_Services:    { lifestyle:3.2, p25:8000,   p50:13000,  p75:20000,  minDay:783  },
-    Auto_Components:      { lifestyle:5.0, p25:13000,  p50:22000,  p75:38000,  minDay:868  },
-    Gems_Jewellery:       { lifestyle:3.0, p25:7000,   p50:12000,  p75:20000,  minDay:783  },
-    Salt_Farming:         { lifestyle:1.6, p25:4000,   p50:7000,   p75:11000,  minDay:783  },
-    Beedi_Manufacturing:  { lifestyle:2.0, p25:5000,   p50:8500,   p75:13000,  minDay:783  },
+    Education_Private:    { lifestyle:5.8, p25:12000,  p50:22000,  p75:40000,  minDay:556  },
+    Manufacturing_Heavy:  { lifestyle:5.2, p25:15000,  p50:25000,  p75:45000,  minDay:556  },
+    Mining:               { lifestyle:4.5, p25:14000,  p50:24000,  p75:40000,  minDay:556  },
+    Retail_Trade:         { lifestyle:4.5, p25:10000,  p50:18000,  p75:28000,  minDay:556  },
+    Transport_Logistics:  { lifestyle:4.2, p25:12000,  p50:20000,  p75:35000,  minDay:556  },
+    Hospitality:          { lifestyle:4.0, p25:9000,   p50:16000,  p75:28000,  minDay:556  },
+    Manufacturing_Light:  { lifestyle:4.8, p25:12000,  p50:20000,  p75:35000,  minDay:556  },
+    Construction:         { lifestyle:3.5, p25:10000,  p50:18000,  p75:30000,  minDay:556  },
+    Textiles_Garment:     { lifestyle:3.8, p25:8000,   p50:14000,  p75:22000,  minDay:478  },
+    Pottery_Handicraft:   { lifestyle:2.5, p25:6500,   p50:11000,  p75:16000,  minDay:478  },
+    Plantations:          { lifestyle:2.2, p25:6000,   p50:10000,  p75:15000,  minDay:478  },
+    Agriculture:          { lifestyle:2.0, p25:5500,   p50:9000,   p75:14000,  minDay:478  },
+    Aquaculture_Seafood:  { lifestyle:2.1, p25:5500,   p50:9500,   p75:15000,  minDay:478  },
+    Brick_Kiln:           { lifestyle:1.8, p25:5000,   p50:8000,   p75:13000,  minDay:556  },
+    Domestic_Workers:     { lifestyle:1.7, p25:4500,   p50:7500,   p75:12000,  minDay:556  },
+    Security_Services:    { lifestyle:3.2, p25:8000,   p50:13000,  p75:20000,  minDay:781  },
+    Auto_Components:      { lifestyle:5.0, p25:13000,  p50:22000,  p75:38000,  minDay:556  },
+    Gems_Jewellery:       { lifestyle:3.0, p25:7000,   p50:12000,  p75:20000,  minDay:556  },
+    Salt_Farming:         { lifestyle:1.6, p25:4000,   p50:7000,   p75:11000,  minDay:478  },
+    Beedi_Manufacturing:  { lifestyle:2.0, p25:5000,   p50:8500,   p75:13000,  minDay:478  },
   },
   BD: {
     IT_Software:          { lifestyle:9.2, p25:45000,  p50:75000,  p75:140000, minDay:650  },
@@ -1647,6 +1647,39 @@ function getDataCoverage(industry, region) {
   return ind.default ?? 'medium';
 }
 
+// ── Industry classification flags ────────────────────────────────────────────
+// Piece-rate: industries where workers are paid per unit, not per day/hour.
+// The Code on Wages S.12 mandates they receive AT LEAST the time-rate minimum,
+// but enforcement is weak. Prevailing wages in these sectors often reflect
+// piece-rate earnings that may fall below the daily legal minimum.
+const PIECE_RATE_INDUSTRIES = new Set([
+  'Salt_Farming', 'Beedi_Manufacturing', 'Pottery_Handicraft',
+  'Gems_Jewellery', 'Footwear_Leather', 'Aquaculture_Seafood',
+  'Plantations',  // tea plucking is weight-based piece rate
+]);
+
+// CTC-distortion: formal industries where gross salary surveys include
+// allowances that may not form part of statutory "wages" under Code on Wages S.2.
+// Basic + DA can legally be as low as 50% of CTC, meaning the effective
+// purchasing wage is lower than the gross figure suggests.
+const CTC_DISTORTION_INDUSTRIES = new Set([
+  'IT_Software', 'Finance_Banking', 'Legal_Consulting', 'Ecommerce',
+  'Pharmaceuticals', 'Healthcare_Private', 'Media_Entertainment',
+  'Government_PSU', // PSU uses Pay Matrix — no distortion; exclude
+]);
+// Remove PSU from distortion set since Pay Commission wages are fully statutory
+CTC_DISTORTION_INDUSTRIES.delete('Government_PSU');
+
+// Overtime-endemic: industries where unpaid or underpaid overtime is documented.
+// Code on Wages S.14 mandates 2× rate for overtime.
+// These industries routinely see 10-12 hour days in formal sector too.
+const OVERTIME_RISK_INDUSTRIES = new Set([
+  'Construction', 'Manufacturing_Heavy', 'Manufacturing_Light',
+  'Textiles_Garment', 'Auto_Components', 'Electronics_Assembly',
+  'Transport_Logistics', 'Brick_Kiln', 'Mining',
+  'Hospitality', // hotel staff routinely work split shifts >8hrs
+]);
+
 // ── DWI computation ───────────────────────────────────────────────────────────
 
 function lsMult(score, cat) {
@@ -1743,6 +1776,18 @@ function computeDWI({ country, industry, region, familySize, indData, regData, b
       ratio:            +ratio.toFixed(3),
       informality,
       wagesBelowLegal:  realWage < effectiveMin,
+      // Code on Wages 2019 compliance flags
+      isPieceRate:      PIECE_RATE_INDUSTRIES.has(industry),
+      ctcDistortionRisk: CTC_DISTORTION_INDUSTRIES.has(industry),
+      overtimeRisk:     OVERTIME_RISK_INDUSTRIES.has(industry),
+      // Effective statutory wage = realWageP50. For CTC-distortion industries,
+      // actual take-home purchasing wage may be closer to 50-70% of this figure
+      // if the employer structures compensation with high allowances.
+      effectiveStatutoryWageNote: CTC_DISTORTION_INDUSTRIES.has(industry)
+        ? 'Gross market wage shown. Under Code on Wages 2019 S.2, statutory wages (basic+DA) may be 50-70% of gross CTC in formally structured compensation packages.'
+        : PIECE_RATE_INDUSTRIES.has(industry)
+        ? 'Piece-rate industry. Prevailing wages reflect unit-based earnings. Code on Wages S.12 mandates time-rate minimum as floor, but enforcement varies.'
+        : null,
     },
     dwi: { monthly:Math.round(finalDWI), hourly:+(finalDWI/208).toFixed(2), annual:Math.round(finalDWI*12), gap, surplus, meetsMinimum:gap===0 },
     verdict: { assessment:verdict, confidence:CONF[verdict]??0.75, policy:POLICY[verdict]??'', severity:SEVERITY[verdict]??'unknown' },
