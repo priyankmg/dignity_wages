@@ -295,6 +295,16 @@ function ResultPanel({ result }) {
           <div style={{ textAlign:"right", flexShrink:0 }}>
             <div style={{ fontSize:11, color:"#6B7F90", marginBottom:2 }}>Model confidence</div>
             <div style={{ fontSize:20, fontWeight:600, color:ht.text }}>{Math.round(result.verdict.confidence*100)}%</div>
+            {result.dataCoverage && (
+              <div style={{
+                marginTop:6, fontSize:10, fontWeight:600, letterSpacing:"0.06em",
+                textTransform:"uppercase", padding:"2px 8px", borderRadius:8,
+                background: result.dataCoverage.level==='none' ? "#FEF2F0" : result.dataCoverage.level==='low' ? "#FFF8EC" : result.dataCoverage.level==='high' ? "#F0F9F6" : "#EEF3F8",
+                color: result.dataCoverage.level==='none' ? "#B33A2A" : result.dataCoverage.level==='low' ? "#8A5600" : result.dataCoverage.level==='high' ? "#0A5C4D" : "#0F2336",
+              }}>
+                {result.dataCoverage.level==='none' ? "No data" : result.dataCoverage.level==='low' ? "Low data" : result.dataCoverage.level==='high' ? "Good data" : "Moderate data"}
+              </div>
+            )}
           </div>
         </div>
 
@@ -347,6 +357,13 @@ function ResultPanel({ result }) {
             {hierarchyTier === 4 && "Both basket & legal min unmet"}
           </div>
         </div>
+        {result.dataCoverage && result.dataCoverage.level !== 'high' && (
+          <div style={{ marginTop:10, padding:"8px 12px", background:"rgba(0,0,0,0.06)", borderRadius:8, fontSize:12, color:ht.text, lineHeight:1.5 }}>
+            <strong>Data coverage — {result.dataCoverage.level}:</strong> {result.dataCoverage.note}
+            {result.dataCoverage.level === 'none' && " Confidence has been adjusted to 15% to reflect the absence of regional data."}
+            {result.dataCoverage.level === 'low' && ` Confidence adjusted to ${Math.round(result.verdict.confidence*100)}% from model base.`}
+          </div>
+        )}
       </div>
 
       {/* Tier 2 explanation — legal min exceeds basket */}
