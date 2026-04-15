@@ -785,7 +785,7 @@ export default function Home() {
         <div style={{ marginTop:16, padding:"12px 16px", background:"#F7F9FB", borderRadius:10 }}>
           <div style={{ fontSize:11, color:"#6B7F90", lineHeight:1.7 }}>
             <strong style={{ color:"#4A6178" }}>Data sources:</strong>{" "}
-            India: Labour Bureau Central Sphere 2024, State notifications 2024, ASI 2022–23 ·
+            India: CLC Central Sphere VDA revision Apr 2026 (CPI-IW 424.80, eff. 01/04/2026), State notifications 2024–25, ASI 2022–23 ·
             Bangladesh: Min Wage Board Dec 2023 (+9% Dec 2024), BBS HES 2022, FLA Wage Trends 2024 ·
             Vietnam: Decree 293/2025/ND-CP (Jan 2026), GSO Living Standards Survey 2022
           </div>
