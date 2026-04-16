@@ -188,8 +188,7 @@ function MaslowPyramid({ maslowTierShares, spendingShares, lifestyleScore }) {
           {TIER_DEFS.map((tier,i) => (
             <div key={tier.key} style={{ lineHeight:1.2 }}>
               <div style={{ fontSize:8, color:tier.color, fontWeight:600, whiteSpace:'pre-wrap', lineHeight:1.4 }}>
-                {tier.sub.split(' · ').join('
-')}
+                {tier.sub.split(' · ').join(' / ')}
               </div>
             </div>
           ))}
