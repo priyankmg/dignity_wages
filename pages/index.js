@@ -1,5 +1,5 @@
 // pages/index.js
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import Head from "next/head";
 import { COUNTRIES, INDUSTRIES, REGIONS_BY_COUNTRY } from "../lib/industries";
 
