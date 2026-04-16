@@ -144,42 +144,57 @@ function MaslowPyramid({ maslowTierShares, spendingShares, lifestyleScore }) {
 
   return (
     <div>
-      <svg width="100%" viewBox="0 0 280 230" style={{ display:'block', marginBottom:12 }}>
-        {TIER_DEFS.map((tier, i) => {
-          const f0 = i / BANDS, f1 = (i+1) / BANDS;
-          const y0 = AY + f0*H, y1 = AY + f1*H;
-          const {l:l0,r:r0} = edgeX(f0), {l:l1,r:r1} = edgeX(f1);
-          const share = maslowTierShares[tier.key] || 0;
-          const midY = (y0+y1)/2;
-          const pts = i===0
-            ? `${AX},${AY} ${r1},${y1} ${l1},${y1}`
-            : `${l0},${y0} ${r0},${y0} ${r1},${y1} ${l1},${y1}`;
-          const tickX = i===0 ? (AX+r1)/2 : (r0+r1)/2;
-          return (
-            <g key={tier.key}>
-              <polygon points={pts} fill={tier.color} stroke="white" strokeWidth="1.5"/>
-              <text x={AX} y={midY-8} textAnchor="middle" dominantBaseline="central"
-                fill="white" fontSize={i===0?"9":"11"} fontWeight="600" fontFamily="sans-serif">
-                {tier.label}
-              </text>
-              <text x={AX} y={midY+9} textAnchor="middle" dominantBaseline="central"
-                fill="rgba(255,255,255,0.95)" fontSize={i===0?"9":"12"} fontWeight="700" fontFamily="sans-serif">
-                {share.toFixed(1)}%
-              </text>
-              <line x1={tickX+2} y1={midY} x2={tickX+7} y2={midY}
-                stroke={tier.color} strokeWidth="1"/>
-              <text x={tickX+9} y={midY} dominantBaseline="central"
-                fill={tier.color} fontSize="8.5" fontWeight="500" fontFamily="sans-serif">
-                {tier.sub}
-              </text>
-            </g>
-          );
-        })}
-        <text x={AX} y="222" textAnchor="middle"
-          fill="var(--color-text-tertiary)" fontSize="9" fontFamily="sans-serif">
-          Lifestyle score {lifestyleScore.toFixed(1)} / 10
-        </text>
-      </svg>
+      {/* Pyramid with external callouts */}
+      <div style={{ display:'flex', gap:0, alignItems:'center', marginBottom:12 }}>
+        {/* Left callout column */}
+        <div style={{ display:'flex', flexDirection:'column', justifyContent:'space-between', height:200, paddingRight:8, minWidth:72, alignItems:'flex-end' }}>
+          {TIER_DEFS.map((tier,i) => {
+            const share = maslowTierShares[tier.key] || 0;
+            return (
+              <div key={tier.key} style={{ textAlign:'right', lineHeight:1.2 }}>
+                <div style={{ fontSize:9, fontWeight:700, color:tier.color }}>{share.toFixed(1)}%</div>
+                <div style={{ fontSize:8, color:'var(--color-text-secondary)' }}>{tier.label}</div>
+              </div>
+            );
+          })}
+        </div>
+        {/* The triangle */}
+        <svg width="100%" viewBox="0 0 160 210" style={{ display:'block', flex:'1 1 auto', maxWidth:160 }}>
+          {TIER_DEFS.map((tier, i) => {
+            const f0 = i / BANDS, f1 = (i+1) / BANDS;
+            const y0 = AY + f0*H, y1 = AY + f1*H;
+            const {l:l0,r:r0} = edgeX(f0), {l:l1,r:r1} = edgeX(f1);
+            const midY = (y0+y1)/2;
+            const pts = i===0
+              ? `${AX},${AY} ${r1},${y1} ${l1},${y1}`
+              : `${l0},${y0} ${r0},${y0} ${r1},${y1} ${l1},${y1}`;
+            return (
+              <g key={tier.key}>
+                <polygon points={pts} fill={tier.color} stroke="white" strokeWidth="1.5"/>
+                <text x={AX} y={midY} textAnchor="middle" dominantBaseline="central"
+                  fill="rgba(255,255,255,0.9)" fontSize="7.5" fontWeight="700" fontFamily="sans-serif">
+                  {share.toFixed(0)}%
+                </text>
+              </g>
+            );
+          })}
+          <text x={AX} y="204" textAnchor="middle"
+            fill="var(--color-text-tertiary)" fontSize="7" fontFamily="sans-serif">
+            L {lifestyleScore.toFixed(1)} / 10
+          </text>
+        </svg>
+        {/* Right callout column — sub-labels */}
+        <div style={{ display:'flex', flexDirection:'column', justifyContent:'space-between', height:200, paddingLeft:8, minWidth:80 }}>
+          {TIER_DEFS.map((tier,i) => (
+            <div key={tier.key} style={{ lineHeight:1.2 }}>
+              <div style={{ fontSize:8, color:tier.color, fontWeight:600, whiteSpace:'pre-wrap', lineHeight:1.4 }}>
+                {tier.sub.split(' · ').join('
+')}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
 
       <div style={{ display:'flex', flexDirection:'column', gap:0 }}>
         {CAT_ORDER.map((item, i) => {
@@ -250,15 +265,15 @@ function WageComparison({ wages, dwi, sym, country, toUnit, unitLabel }) {
 }
 
 function ResultPanel({ result }) {
-  const [unit, setUnit] = useState("monthly");
+  const [unit, setUnit] = useState(t.unitMonthly);
   const sev = SEVERITY_CONFIG[result.verdict.severity] || SEVERITY_CONFIG.match;
   const sym = SYM[result.country] || "₹";
   const countryInfo = COUNTRIES.find(c => c.value === result.country);
 
   // Unit-aware converter: takes a monthly value and returns it in the selected unit
   const toUnit = (monthly) => {
-    if (unit === "hourly")   return monthly / 208;          // 26 days × 8 hrs
-    if (unit === "annually") return monthly * 12;
+    if (unit === t.unitHourly)   return monthly / 208;          // 26 days × 8 hrs
+    if (unit === t.unitAnnually) return monthly * 12;
     return monthly;
   };
   const unitLabel = unit === "hourly" ? "/hr" : unit === "annually" ? "/yr" : "/mo";
@@ -343,9 +358,9 @@ function ResultPanel({ result }) {
 
       {/* Stat cards */}
       <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(175px,1fr))", gap:14, marginBottom:24 }}>
-        <StatCard label="Dignity Wage (DWI)" value={dwiValue} sub="Take-home · need-based floor" accent="#0F2336" />
-        <StatCard label="Legal Minimum Wage" value={unitFmt(result.wages.effectiveMinWage)} sub="Statutory floor — state or central" accent="#1A4F7A" />
-        <StatCard label="Prevailing Wage (P50)" value={unitFmt(result.wages.realWageP50)} sub={`Range ${sym}${fmt(toUnit(result.wages.realWageP25), result.country)} – ${sym}${fmt(toUnit(result.wages.realWageP75), result.country)}${unitLabel}`} accent="#0E7C69" />
+        <StatCard label=t.dwiLabel value={dwiValue} sub=t.dwiSub accent="#0F2336" />
+        <StatCard label=t.legalMin value={unitFmt(result.wages.effectiveMinWage)} sub=t.legalMinSub accent="#1A4F7A" />
+        <StatCard label=t.prevailingWage value={unitFmt(result.wages.realWageP50)} sub={`Range ${sym}${fmt(toUnit(result.wages.realWageP25), result.country)} – ${sym}${fmt(toUnit(result.wages.realWageP75), result.country)}${unitLabel}`} accent="#0E7C69" />
         <div style={{ background:"#fff", border:`2px solid ${ht.border}`, borderRadius:14, padding:"16px 18px" }}>
           <div style={{ fontSize:11, color:"#6B7F90", marginBottom:6, textTransform:"uppercase", letterSpacing:"0.06em" }}>Priority Tier</div>
           <div style={{ fontSize:22, fontWeight:700, color:ht.text, marginBottom:4 }}>Tier {hierarchyTier}</div>
@@ -369,7 +384,7 @@ function ResultPanel({ result }) {
       {/* Take-home / pre-tax clarification */}
       <div style={{ margin:"0 0 12px", padding:"9px 14px", background:"#F0F9F6", borderRadius:8 }}>
         <div style={{ fontSize:11, color:"#0A5C4D", lineHeight:1.7 }}>
-          <strong>Take-home wage.</strong>{" "}
+          <strong>{t.takeHomeNote}</strong>{" "}
           The Dignity Wage shown is the estimated net in-hand amount a worker must receive after statutory deductions
           (PF, ESIC, tax where applicable). It reflects the actual cost of living — food, housing, energy, healthcare,
           transport, social participation, and leisure. The gross CTC an employer must pay will be higher once
@@ -533,6 +548,7 @@ function ResultPanel({ result }) {
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
 export default function Home() {
+  const [lang,     setLang]     = useState("en");
   const [country,  setCountry]  = useState("IN");
   const [industry, setIndustry] = useState("");
   const [region,   setRegion]   = useState("");
@@ -541,7 +557,52 @@ export default function Home() {
   const [result,   setResult]   = useState(null);
   const [error,    setError]    = useState("");
 
+  const T = {
+    en: {
+      calculate: "Calculate",
+      calcSub: `Select an industry and region to get a dignity wage estimate · Country:`,
+      industry: "Industry", region_in: "State", region_bd: "Division", region_vn: "Province / City",
+      familySize: "Family Size", people: "people", person: "person", ankerRef: t.ankerRef,
+      slideHint: t.slideHint,
+      calcBtn: t.calcBtn, calcBtnLoading: t.calcBtnLoading,
+      methodology: "Methodology", whyItMatters: "Why It Matters",
+      dwiLabel: "Dignity Wage (DWI)", dwiSub: "Take-home · need-based floor",
+      legalMin: "Legal Minimum Wage", legalMinSub: "Statutory floor — state or central",
+      prevailingWage: "Prevailing Wage (P50)", priorityTier: t.priorityTier,
+      unitHourly: "hourly", unitMonthly: "monthly", unitAnnually: "annually",
+      takeHomeNote: "Take-home wage.",
+      takeHomeBody: t.takeHomeBody,
+      forRefOnly: "For reference only.",
+      forRefBody: t.forRefBody,
+      selectIndustry: t.selectIndustry,
+      kg_pro: t.kg_pro, svc_mid: t.svc_mid, inf_pri: t.inf_pri,
+      langLabel: "EN",
+    },
+    hi: {
+      calculate: "गणना करें",
+      calcSub: `उद्योग और क्षेत्र चुनें · देश:`,
+      industry: "उद्योग", region_in: "राज्य", region_bd: "विभाग", region_vn: "प्रांत / शहर",
+      familySize: "परिवार का आकार", people: "लोग", person: "व्यक्ति", ankerRef: "अंकर संदर्भ",
+      slideHint: "↕ परिणाम अपडेट करने के लिए स्लाइड करें",
+      calcBtn: "गरिमा वेतन की गणना करें →", calcBtnLoading: "गणना हो रही है…",
+      methodology: "पद्धति", whyItMatters: "यह क्यों मायने रखता है",
+      dwiLabel: "गरिमा वेतन (DWI)", dwiSub: "हाथ में · आवश्यकता-आधारित न्यूनतम",
+      legalMin: "कानूनी न्यूनतम वेतन", legalMinSub: "वैधानिक न्यूनतम — राज्य या केंद्र",
+      prevailingWage: "प्रचलित वेतन (P50)", priorityTier: "प्राथमिकता स्तर",
+      unitHourly: "प्रति घंटा", unitMonthly: "प्रति माह", unitAnnually: "प्रति वर्ष",
+      takeHomeNote: "हाथ में वेतन।",
+      takeHomeBody: "दिखाया गया गरिमा वेतन वह अनुमानित शुद्ध राशि है जो एक मज़दूर को वैधानिक कटौती (PF, ESIC, लागू कर) के बाद प्राप्त होनी चाहिए। यह जीवन-यापन की वास्तविक लागत को दर्शाता है — भोजन, आवास, ऊर्जा, स्वास्थ्य सेवा, परिवहन, सामाजिक भागीदारी और अवकाश। नियोक्ता का CTC इससे अधिक होगा।",
+      forRefOnly: "केवल संदर्भ के लिए।",
+      forRefBody: "यह परिणाम एक वैज्ञानिक मॉडल द्वारा तैयार किया गया है और यह कानूनी रूप से बाध्यकारी वेतन दर, सरकारी अधिसूचना या कानूनी सलाह नहीं है। अपने क्षेत्र में लागू वैधानिक न्यूनतम वेतन के लिए सरकारी अधिसूचनाओं का संदर्भ लें।",
+      selectIndustry: "उद्योग चुनें…",
+      kg_pro: "ज्ञान और पेशेवर", svc_mid: "सेवाएं और मध्य-स्तर", inf_pri: "अनौपचारिक और प्राथमिक",
+      langLabel: "हिं",
+    },
+  };
+  const t = T[lang];
+
   // Reset region when country changes
+
   const handleCountryChange = (val) => { setCountry(val); setRegion(""); setResult(null); setError(""); };
 
   const regions = REGIONS_BY_COUNTRY[country] || [];
@@ -627,8 +688,8 @@ export default function Home() {
             <span style={{ color:"rgba(15,35,54,0.2)", padding:"0 4px" }}>|</span>
             {/* Page nav links */}
             {[
-              { id:"methodology", label:"Methodology" },
-              { id:"why-it-matters", label:"Why It Matters" },
+              { id:"methodology", label:t.methodology },
+              { id:"why-it-matters", label:t.whyItMatters },
             ].map(link => (
               <a key={link.id} href={`#${link.id}`}
                 style={{ fontSize:12, color:"#4A6178", textDecoration:"none", padding:"4px 8px",
@@ -641,6 +702,16 @@ export default function Home() {
             ))}
             <a href="https://github.com/priyankmg/dignity_wages" target="_blank" rel="noreferrer"
               style={{ fontSize:12, color:"#4A6178", textDecoration:"none", padding:"4px 8px" }}>GitHub</a>
+            <span style={{ color:"rgba(15,35,54,0.2)", padding:"0 4px" }}>|</span>
+            {["en","hi"].map(l => (
+              <button key={l} onClick={()=>setLang(l)}
+                style={{ background:"none", border:"none", cursor:"pointer", fontSize:12,
+                  color:lang===l?"#0F2336":"#6B7F90", fontWeight:lang===l?700:400,
+                  padding:"4px 6px", fontFamily:"inherit",
+                  borderBottom:lang===l?"2px solid #0F2336":"2px solid transparent" }}>
+                {T[l].langLabel}
+              </button>
+            ))}
           </div>
         </div>
       </nav>
@@ -663,13 +734,13 @@ export default function Home() {
 
         {/* ── Calculator form ── */}
         <div style={{ background:"#fff", border:"1px solid rgba(15,35,54,0.1)", borderRadius:14, padding:"22px 20px", marginBottom:24 }}>
-          <h2 style={{ fontFamily:"'DM Serif Display',serif", fontSize:18, color:"#0F2336", marginBottom:4 }}>Calculate</h2>
-          <p style={{ fontSize:12, color:"#6B7F90", marginBottom:20 }}>Select an industry and region to get a dignity wage estimate · Country: {COUNTRIES.find(c=>c.value===country)?.flag} {COUNTRIES.find(c=>c.value===country)?.label}</p>
+          <h2 style={{ fontFamily:"'DM Serif Display',serif", fontSize:18, color:"#0F2336", marginBottom:4 }}>{t.calculate}</h2>
+          <p style={{ fontSize:12, color:"#6B7F90", marginBottom:20 }}>{t.calcSub} {COUNTRIES.find(c=>c.value===country)?.flag} {COUNTRIES.find(c=>c.value===country)?.label}</p>
 
           {/* Industry + Region side by side on wide, stacked on mobile */}
           <div className="form-row" style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12, marginBottom:16 }}>
             <div>
-              <label style={{ display:"block", fontSize:11, fontWeight:600, color:"#4A6178", letterSpacing:"0.06em", textTransform:"uppercase", marginBottom:8 }}>Industry</label>
+              <label style={{ display:"block", fontSize:11, fontWeight:600, color:"#4A6178", letterSpacing:"0.06em", textTransform:"uppercase", marginBottom:8 }}>{t.industry}</label>
               <select value={industry} onChange={e=>setIndustry(e.target.value)}
                 style={{ width:"100%", padding:"10px 12px", borderRadius:10, border:"1px solid rgba(15,35,54,0.2)", fontSize:13, color:industry?"#0F2336":"#9BA8B5", background:"#fff", fontFamily:"inherit", appearance:"none", cursor:"pointer", outline:"none" }}>
                 <option value="">Select industry…</option>
@@ -682,7 +753,7 @@ export default function Home() {
             </div>
             <div>
               <label style={{ display:"block", fontSize:11, fontWeight:600, color:"#4A6178", letterSpacing:"0.06em", textTransform:"uppercase", marginBottom:8 }}>
-                {country==="IN"?"State":country==="BD"?"Division":"Province / City"}
+                {country==="IN"?t.region_in:country==="BD"?t.region_bd:t.region_vn}
               </label>
               <select value={region} onChange={e=>setRegion(e.target.value)}
                 style={{ width:"100%", padding:"10px 12px", borderRadius:10, border:"1px solid rgba(15,35,54,0.2)", fontSize:13, color:region?"#0F2336":"#9BA8B5", background:"#fff", fontFamily:"inherit", appearance:"none", cursor:"pointer", outline:"none" }}>
@@ -700,9 +771,9 @@ export default function Home() {
           <div className="form-row" style={{ display:"grid", gridTemplateColumns:"1fr", gap:12 }}>
             <div>
               <label style={{ display:"flex", justifyContent:"space-between", alignItems:"center", fontSize:11, fontWeight:600, color:"#4A6178", letterSpacing:"0.06em", textTransform:"uppercase", marginBottom:8 }}>
-                <span>Family Size</span>
+                <span>{t.familySize}</span>
                 <span style={{ fontSize:13, fontWeight:700, color:"#0F2336", textTransform:"none", letterSpacing:0 }}>
-                  {family} {family==="1"?"person":family==="2"?"people":"people"}
+                  {family} {family==="1"?t.person:t.people}
                   {family==="3" && <span style={{ fontWeight:400, color:"#6B7F90", fontSize:11 }}> · Anker reference</span>}
                 </span>
               </label>
@@ -940,47 +1011,134 @@ export default function Home() {
       </div>
 
       {/* ── Why It Matters Section ── */}
-      <div id="why-it-matters" style={{ background:"#0F2336", color:"#fff", padding:"56px 0" }}>
+      <div id="why-it-matters" style={{ background:"#fff", borderTop:"4px solid #5BB8A0", padding:"56px 0" }}>
         <div className="container">
-          <div style={{ maxWidth:800, margin:"0 auto" }}>
-            <div style={{ fontSize:11, letterSpacing:"0.12em", textTransform:"uppercase", color:"#A8C4D8", marginBottom:10, background:"rgba(255,255,255,0.08)", display:"inline-block", padding:"3px 10px", borderRadius:20 }}>The Problem</div>
-            <h2 style={{ fontFamily:"'DM Serif Display',serif", fontSize:"clamp(22px,4vw,34px)", color:"#fff", marginBottom:16, fontWeight:400 }}>
-              Why <em style={{ color:"#5BB8A0" }}>dignity wages</em> still matter
+          <div style={{ maxWidth:720, margin:"0 auto" }}>
+            <div style={{ fontSize:11, letterSpacing:"0.12em", textTransform:"uppercase", color:"#0E7C69", marginBottom:12, fontWeight:600 }}>Opinion · Independent Research</div>
+            <h2 style={{ fontFamily:"'DM Serif Display',serif", fontSize:"clamp(24px,4vw,38px)", color:"#0F2336", marginBottom:8, fontWeight:400, lineHeight:1.2 }}>
+              The wage gap you cannot see is the one you cannot close
             </h2>
-            <p style={{ fontSize:15, color:"#A8C4D8", lineHeight:1.9, marginBottom:28 }}>
-              Despite decades of minimum wage legislation, academic research, and international frameworks like the
-              Anker Methodology and the Global Living Wage Coalition, the gap between what workers earn and what
-              they need to live with dignity remains vast — and largely invisible.
+            <p style={{ fontSize:13, color:"#6B7F90", marginBottom:36, fontStyle:"italic" }}>
+              By the Dignity Wage Index research team · April 2026
             </p>
 
-            <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))", gap:16, marginBottom:36 }}>
-              {[
-                { icon:"⚖️", title:"Laws exist but aren't followed", body:"Most small-scale industries, informal sectors, and developing-country employers are either unaware of, or choose not to comply with, statutory minimum wages. In India's agricultural and brick kiln sectors, prevailing wages routinely fall below both the legal minimum and the living wage — simultaneously." },
-                { icon:"📊", title:"Data exists but isn't accessible", body:"The Anker Methodology, ILO benchmarks, and national household surveys contain the data needed to estimate living wages. But these studies cost $20,000–$50,000 per location, take months, and produce PDF reports — not tools that workers or small employers can actually use." },
-                { icon:"🌐", title:"Awareness is the first gap", body:"A salt farmer in Kutch, a garment worker in Dhaka, or a plantation worker in Assam cannot tell you if their wage is dignified — because no accessible, real-time tool has ever told them. Awareness precedes advocacy. You cannot fight for a wage you cannot quantify." },
-                { icon:"🔗", title:"Supply chains lack real-time visibility", body:"Multinationals increasingly commit to living wage standards in their supply chains. But audits are periodic, expensive, and often miss Tier 2 and Tier 3 suppliers. A real-time, API-accessible DWI benchmark enables continuous monitoring instead of annual spot checks." },
-              ].map(c => (
-                <div key={c.title} style={{ background:"rgba(255,255,255,0.06)", borderRadius:12, padding:"20px 18px", border:"1px solid rgba(255,255,255,0.1)" }}>
-                  <div style={{ fontSize:24, marginBottom:10 }}>{c.icon}</div>
-                  <div style={{ fontSize:13, fontWeight:600, color:"#fff", marginBottom:8 }}>{c.title}</div>
-                  <div style={{ fontSize:12, color:"#A8C4D8", lineHeight:1.7 }}>{c.body}</div>
-                </div>
-              ))}
-            </div>
+            <p style={{ fontSize:16, color:"#0F2336", lineHeight:1.9, marginBottom:24, fontWeight:400 }}>
+              In 2023, a garment worker in Dhaka earned BDT 12,500 a month — the legal minimum set by the Bangladesh
+              Minimum Wage Board. Independent researchers at the Global Living Wage Coalition estimated that a dignified
+              life in Dhaka required BDT 23,254 a month. The worker was earning 54 cents for every dollar of dignity.
+              And yet, on paper, her employer was fully compliant with the law.
+            </p>
 
-            <div style={{ background:"rgba(91,184,160,0.12)", border:"1px solid rgba(91,184,160,0.3)", borderRadius:14, padding:"24px 24px" }}>
-              <div style={{ fontSize:14, fontWeight:600, color:"#5BB8A0", marginBottom:10 }}>Our objective</div>
-              <p style={{ fontSize:14, color:"#C8DDE8", lineHeight:1.9, margin:0 }}>
-                The Dignity Wage Index is an independent research initiative. We are not a legal body, a government
-                regulator, or a certification authority. We are researchers and technologists who believe that
-                access to clear, credible, and location-specific wage information is a fundamental prerequisite
-                for human rights advocacy, supply chain accountability, and informed policy-making.
+            <p style={{ fontSize:15, color:"#1A3A5C", lineHeight:1.9, marginBottom:24 }}>
+              This is not a story about a lawbreaker. It is a story about a law that was never designed to be enough.
+              And it is not a story unique to Bangladesh. In India's agricultural heartland — Uttar Pradesh, Bihar,
+              Rajasthan — prevailing wages for unskilled agricultural workers frequently fall below even the statutory
+              minimum wage, itself a figure that has not kept pace with the actual cost of living. In Vietnam's
+              electronics assembly zones, a Zone IV worker earning VND 3,700,000 a month is technically above the
+              regional minimum — and almost certainly below any credible definition of a dignity wage.
+            </p>
+
+            <h3 style={{ fontFamily:"'DM Serif Display',serif", fontSize:22, color:"#0F2336", margin:"36px 0 14px", fontWeight:400 }}>
+              The frameworks exist. The gap persists.
+            </h3>
+
+            <p style={{ fontSize:15, color:"#1A3A5C", lineHeight:1.9, marginBottom:20 }}>
+              The academic and policy community has not been idle. Richard and Martha Anker spent over a decade
+              developing a rigorous, peer-reviewed methodology for estimating living wages — the Anker Methodology,
+              now adopted by the Global Living Wage Coalition and used by organisations like Fairtrade International,
+              Rainforest Alliance, and the Forest Stewardship Council. The ILO publishes ILOSTAT. National statistics
+              offices publish household expenditure surveys. The data exists.
+            </p>
+
+            <p style={{ fontSize:15, color:"#1A3A5C", lineHeight:1.9, marginBottom:20 }}>
+              But a single Anker Methodology living wage study costs between $20,000 and $50,000, takes months to
+              complete, and produces a PDF report. A PDF that a brick kiln contractor in Jharkhand will never read.
+              A PDF that a supply chain compliance officer at a mid-size apparel brand cannot query against
+              a live supplier database. A PDF that becomes outdated the moment the Consumer Price Index changes.
+            </p>
+
+            <p style={{ fontSize:15, color:"#1A3A5C", lineHeight:1.9, marginBottom:20 }}>
+              The frameworks are robust. The access is not. And access — not research — is where the gap lives.
+            </p>
+
+            <h3 style={{ fontFamily:"'DM Serif Display',serif", fontSize:22, color:"#0F2336", margin:"36px 0 14px", fontWeight:400 }}>
+              Compliance is not the same as dignity.
+            </h3>
+
+            <p style={{ fontSize:15, color:"#1A3A5C", lineHeight:1.9, marginBottom:20 }}>
+              The most stubborn feature of India's informal economy is not lawlessness. It is something subtler:
+              the coexistence of technical compliance with genuine deprivation. An agricultural labourer in Rural
+              Uttar Pradesh may receive the central government's notified minimum wage for unskilled work — ₹478
+              per day as of April 2026 — while spending more than that on food alone for a family of three, with
+              nothing left for healthcare, transport, or any margin against a medical emergency or a crop failure.
+            </p>
+
+            <p style={{ fontSize:15, color:"#1A3A5C", lineHeight:1.9, marginBottom:20 }}>
+              In the salt farming regions of Kutch, piece-rate workers earn between ₹4,000 and ₹7,000 a month
+              during the harvest season — wages set by informal convention, not statute, and rarely challenged
+              because neither the worker nor the contractor has access to any tool that tells them what a
+              dignified wage would actually look like for that location, that family, that time of year.
+            </p>
+
+            <p style={{ fontSize:15, color:"#1A3A5C", lineHeight:1.9, marginBottom:20 }}>
+              This is the problem that no law alone can solve. Awareness must precede advocacy. A worker who does
+              not know she is underpaid cannot negotiate. An employer who has never seen a living wage benchmark
+              for his sector cannot act on one. A journalist who cannot query a public API cannot write the story
+              that puts the number in front of a policymaker.
+            </p>
+
+            <h3 style={{ fontFamily:"'DM Serif Display',serif", fontSize:22, color:"#0F2336", margin:"36px 0 14px", fontWeight:400 }}>
+              Supply chains need more than annual audits.
+            </h3>
+
+            <p style={{ fontSize:15, color:"#1A3A5C", lineHeight:1.9, marginBottom:20 }}>
+              The past decade has seen a genuine shift in corporate responsibility. Multinational brands across
+              garments, food, electronics, and commodities have adopted living wage commitments in their supplier
+              codes of conduct. ESG reporting now asks companies to disclose whether their Tier 1 and Tier 2
+              suppliers pay a living wage. This is meaningful progress.
+            </p>
+
+            <p style={{ fontSize:15, color:"#1A3A5C", lineHeight:1.9, marginBottom:20 }}>
+              But the infrastructure to support these commitments has not kept pace. Compliance audits are
+              typically annual, cover Tier 1 suppliers, and use static benchmark data that may be years out of
+              date. A garment manufacturer in Dhaka that passed a living wage audit in 2022 may be paying
+              significantly below the 2025 living wage after two years of inflation — with no automated flag,
+              no real-time benchmark, and no mechanism for continuous monitoring short of commissioning an
+              entirely new Anker study.
+            </p>
+
+            <h3 style={{ fontFamily:"'DM Serif Display',serif", fontSize:22, color:"#0F2336", margin:"36px 0 14px", fontWeight:400 }}>
+              What we are doing about it.
+            </h3>
+
+            <p style={{ fontSize:15, color:"#1A3A5C", lineHeight:1.9, marginBottom:20 }}>
+              The Dignity Wage Index is an independent research initiative. We are not a government body, a
+              certification authority, or a legal representative. We do not enforce wage laws. We do not audit
+              employers. We are researchers and technologists who believe that access to credible, real-time,
+              location-specific wage information is a foundational prerequisite for everything else — advocacy,
+              accountability, policy, and negotiation.
+            </p>
+
+            <p style={{ fontSize:15, color:"#1A3A5C", lineHeight:1.9, marginBottom:20 }}>
+              We built a scientific model — grounded in Maslow's hierarchy of human needs, calibrated against
+              statutory minimum wages and real wage data, and validated against the Anker Methodology's published
+              benchmarks — that can produce a dignity wage estimate for any industry-region combination in under
+              ten seconds, for free, updated twice yearly as government notifications change. We built it as a
+              public web tool. We built it as an open API. We built it in Hindi, because the workers who need it
+              most do not read English.
+            </p>
+
+            <p style={{ fontSize:15, color:"#1A3A5C", lineHeight:1.9, marginBottom:32 }}>
+              The Dignity Wage Index does not replace the Anker Methodology. It does not replace government wage
+              policy. It does not replace labour unions or legal enforcement. It does exactly one thing: it makes
+              the number visible. Because you cannot close a gap you cannot see.
+            </p>
+
+            <div style={{ borderLeft:"3px solid #5BB8A0", paddingLeft:20, marginBottom:0 }}>
+              <p style={{ fontSize:15, fontStyle:"italic", color:"#0F2336", lineHeight:1.9, margin:0 }}>
+                "Necessitous men are not free men."
               </p>
-              <p style={{ fontSize:14, color:"#C8DDE8", lineHeight:1.9, marginTop:14, margin:"14px 0 0" }}>
-                Our goal is simple: make the dignity wage calculation accessible to anyone — a worker, an NGO,
-                an employer, a journalist, or a policy researcher — in under ten seconds, for free, in their own
-                language. Because you cannot close a gap you cannot see.
-              </p>
+              <p style={{ fontSize:12, color:"#6B7F90", marginTop:6, margin:"6px 0 0" }}>— Franklin D. Roosevelt, 1944. Quoted in Anker & Anker (2017), Living Wages Around the World.</p>
             </div>
           </div>
         </div>
