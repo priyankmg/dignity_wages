@@ -144,57 +144,28 @@ function MaslowPyramid({ maslowTierShares, spendingShares, lifestyleScore }) {
 
   return (
     <div>
-      {/* Pyramid with external callouts */}
-      <div style={{ display:'flex', gap:0, alignItems:'center', marginBottom:12 }}>
-        {/* Left callout column */}
-        <div style={{ display:'flex', flexDirection:'column', justifyContent:'space-between', height:200, paddingRight:8, minWidth:72, alignItems:'flex-end' }}>
-          {TIER_DEFS.map((tier,i) => {
-            const share = maslowTierShares[tier.key] || 0;
-            return (
-              <div key={tier.key} style={{ textAlign:'right', lineHeight:1.2 }}>
-                <div style={{ fontSize:9, fontWeight:700, color:tier.color }}>{share.toFixed(1)}%</div>
-                <div style={{ fontSize:8, color:'var(--color-text-secondary)' }}>{tier.label}</div>
-              </div>
-            );
-          })}
-        </div>
-        {/* The triangle */}
-        <svg width="100%" viewBox="0 0 160 210" style={{ display:'block', flex:'1 1 auto', maxWidth:160 }}>
-          {TIER_DEFS.map((tier, i) => {
-            const share = maslowTierShares[tier.key] || 0;
-            const f0 = i / BANDS, f1 = (i+1) / BANDS;
-            const y0 = AY + f0*H, y1 = AY + f1*H;
-            const {l:l0,r:r0} = edgeX(f0), {l:l1,r:r1} = edgeX(f1);
-            const midY = (y0+y1)/2;
-            const pts = i===0
-              ? `${AX},${AY} ${r1},${y1} ${l1},${y1}`
-              : `${l0},${y0} ${r0},${y0} ${r1},${y1} ${l1},${y1}`;
-            return (
-              <g key={tier.key}>
-                <polygon points={pts} fill={tier.color} stroke="white" strokeWidth="1.5"/>
-                <text x={AX} y={midY} textAnchor="middle" dominantBaseline="central"
-                  fill="rgba(255,255,255,0.9)" fontSize="7.5" fontWeight="700" fontFamily="sans-serif">
-                  {share.toFixed(0)}%
-                </text>
-              </g>
-            );
-          })}
-          <text x={AX} y="204" textAnchor="middle"
-            fill="var(--color-text-tertiary)" fontSize="7" fontFamily="sans-serif">
-            L {lifestyleScore.toFixed(1)} / 10
-          </text>
-        </svg>
-        {/* Right callout column — sub-labels */}
-        <div style={{ display:'flex', flexDirection:'column', justifyContent:'space-between', height:200, paddingLeft:8, minWidth:80 }}>
-          {TIER_DEFS.map((tier,i) => (
-            <div key={tier.key} style={{ lineHeight:1.2 }}>
-              <div style={{ fontSize:8, color:tier.color, fontWeight:600, whiteSpace:'pre-wrap', lineHeight:1.4 }}>
-                {tier.sub.split(' · ').join(' / ')}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      {/* Clean Maslow pyramid — label only, no numbers */}
+      <svg width="100%" viewBox="0 0 260 220" style={{ display:'block', marginBottom:16 }}>
+        {TIER_DEFS.map((tier, i) => {
+          const f0 = i / BANDS, f1 = (i+1) / BANDS;
+          const y0 = AY + f0*H, y1 = AY + f1*H;
+          const {l:l0,r:r0} = edgeX(f0), {l:l1,r:r1} = edgeX(f1);
+          const midY = (y0+y1)/2;
+          const pts = i===0
+            ? `${AX},${AY} ${r1},${y1} ${l1},${y1}`
+            : `${l0},${y0} ${r0},${y0} ${r1},${y1} ${l1},${y1}`;
+          return (
+            <g key={tier.key}>
+              <polygon points={pts} fill={tier.color} stroke="white" strokeWidth="2.5"/>
+              <text x={AX} y={midY} textAnchor="middle" dominantBaseline="central"
+                fill="white" fontSize={i===0?"11":"13"} fontWeight="600"
+                fontFamily="'DM Serif Display', Georgia, serif" letterSpacing="0.02em">
+                {tier.label}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
 
       <div style={{ display:'flex', flexDirection:'column', gap:0 }}>
         {CAT_ORDER.map((item, i) => {
@@ -264,7 +235,9 @@ function WageComparison({ wages, dwi, sym, country, toUnit, unitLabel }) {
   );
 }
 
-function ResultPanel({ result }) {
+function ResultPanel({ result, t: tProp }) {
+  // Fall back to empty object during SSR; Home always passes t
+  const t = tProp || {};
   const [unit, setUnit] = useState("monthly");
   const sev = SEVERITY_CONFIG[result.verdict.severity] || SEVERITY_CONFIG.match;
   const sym = SYM[result.country] || "₹";
@@ -297,7 +270,7 @@ function ResultPanel({ result }) {
                 {ht.shortLabel}
               </span>
               <span style={{ fontSize:12, fontWeight:500, color:ht.text }}>{ht.label}</span>
-              <span style={{ fontSize:12, color:"#6B7F90" }}>· {countryInfo?.flag} {countryInfo?.label} · Family of {result.input.familySize}</span>
+              <span style={{ fontSize:12, color:"#6B7F90" }}>· {countryInfo?.flag} {countryInfo?.label} · {t.familyOf||"Family of"} {result.input.familySize}</span>
             </div>
             <p style={{ fontSize:13, color:ht.text, lineHeight:1.7, marginBottom:6 }}>{ht.description}</p>
             <p style={{ fontSize:12, color:"#6B7F90", lineHeight:1.6 }}>{result.verdict.policy}</p>
@@ -308,7 +281,7 @@ function ResultPanel({ result }) {
             )}
           </div>
           <div style={{ textAlign:"right", flexShrink:0 }}>
-            <div style={{ fontSize:11, color:"#6B7F90", marginBottom:2 }}>Model confidence</div>
+            <div style={{ fontSize:11, color:"#6B7F90", marginBottom:2 }}>{t.modelConfidence||"Model confidence"}</div>
             <div style={{ fontSize:20, fontWeight:600, color:ht.text }}>{Math.round(result.verdict.confidence*100)}%</div>
             {result.dataCoverage && (
               <div style={{
@@ -317,7 +290,7 @@ function ResultPanel({ result }) {
                 background: result.dataCoverage.level==='none' ? "#FEF2F0" : result.dataCoverage.level==='low' ? "#FFF8EC" : result.dataCoverage.level==='high' ? "#F0F9F6" : "#EEF3F8",
                 color: result.dataCoverage.level==='none' ? "#B33A2A" : result.dataCoverage.level==='low' ? "#8A5600" : result.dataCoverage.level==='high' ? "#0A5C4D" : "#0F2336",
               }}>
-                {result.dataCoverage.level==='none' ? "No data" : result.dataCoverage.level==='low' ? "Low data" : result.dataCoverage.level==='high' ? "Good data" : "Moderate data"}
+                {result.dataCoverage.level==='none' ? (t.noData||'No data') : result.dataCoverage.level==='low' ? (t.lowData||'Low data') : result.dataCoverage.level==='high' ? (t.goodData||'Good data') : (t.modData||'Moderate data')}
               </div>
             )}
           </div>
@@ -325,7 +298,7 @@ function ResultPanel({ result }) {
 
         {/* Hierarchy priority ladder — always visible */}
         <div style={{ marginTop:16, paddingTop:14, borderTop:`1px solid ${ht.border}30`, display:"flex", gap:6, flexWrap:"wrap", alignItems:"center" }}>
-          <span style={{ fontSize:11, color:"#6B7F90", marginRight:4 }}>Priority order:</span>
+          <span style={{ fontSize:11, color:"#6B7F90", marginRight:4 }}>{t.priorityOrder||"Priority order:"}</span>
           {[
             { label:`DWI ${unitFmt(result.dwi.monthly)}`,           active: hierarchyTier === 1 || hierarchyTier === 3, color:"#0F2336" },
             { label:`Legal min ${unitFmt(result.wages.effectiveMinWage)}`, active: hierarchyTier === 2,              color:"#1A4F7A" },
@@ -358,18 +331,18 @@ function ResultPanel({ result }) {
 
       {/* Stat cards */}
       <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(175px,1fr))", gap:14, marginBottom:24 }}>
-        <StatCard label="Dignity Wage (DWI)" value={dwiValue} sub="Take-home · need-based floor" accent="#0F2336" />
-        <StatCard label="Legal Minimum Wage" value={unitFmt(result.wages.effectiveMinWage)} sub="Statutory floor — state or central" accent="#1A4F7A" />
-        <StatCard label="Prevailing Wage (P50)" value={unitFmt(result.wages.realWageP50)} sub={`Range ${sym}${fmt(toUnit(result.wages.realWageP25), result.country)} – ${sym}${fmt(toUnit(result.wages.realWageP75), result.country)}${unitLabel}`} accent="#0E7C69" />
+        <StatCard label={t.dwiLabel||"Dignity Wage (DWI)"} value={dwiValue} sub={t.dwiSub||"Take-home · need-based floor"} accent="#0F2336" />
+        <StatCard label={t.legalMin||"Legal Minimum Wage"} value={unitFmt(result.wages.effectiveMinWage)} sub={t.legalMinSub||"Statutory floor — state or central"} accent="#1A4F7A" />
+        <StatCard label={t.prevailingWage||"Prevailing Wage (P50)"} value={unitFmt(result.wages.realWageP50)} sub={`Range ${sym}${fmt(toUnit(result.wages.realWageP25), result.country)} – ${sym}${fmt(toUnit(result.wages.realWageP75), result.country)}${unitLabel}`} accent="#0E7C69" />
         <div style={{ background:"#fff", border:`2px solid ${ht.border}`, borderRadius:14, padding:"16px 18px" }}>
           <div style={{ fontSize:11, color:"#6B7F90", marginBottom:6, textTransform:"uppercase", letterSpacing:"0.06em" }}>Priority Tier</div>
           <div style={{ fontSize:22, fontWeight:700, color:ht.text, marginBottom:4 }}>Tier {hierarchyTier}</div>
           <div style={{ fontSize:11, fontWeight:500, color:ht.badge, textTransform:"uppercase", letterSpacing:"0.07em", marginBottom:6 }}>{ht.shortLabel}</div>
           <div style={{ fontSize:11, color:"#6B7F90", lineHeight:1.5 }}>
-            {hierarchyTier === 1 && "Operative floor: Maslow basket"}
-            {hierarchyTier === 2 && "Operative floor: Legal minimum"}
-            {hierarchyTier === 3 && "Operative floor: Maslow basket"}
-            {hierarchyTier === 4 && "Both basket & legal min unmet"}
+            {hierarchyTier === 1 && (t.operativeFloor1||"Operative floor: Maslow basket")}
+            {hierarchyTier === 2 && (t.operativeFloor2||"Operative floor: Legal minimum")}
+            {hierarchyTier === 3 && (t.operativeFloor1||"Operative floor: Maslow basket")}
+            {hierarchyTier === 4 && (t.operativeFloor4||"Both basket & legal min unmet")}
           </div>
         </div>
         {result.dataCoverage && result.dataCoverage.level !== 'high' && (
@@ -384,7 +357,7 @@ function ResultPanel({ result }) {
       {/* Take-home / pre-tax clarification */}
       <div style={{ margin:"0 0 12px", padding:"9px 14px", background:"#F0F9F6", borderRadius:8 }}>
         <div style={{ fontSize:11, color:"#0A5C4D", lineHeight:1.7 }}>
-          <strong>Take-home wage.</strong>{" "}
+          <strong>{t.takeHomeNote||"Take-home wage."}</strong>{" "}
           The Dignity Wage shown is the estimated net in-hand amount a worker must receive after statutory deductions
           (PF, ESIC, tax where applicable). It reflects the actual cost of living — food, housing, energy, healthcare,
           transport, social participation, and leisure. The gross CTC an employer must pay will be higher once
@@ -533,10 +506,8 @@ function ResultPanel({ result }) {
       {/* Inline result disclaimer */}
       <div style={{ marginTop:16, padding:"10px 14px", background:"#F7F9FB", borderRadius:8 }}>
         <div style={{ fontSize:10, color:"#9BA8B5", lineHeight:1.7 }}>
-          <strong style={{ color:"#6B7F90" }}>For reference only.</strong>{" "}
-          This result is produced by a scientific model and does not constitute a legally binding wage rate,
-          government notification, or legal advice. Always refer to official government notifications for
-          statutory minimum wages applicable in your jurisdiction.
+          <strong style={{ color:"#6B7F90" }}>{t.forRefOnly||"For reference only."}</strong>{" "}
+          {t.forRefBody||'This result is produced by a scientific model and does not constitute a legally binding wage rate, government notification, or legal advice. Always refer to official government notifications for statutory minimum wages applicable in your jurisdiction.'}
         </div>
       </div>
 
@@ -565,18 +536,88 @@ export default function Home() {
       familySize: "Family Size", people: "people", person: "person", ankerRef: "Anker reference",
       slideHint: "↕ Slide to update results",
       calcBtn: "Calculate Dignity Wage →", calcBtnLoading: "Computing…",
-      methodology: "Methodology", whyItMatters: "Why It Matters",
+      methodology: {t.methodologyH2||"Methodology"}, whyItMatters: "Why It Matters",
       dwiLabel: "Dignity Wage (DWI)", dwiSub: "Take-home · need-based floor",
       legalMin: "Legal Minimum Wage", legalMinSub: "Statutory floor — state or central",
-      prevailingWage: "Prevailing Wage (P50)", priorityTier: "Priority Tier",
+      prevailingWage: "Prevailing Wage (P50)", priorityTier: {t.priorityTier||"Priority Tier"},
       unitHourly: "hourly", unitMonthly: "monthly", unitAnnually: "annually",
       takeHomeNote: "Take-home wage.",
-      takeHomeBody: "The Dignity Wage shown is the estimated net in-hand amount a worker must receive after statutory deductions (PF, ESIC, tax where applicable). It reflects the actual cost of living — food, housing, energy, healthcare, transport, social participation, and leisure. The gross CTC an employer must pay will be higher once employer-side payroll contributions are added.",
+      takeHomeBody: {t.takeHomeBody||"The Dignity Wage shown is the estimated net in-hand amount a worker must receive after statutory deductions."},
       forRefOnly: "For reference only.",
-      forRefBody: "This result is produced by a scientific model and does not constitute a legally binding wage rate, government notification, or legal advice. Always refer to official government notifications for statutory minimum wages applicable in your jurisdiction.",
+      forRefBody: {t.forRefBody||"This result is produced by a scientific model and does not constitute a legally binding wage rate."},
       selectIndustry: "Select industry…",
       kg_pro: "Knowledge & Professional", svc_mid: "Services & Mid-tier", inf_pri: "Informal & Primary",
       langLabel: "EN",
+      // Result panel
+      operativeFloor1: "Operative floor: Maslow basket",
+      operativeFloor2: "Operative floor: Legal minimum",
+      operativeFloor4: "Both basket & legal min unmet",
+      modelConfidence: "Model confidence",
+      priorityOrder: "Priority order:",
+      informality: {t.informality||"⚠ Informality detected — prevailing wages appear below the legal minimum"},
+      noData: "No data", lowData: "Low data", goodData: "Good data", modData: "Moderate data",
+      dataLevel_none: "This industry does not typically operate in this region — results are estimates only.",
+      dataLevel_low: "Limited data available for this industry-region combination — treat with caution.",
+      dataLevel_medium: "Moderate data coverage — estimate derived from regional analogues.",
+      dataLevel_high: "Good data coverage for this industry-region combination.",
+      dataCovTitle: "Data coverage —",
+      adjConf: "Confidence adjusted to",
+      fromBase: "from model base.",
+      familyOf: "Family of",
+      // Tier labels
+      tier1short: "DIGNITY MET", tier1label: "Tier 1 — Dignity Met",
+      tier2short: "LAW PROTECTING", tier2label: "Tier 2 — Law Protecting",
+      tier3short: "BASKET MINIMUM", tier3label: "Tier 3 — Basket Minimum",
+      tier4short: "DIGNITY CRISIS", tier4label: "Tier 4 — Dignity Crisis",
+      // Region groups
+      rg_metro: "Major Cities / Urban", rg_tier1: "Tier 1 Cities & States",
+      rg_tier2: "Tier 2 Cities & States", rg_tier3: "Rural / Tier 3",
+      // Tier guide section
+      tierGuideTitle: {t.tierGuideTitle||"Understanding the Priority Tiers"},
+      tierGuideDesc: "The Dignity Wage Index uses a three-way comparison between the Maslow cost basket, the legal minimum wage, and the prevailing market wage to classify every result into one of four priority tiers.",
+      // Tier guide cards
+      t1headline: "Maslow basket is the operative floor",
+      t1rule: "Prevailing wage ≥ DWI basket",
+      t1meaning: "Employers are paying at or above the dignity standard. Workers can meet all needs at their lifestyle tier.",
+      t1action: "No intervention required. Monitor for drift.",
+      t1example: "IT / Software · Bangalore",
+      t2headline: "Legal minimum is the operative floor",
+      t2rule: "Legal min ≥ Maslow basket",
+      t2meaning: "The law requires more than the dignity basket — workers are legally protected at this location and industry.",
+      t2action: "Ensure legal minimum is actually enforced and paid.",
+      t2example: "Plantations · Himachal Pradesh",
+      t3headline: "Maslow basket is the operative floor",
+      t3rule: "Maslow basket > Prevailing wage",
+      t3meaning: "Workers are not reaching the dignity standard. The DWI basket is higher than what they typically earn.",
+      t3action: "Advocate for wages at or above the DWI basket.",
+      t3example: "Textiles / RMG · Dhaka",
+      t4headline: "Both basket and legal min are unmet",
+      t4rule: "Prevailing wage < DWI AND < Legal min",
+      t4meaning: "The most critical outcome. Workers earn below both the dignity wage and the legal minimum — enforcement failure and wage inadequacy coexist.",
+      t4action: "Urgent: legal enforcement AND wage reform needed.",
+      t4example: "Agriculture · Uttar Pradesh",
+      // Methodology section
+      howItWorks: {t.howItWorks||"How It Works"},
+      methodologyH2: "Methodology",
+      methodologyIntro: "The Dignity Wage Index uses a three-stage scientific model to estimate the minimum wage a worker needs to live with dignity — not just survive. It is grounded in Maslow's hierarchy of human needs as a normative standard, calibrated against statutory minimum wages and real wage data, and validated against independent living wage benchmarks.",
+      s01title: {t.s01title||"Industry Lifestyle Classification"},
+      s01body: "{t.s01body||'Every industry is assigned a lifestyle score (1–10) reflecting the typical standard of living.'}",
+      s02title: {t.s02title||"Maslow Cost Estimation"},
+      s02body: "{t.s02body||'Seven spending categories are mapped to Maslow hierarchy and amplified by lifestyle score.'}",
+      s03title: {t.s03title||"Grounding & Verdict"},
+      s03body: "{t.s03body||'The estimated cost basket is compared against real prevailing wages and the legal minimum wage.'}",
+      interpretH3: {t.interpretH3||"How to Interpret Results"},
+      interpretDesc: "Every DWI result includes four outputs: the Dignity Wage (what the worker needs in hand), the Legal Minimum Wage (what the law mandates), the Prevailing Market Wage (what workers typically earn), and a Priority Tier classification.",
+      importantNote: {t.importantNote||"Important:"},
+      interpretNote: "The Dignity Wage is a take-home (net) figure — the amount a worker must receive in hand after statutory deductions. It is not a gross CTC. Employers must gross up this figure to account for payroll contributions (PF, ESIC). Results are for reference only and do not constitute legal wage advice.",
+      dataSourcesH3: {t.dataSourcesH3||"Data Sources"},
+      dataSourcesDesc: "DWI estimates are grounded in authoritative public data and validated against independently published living wage benchmarks. Minimum wage rates are updated twice yearly following Central Government VDA revision cycles (April and October).",
+      methodValidated: "Methodology validated against Anker & Anker (2017) Global Living Wage Coalition benchmarks",
+      // Legal disclaimer
+      legalDisclaimerTitle: {t.legalDisclaimerTitle||"Legal Disclaimer."},
+      legalDisclaimerBody: "The Dignity Wage Index (DWI) is the output of an independent scientific model based on Maslow's hierarchy of human needs, publicly available wage data, and cost-of-living indices. It does not constitute legal advice, a government-approved wage recommendation, or a statutory minimum wage notification under the Code on Wages, 2019 or any other legislation applicable in India, Bangladesh, Vietnam, or any other jurisdiction. Results are provided for reference and research purposes only and should not be used as the sole basis for setting, contesting, or adjudicating wages. Employers and workers should refer to official government notifications issued by the relevant labour authorities for legally binding wage rates. For India: refer to notifications issued by the Chief Labour Commissioner (Central) and the respective State Labour Departments. This platform is not affiliated with any government body.",
+      // Footer
+      footerCredit: {t.footerCredit||"Dignity Wage Index · Built by Priyank Mohan · Patent Pending"},
     },
     hi: {
       calculate: "गणना करें",
@@ -597,6 +638,76 @@ export default function Home() {
       selectIndustry: "उद्योग चुनें…",
       kg_pro: "ज्ञान और पेशेवर", svc_mid: "सेवाएं और मध्य-स्तर", inf_pri: "अनौपचारिक और प्राथमिक",
       langLabel: "हिं",
+      // Result panel
+      operativeFloor1: "प्रभावी न्यूनतम: मास्लो टोकरी",
+      operativeFloor2: "प्रभावी न्यूनतम: कानूनी न्यूनतम",
+      operativeFloor4: "टोकरी और कानूनी न्यूनतम — दोनों अपूर्ण",
+      modelConfidence: "मॉडल विश्वास",
+      priorityOrder: "प्राथमिकता क्रम:",
+      informality: "⚠ अनौपचारिकता पाई गई — प्रचलित वेतन कानूनी न्यूनतम से कम प्रतीत होता है",
+      noData: "कोई डेटा नहीं", lowData: "कम डेटा", goodData: "अच्छा डेटा", modData: "मध्यम डेटा",
+      dataLevel_none: "यह उद्योग इस क्षेत्र में सामान्यतः नहीं पाया जाता — परिणाम केवल अनुमानित हैं।",
+      dataLevel_low: "इस उद्योग-क्षेत्र के लिए सीमित डेटा उपलब्ध है — सावधानी से उपयोग करें।",
+      dataLevel_medium: "मध्यम डेटा कवरेज — क्षेत्रीय समकक्षों से अनुमान।",
+      dataLevel_high: "इस उद्योग-क्षेत्र के लिए अच्छा डेटा कवरेज।",
+      dataCovTitle: "डेटा कवरेज —",
+      adjConf: "विश्वास समायोजित:",
+      fromBase: "मॉडल आधार से।",
+      familyOf: "परिवार में",
+      // Tier labels
+      tier1short: "गरिमा प्राप्त", tier1label: "स्तर 1 — गरिमा प्राप्त",
+      tier2short: "कानून सुरक्षित", tier2label: "स्तर 2 — कानून सुरक्षित",
+      tier3short: "टोकरी न्यूनतम", tier3label: "स्तर 3 — टोकरी न्यूनतम",
+      tier4short: "गरिमा संकट", tier4label: "स्तर 4 — गरिमा संकट",
+      // Region groups
+      rg_metro: "प्रमुख शहर / शहरी", rg_tier1: "टियर 1 शहर और राज्य",
+      rg_tier2: "टियर 2 शहर और राज्य", rg_tier3: "ग्रामीण / टियर 3",
+      // Tier guide section
+      tierGuideTitle: "प्राथमिकता स्तरों को समझें",
+      tierGuideDesc: "गरिमा वेतन सूचकांक मास्लो टोकरी, कानूनी न्यूनतम वेतन और प्रचलित बाजार वेतन के बीच तीन-तरफा तुलना का उपयोग करता है।",
+      // Tier guide cards
+      t1headline: "मास्लो टोकरी प्रभावी न्यूनतम है",
+      t1rule: "प्रचलित वेतन ≥ DWI टोकरी",
+      t1meaning: "नियोक्ता गरिमा मानक पर या उससे ऊपर भुगतान कर रहे हैं।",
+      t1action: "कोई हस्तक्षेप आवश्यक नहीं। परिवर्तन पर नज़र रखें।",
+      t1example: "IT / सॉफ्टवेयर · बेंगलुरु",
+      t2headline: "कानूनी न्यूनतम प्रभावी न्यूनतम है",
+      t2rule: "कानूनी न्यूनतम ≥ मास्लो टोकरी",
+      t2meaning: "कानून गरिमा टोकरी से अधिक की मांग करता है — श्रमिक कानूनी रूप से सुरक्षित हैं।",
+      t2action: "सुनिश्चित करें कि कानूनी न्यूनतम वास्तव में लागू और भुगतान किया जा रहा है।",
+      t2example: "बागान · हिमाचल प्रदेश",
+      t3headline: "मास्लो टोकरी प्रभावी न्यूनतम है",
+      t3rule: "मास्लो टोकरी > प्रचलित वेतन",
+      t3meaning: "श्रमिक गरिमा मानक तक नहीं पहुंच रहे।",
+      t3action: "DWI टोकरी पर या उससे ऊपर वेतन के लिए वकालत करें।",
+      t3example: "वस्त्र / RMG · ढाका",
+      t4headline: "टोकरी और कानूनी न्यूनतम — दोनों अपूर्ण",
+      t4rule: "प्रचलित वेतन < DWI और < कानूनी न्यूनतम",
+      t4meaning: "सबसे गंभीर स्थिति। श्रमिक गरिमा वेतन और कानूनी न्यूनतम दोनों से नीचे कमाते हैं।",
+      t4action: "अत्यावश्यक: कानूनी प्रवर्तन और वेतन सुधार दोनों आवश्यक।",
+      t4example: "कृषि · उत्तर प्रदेश",
+      // Methodology section
+      howItWorks: "यह कैसे काम करता है",
+      methodologyH2: "पद्धति",
+      methodologyIntro: "गरिमा वेतन सूचकांक एक तीन-चरणीय वैज्ञानिक मॉडल का उपयोग करता है जो यह अनुमान लगाता है कि एक मज़दूर को गरिमा के साथ जीने के लिए न्यूनतम कितना वेतन चाहिए। यह मास्लो की मानवीय आवश्यकताओं के पदानुक्रम पर आधारित है।",
+      s01title: "उद्योग जीवनशैली वर्गीकरण",
+      s01body: "प्रत्येक उद्योग को 1-10 के पैमाने पर एक जीवनशैली स्कोर दिया जाता है जो उस क्षेत्र के श्रमिकों के जीवन स्तर को दर्शाता है।",
+      s02title: "मास्लो लागत अनुमान",
+      s02body: "सात व्यय श्रेणियां — भोजन, ऊर्जा, आवास, स्वास्थ्य सेवा, परिवहन, सामाजिक भागीदारी और अवकाश — को मास्लो के पदानुक्रम से जोड़ा जाता है।",
+      s03title: "आधार और निर्णय",
+      s03body: "अनुमानित लागत टोकरी की तुलना वास्तविक प्रचलित वेतन और कानूनी न्यूनतम वेतन से की जाती है।",
+      interpretH3: "परिणामों की व्याख्या कैसे करें",
+      interpretDesc: "प्रत्येक DWI परिणाम में चार आउटपुट शामिल हैं: गरिमा वेतन, कानूनी न्यूनतम वेतन, प्रचलित बाजार वेतन, और प्राथमिकता स्तर वर्गीकरण।",
+      importantNote: "महत्वपूर्ण:",
+      interpretNote: "गरिमा वेतन एक टेक-होम (शुद्ध) राशि है — जो वैधानिक कटौती के बाद मज़दूर के हाथ में आनी चाहिए। यह सकल CTC नहीं है।",
+      dataSourcesH3: "डेटा स्रोत",
+      dataSourcesDesc: "DWI अनुमान आधिकारिक सार्वजनिक डेटा पर आधारित हैं और स्वतंत्र रूप से प्रकाशित जीवित वेतन बेंचमार्क के विरुद्ध मान्य हैं।",
+      methodValidated: "अंकर और अंकर (2017) वैश्विक जीवित वेतन गठबंधन बेंचमार्क के विरुद्ध मान्य",
+      // Legal disclaimer
+      legalDisclaimerTitle: "कानूनी अस्वीकरण।",
+      legalDisclaimerBody: "गरिमा वेतन सूचकांक (DWI) एक स्वतंत्र वैज्ञानिक मॉडल का परिणाम है। यह कानूनी सलाह, सरकार द्वारा अनुमोदित वेतन सिफारिश, या भारत, बांग्लादेश, वियतनाम या किसी अन्य क्षेत्राधिकार में लागू किसी भी कानून के तहत वैधानिक न्यूनतम वेतन अधिसूचना का गठन नहीं करता है। परिणाम केवल संदर्भ और शोध उद्देश्यों के लिए प्रदान किए जाते हैं।",
+      // Footer
+      footerCredit: "गरिमा वेतन सूचकांक · निर्मित: प्रियंक मोहन · पेटेंट लंबित",
     },
   };
   const t = T[lang];
@@ -609,13 +720,13 @@ export default function Home() {
   const availableIndustries = INDUSTRIES.filter(i => i.available.includes(country));
 
   const industryGroups = useMemo(() => [
-    { label:"Knowledge & Professional", items: availableIndustries.filter(i => i.lifestyle >= 7) },
-    { label:"Services & Mid-tier",      items: availableIndustries.filter(i => i.lifestyle >= 4 && i.lifestyle < 7) },
-    { label:"Informal & Primary",       items: availableIndustries.filter(i => i.lifestyle < 4) },
+    { label:t.kg_pro||"Knowledge & Professional", items: availableIndustries.filter(i => i.lifestyle >= 7) },
+    { label:t.svc_mid||"Services & Mid-tier", items: availableIndustries.filter(i => i.lifestyle >= 4 && i.lifestyle < 7) },
+    { label:t.inf_pri||"Informal & Primary", items: availableIndustries.filter(i => i.lifestyle < 4) },
   ], [country]);
 
   const regionGroups = useMemo(() => {
-    const grpMap = { metro:"Major Cities / Urban", tier1:"Tier 1 Cities & States", tier2:"Tier 2 Cities & States", tier3:"Rural / Tier 3" };
+    const grpMap = { metro:t.rg_metro||"Major Cities / Urban", tier1:t.rg_tier1||"Tier 1 Cities & States", tier2:t.rg_tier2||"Tier 2 Cities & States", tier3:t.rg_tier3||"Rural / Tier 3" };
     const groups = {};
     for (const r of regions) {
       if (!groups[r.tier]) groups[r.tier] = [];
@@ -807,58 +918,32 @@ export default function Home() {
             <div style={{ fontSize:15, color:"#0F2336" }}>Calculating…</div>
           </div>
         )}
-        {result && <ResultPanel result={result} />}
+        {result && <ResultPanel result={result} t={t} />}
 
         {/* ── Priority Tier Guide — always visible ── */}
         <div style={{ marginTop:40, background:"#fff", border:"1px solid rgba(15,35,54,0.1)", borderRadius:14, overflow:"hidden" }}>
           <div style={{ background:"#0F2336", padding:"18px 22px" }}>
             <div style={{ fontSize:15, fontWeight:600, color:"#fff", marginBottom:4 }}>Understanding the Priority Tiers</div>
             <div style={{ fontSize:12, color:"#A8C4D8", lineHeight:1.6 }}>
-              The Dignity Wage Index uses a three-way comparison between the Maslow cost basket,
-              the legal minimum wage, and the prevailing market wage to classify every result into
-              one of four priority tiers.
+              {t.tierGuideDesc||"The Dignity Wage Index uses a three-way comparison between the Maslow cost basket, the legal minimum wage, and the prevailing market wage to classify every result into one of four priority tiers."}
             </div>
           </div>
 
           {/* Tier cards */}
           <div className="tier-grid" style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:0 }}>
             {[
-              {
-                num:1, short:"Dignity Met",
-                border:"#0E7C69", bg:"#F0F9F6", text:"#0A5C4D", numBg:"#0E7C69",
-                headline:"Maslow basket is the operative floor",
-                rule:"Prevailing wage ≥ DWI basket",
-                meaning:"Employers are paying at or above the dignity standard. Workers can meet all needs at their lifestyle tier.",
-                action:"No intervention required. Monitor for drift.",
-                example:"IT / Software · Bangalore",
-              },
-              {
-                num:2, short:"Law Protecting",
-                border:"#1A4F7A", bg:"#EEF6FF", text:"#0C447C", numBg:"#1A4F7A",
-                headline:"Legal minimum is the operative floor",
-                rule:"Legal min ≥ Maslow basket",
-                meaning:"The law already mandates more than bare needs require. Dignity is met by statute — the basket is less than the legal floor.",
-                action:"Ensure legal minimum is actually enforced and paid.",
-                example:"Plantations · Himachal Pradesh",
-              },
-              {
-                num:3, short:"Basket Minimum",
-                border:"#C47E17", bg:"#FFF8EC", text:"#8A5600", numBg:"#C47E17",
-                headline:"Maslow basket is the operative floor",
-                rule:"Prevailing wage < DWI basket",
-                meaning:"Market wages fall below the dignity basket. Workers cannot meet their full needs. The basket is the preferred minimum regardless of legal compliance.",
-                action:"Advocate for wages at or above the DWI basket.",
-                example:"Textiles / RMG · Dhaka",
-              },
-              {
-                num:4, short:"Dignity Crisis",
-                border:"#B33A2A", bg:"#FEF2F0", text:"#B33A2A", numBg:"#B33A2A",
-                headline:"Both basket and legal min are unmet",
-                rule:"Prevailing wage < basket AND < legal min",
-                meaning:"Enforcement failure and wage inadequacy are both present. Workers are paid below both the dignity standard and the statutory floor.",
-                action:"Urgent enforcement, audit, and structural reform required.",
-                example:"Agriculture · Uttar Pradesh",
-              },
+              { num:1, short:t.tier1short||"Dignity Met", border:"#0E7C69", bg:"#F0F9F6", text:"#0A5C4D", numBg:"#0E7C69",
+                headline:t.t1headline||"Maslow basket is the operative floor", rule:t.t1rule||"Prevailing wage ≥ DWI basket",
+                meaning:t.t1meaning||"Employers are paying at or above the dignity standard.", action:t.t1action||"No intervention required.", example:t.t1example||"IT / Software · Bangalore" },
+              { num:2, short:t.tier2short||"Law Protecting", border:"#1A4F7A", bg:"#EEF6FF", text:"#0C447C", numBg:"#1A4F7A",
+                headline:t.t2headline||"Legal minimum is the operative floor", rule:t.t2rule||"Legal min ≥ Maslow basket",
+                meaning:t.t2meaning||"The law already mandates more than bare needs require.", action:t.t2action||"Ensure legal minimum is enforced.", example:t.t2example||"Plantations · Himachal Pradesh" },
+              { num:3, short:t.tier3short||"Basket Minimum", border:"#C47E17", bg:"#FFF8EC", text:"#8A5600", numBg:"#C47E17",
+                headline:t.t3headline||"Maslow basket is the operative floor", rule:t.t3rule||"Prevailing wage < DWI basket",
+                meaning:t.t3meaning||"Market wages fall below the dignity basket.", action:t.t3action||"Advocate for wages at or above the DWI basket.", example:t.t3example||"Textiles / RMG · Dhaka" },
+              { num:4, short:t.tier4short||"Dignity Crisis", border:"#B33A2A", bg:"#FEF2F0", text:"#B33A2A", numBg:"#B33A2A",
+                headline:t.t4headline||"Both basket and legal min are unmet", rule:t.t4rule||"Prevailing wage < basket AND < legal min",
+                meaning:t.t4meaning||"Enforcement failure and wage inadequacy are both present.", action:t.t4action||"Urgent enforcement and structural reform required.", example:t.t4example||"Agriculture · Uttar Pradesh" },
             ].map((tier, idx) => (
               <div key={tier.num} style={{ borderTop:`3px solid ${tier.border}`, borderRight: idx < 3 ? "1px solid rgba(15,35,54,0.08)" : "none", padding:"18px 16px", background:tier.bg }}>
                 <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:10 }}>
@@ -902,18 +987,15 @@ export default function Home() {
             <div style={{ fontSize:11, letterSpacing:"0.12em", textTransform:"uppercase", color:"#7FA8C8", marginBottom:10, background:"#0F2336", display:"inline-block", padding:"3px 10px", borderRadius:20, color:"#A8C4D8" }}>How It Works</div>
             <h2 style={{ fontFamily:"'DM Serif Display',serif", fontSize:"clamp(22px,4vw,34px)", color:"#0F2336", marginBottom:8, fontWeight:400 }}>Methodology</h2>
             <p style={{ fontSize:14, color:"#4A6178", lineHeight:1.8, marginBottom:32 }}>
-              The Dignity Wage Index uses a three-stage scientific model to estimate the minimum wage a worker
-              needs to live with dignity — not just survive. It is grounded in Maslow's hierarchy of human needs
-              as a normative standard, calibrated against statutory minimum wages and real wage data, and validated
-              against independent living wage benchmarks.
+              {t.methodologyIntro||'The Dignity Wage Index uses a three-stage scientific model grounded in Maslow hierarchy.'}
             </p>
 
             {/* Three stages */}
             <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))", gap:20, marginBottom:40 }}>
               {[
-                { num:"01", title:"Industry Lifestyle Classification", body:"Every industry is assigned a lifestyle score (1–10) reflecting the typical standard of living and spending capacity of workers in that sector. A brick kiln worker and a software engineer require fundamentally different cost baskets — not just scaled-up amounts, but different proportions across Maslow's tiers." },
-                { num:"02", title:"Maslow Cost Estimation", body:"Seven spending categories — food, energy, housing, healthcare, transport, social participation, and leisure — are mapped to Maslow's hierarchy and amplified by the industry lifestyle score. Higher-order needs (leisure, social) scale more steeply with lifestyle than physiological needs (food, energy), consistent with Engel's Law on income elasticity." },
-                { num:"03", title:"Grounding & Verdict", body:"The estimated cost basket is compared against real prevailing wages and the legal minimum wage. A novel dignity crisis detection mechanism distinguishes structural wage exploitation in informal sectors from model overestimation — preventing the systematic understatement of wage gaps for the most vulnerable workers." },
+                { num:"01", title:t.s01title||"Industry Lifestyle Classification", body:t.s01body||"Every industry is assigned a lifestyle score (1–10)." },
+                { num:"02", title:t.s02title||"Maslow Cost Estimation", body:t.s02body||"Seven spending categories are mapped to Maslow hierarchy." },
+                { num:"03", title:t.s03title||"Grounding & Verdict", body:t.s03body||"The estimated cost basket is compared against real prevailing wages." },
               ].map(s => (
                 <div key={s.num} style={{ background:"#F7F9FB", borderRadius:12, padding:"20px 18px", borderTop:"3px solid #0F2336" }}>
                   <div style={{ fontSize:28, fontWeight:700, color:"rgba(15,35,54,0.12)", fontFamily:"'DM Serif Display',serif", marginBottom:8 }}>{s.num}</div>
@@ -926,15 +1008,14 @@ export default function Home() {
             {/* How to interpret results */}
             <h3 style={{ fontFamily:"'DM Serif Display',serif", fontSize:22, color:"#0F2336", marginBottom:16, fontWeight:400 }}>How to Interpret Results</h3>
             <p style={{ fontSize:13, color:"#4A6178", lineHeight:1.8, marginBottom:16 }}>
-              Every DWI result includes four outputs: the Dignity Wage (what the worker needs in hand), the Legal Minimum Wage
-              (what the law mandates), the Prevailing Market Wage (what workers typically earn), and a Priority Tier classification.
+              {t.interpretDesc||'Every DWI result includes four outputs: Dignity Wage, Legal Minimum Wage, Prevailing Market Wage, and Priority Tier.'}
             </p>
             <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))", gap:12, marginBottom:32 }}>
               {[
-                { tier:"Tier 1", label:"Dignity Met", color:"#0E7C69", bg:"#F0F9F6", body:"Prevailing wages meet or exceed the DWI. Workers can afford all Maslow tiers at their lifestyle level." },
-                { tier:"Tier 2", label:"Law Protecting", color:"#1A4F7A", bg:"#EEF6FF", body:"The legal minimum exceeds the Maslow basket. The law mandates more than bare needs require." },
-                { tier:"Tier 3", label:"Basket Minimum", color:"#8A5600", bg:"#FFF8EC", body:"Prevailing wages fall below the DWI. The Maslow basket is the operative floor workers are not reaching." },
-                { tier:"Tier 4", label:"Dignity Crisis", color:"#B33A2A", bg:"#FEF2F0", body:"Prevailing wages fall below both the DWI and the legal minimum. Enforcement failure and wage inadequacy coexist." },
+                { tier:t.tier1short||"Tier 1", label:t.tier1label||"Dignity Met", color:"#0E7C69", bg:"#F0F9F6", body:t.t1meaning||"Prevailing wages meet or exceed the DWI." },
+                { tier:t.tier2short||"Tier 2", label:t.tier2label||"Law Protecting", color:"#1A4F7A", bg:"#EEF6FF", body:t.t2meaning||"The legal minimum exceeds the Maslow basket." },
+                { tier:t.tier3short||"Tier 3", label:t.tier3label||"Basket Minimum", color:"#8A5600", bg:"#FFF8EC", body:t.t3meaning||"Prevailing wages fall below the DWI." },
+                { tier:t.tier4short||"Tier 4", label:t.tier4label||"Dignity Crisis", color:"#B33A2A", bg:"#FEF2F0", body:t.t4meaning||"Prevailing wages fall below both the DWI and the legal minimum." },
               ].map(t => (
                 <div key={t.tier} style={{ background:t.bg, borderRadius:10, padding:"14px 14px", borderLeft:`3px solid ${t.color}` }}>
                   <div style={{ fontSize:11, fontWeight:700, color:t.color, letterSpacing:"0.06em", marginBottom:4 }}>{t.tier} — {t.label}</div>
@@ -943,17 +1024,13 @@ export default function Home() {
               ))}
             </div>
             <p style={{ fontSize:12, color:"#6B7F90", lineHeight:1.7, padding:"12px 16px", background:"#F7F9FB", borderRadius:8, marginBottom:40 }}>
-              <strong style={{ color:"#4A6178" }}>Important:</strong> The Dignity Wage is a take-home (net) figure — the amount a worker must
-              receive in hand after statutory deductions. It is not a gross CTC. Employers must gross up this figure
-              to account for payroll contributions (PF, ESIC). Results are for reference only and do not constitute
-              legal wage advice.
+              <strong style={{ color:'#4A6178' }}>{t.importantNote||'Important:'}</strong> {t.interpretNote||'The Dignity Wage is a take-home (net) figure. Employers must gross up for payroll contributions.'}
             </p>
 
             {/* Data sources */}
             <h3 style={{ fontFamily:"'DM Serif Display',serif", fontSize:22, color:"#0F2336", marginBottom:16, fontWeight:400 }}>Data Sources</h3>
             <p style={{ fontSize:13, color:"#4A6178", lineHeight:1.8, marginBottom:20 }}>
-              DWI estimates are grounded in authoritative public data and validated against independently published living wage benchmarks.
-              Minimum wage rates are updated twice yearly following Central Government VDA revision cycles (April and October).
+              {t.dataSourcesDesc||'DWI estimates are grounded in authoritative public data and updated twice yearly.'}
             </p>
             {[
               {
@@ -1149,18 +1226,7 @@ export default function Home() {
         <div className="container">
           <div style={{ fontSize:11, color:"#6B7F90", lineHeight:1.8, textAlign:"center", maxWidth:760, margin:"0 auto" }}>
             <strong style={{ color:"#4A6178" }}>Legal Disclaimer.</strong>{" "}
-            The Dignity Wage Index (DWI) is the output of an independent scientific model based on
-            Maslow's hierarchy of human needs, publicly available wage data, and cost-of-living indices.
-            It does not constitute legal advice, a government-approved wage recommendation, or a
-            statutory minimum wage notification under the Code on Wages, 2019 or any other legislation
-            applicable in India, Bangladesh, Vietnam, or any other jurisdiction.
-            Results are provided for reference and research purposes only and should not be used as
-            the sole basis for setting, contesting, or adjudicating wages. Employers and workers should
-            refer to official government notifications issued by the relevant labour authorities for
-            legally binding wage rates.
-            For India: refer to notifications issued by the Chief Labour Commissioner (Central) and
-            the respective State Labour Departments. This platform is not affiliated with any government
-            body.
+            {t.legalDisclaimerBody||'The Dignity Wage Index is an independent scientific model. Results are for reference only.'}
           </div>
         </div>
       </div>
