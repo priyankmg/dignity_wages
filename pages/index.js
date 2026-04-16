@@ -357,9 +357,9 @@ function ResultPanel({ result }) {
 
       {/* Stat cards */}
       <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(175px,1fr))", gap:14, marginBottom:24 }}>
-        <StatCard label=t.dwiLabel value={dwiValue} sub=t.dwiSub accent="#0F2336" />
-        <StatCard label=t.legalMin value={unitFmt(result.wages.effectiveMinWage)} sub=t.legalMinSub accent="#1A4F7A" />
-        <StatCard label=t.prevailingWage value={unitFmt(result.wages.realWageP50)} sub={`Range ${sym}${fmt(toUnit(result.wages.realWageP25), result.country)} – ${sym}${fmt(toUnit(result.wages.realWageP75), result.country)}${unitLabel}`} accent="#0E7C69" />
+        <StatCard label={t.dwiLabel} value={dwiValue} sub={t.dwiSub} accent="#0F2336" />
+        <StatCard label={t.legalMin} value={unitFmt(result.wages.effectiveMinWage)} sub={t.legalMinSub} accent="#1A4F7A" />
+        <StatCard label={t.prevailingWage} value={unitFmt(result.wages.realWageP50)} sub={`Range ${sym}${fmt(toUnit(result.wages.realWageP25), result.country)} – ${sym}${fmt(toUnit(result.wages.realWageP75), result.country)}${unitLabel}`} accent="#0E7C69" />
         <div style={{ background:"#fff", border:`2px solid ${ht.border}`, borderRadius:14, padding:"16px 18px" }}>
           <div style={{ fontSize:11, color:"#6B7F90", marginBottom:6, textTransform:"uppercase", letterSpacing:"0.06em" }}>Priority Tier</div>
           <div style={{ fontSize:22, fontWeight:700, color:ht.text, marginBottom:4 }}>Tier {hierarchyTier}</div>
