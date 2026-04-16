@@ -343,7 +343,7 @@ function ResultPanel({ result }) {
 
       {/* Stat cards */}
       <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(175px,1fr))", gap:14, marginBottom:24 }}>
-        <StatCard label="Dignity Wage (DWI)" value={dwiValue} sub="Need-based living floor" accent="#0F2336" />
+        <StatCard label="Dignity Wage (DWI)" value={dwiValue} sub="Take-home · need-based floor" accent="#0F2336" />
         <StatCard label="Legal Minimum Wage" value={unitFmt(result.wages.effectiveMinWage)} sub="Statutory floor — state or central" accent="#1A4F7A" />
         <StatCard label="Prevailing Wage (P50)" value={unitFmt(result.wages.realWageP50)} sub={`Range ${sym}${fmt(toUnit(result.wages.realWageP25), result.country)} – ${sym}${fmt(toUnit(result.wages.realWageP75), result.country)}${unitLabel}`} accent="#0E7C69" />
         <div style={{ background:"#fff", border:`2px solid ${ht.border}`, borderRadius:14, padding:"16px 18px" }}>
@@ -364,6 +364,17 @@ function ResultPanel({ result }) {
             {result.dataCoverage.level === 'low' && ` Confidence adjusted to ${Math.round(result.verdict.confidence*100)}% from model base.`}
           </div>
         )}
+      </div>
+
+      {/* Take-home / pre-tax clarification */}
+      <div style={{ margin:"0 0 12px", padding:"9px 14px", background:"#F0F9F6", borderRadius:8 }}>
+        <div style={{ fontSize:11, color:"#0A5C4D", lineHeight:1.7 }}>
+          <strong>Take-home wage.</strong>{" "}
+          The Dignity Wage shown is the estimated net in-hand amount a worker must receive after statutory deductions
+          (PF, ESIC, tax where applicable). It reflects the actual cost of living — food, housing, energy, healthcare,
+          transport, social participation, and leisure. The gross CTC an employer must pay will be higher once
+          employer-side payroll contributions are added.
+        </div>
       </div>
 
       {/* Tier 2 explanation — legal min exceeds basket */}
@@ -504,6 +515,16 @@ function ResultPanel({ result }) {
         </div>
       )}
 
+      {/* Inline result disclaimer */}
+      <div style={{ marginTop:16, padding:"10px 14px", background:"#F7F9FB", borderRadius:8 }}>
+        <div style={{ fontSize:10, color:"#9BA8B5", lineHeight:1.7 }}>
+          <strong style={{ color:"#6B7F90" }}>For reference only.</strong>{" "}
+          This result is produced by a scientific model and does not constitute a legally binding wage rate,
+          government notification, or legal advice. Always refer to official government notifications for
+          statutory minimum wages applicable in your jurisdiction.
+        </div>
+      </div>
+
       <style>{`@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}`}</style>
     </div>
   );
@@ -544,8 +565,8 @@ export default function Home() {
 
   const countryInfo = COUNTRIES.find(c => c.value === country);
 
-  async function handleSubmit(e) {
-    e.preventDefault();
+  const handleSubmit = useCallback(async (e, silent=false) => {
+    if (e && e.preventDefault) e.preventDefault();
     if (!industry || !region) { setError("Please select both an industry and a region."); return; }
     setError(""); setLoading(true); setResult(null);
     try {
@@ -565,7 +586,15 @@ export default function Home() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [country, industry, region, family]);
+
+  // Auto-recalculate when family size changes IF result already exists
+  useEffect(() => {
+    if (result && industry && region) {
+      handleSubmit(null, true);
+    }
+  }, [family]); // eslint-disable-line react-hooks/exhaustive-deps
+
 
   return (
     <>
@@ -663,22 +692,30 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Family size + Submit side by side */}
-          <div className="form-row" style={{ display:"grid", gridTemplateColumns:"auto 1fr", gap:12, alignItems:"end" }}>
+          {/* Family size slider + Submit */}
+          <div className="form-row" style={{ display:"grid", gridTemplateColumns:"1fr", gap:12 }}>
             <div>
-              <label style={{ display:"block", fontSize:11, fontWeight:600, color:"#4A6178", letterSpacing:"0.06em", textTransform:"uppercase", marginBottom:8 }}>Family Size</label>
-              <div style={{ display:"flex", gap:6 }}>
-                {["1","2","3","4","5"].map(n => (
-                  <button key={n} type="button" onClick={()=>setFamily(n)}
-                    style={{ width:40, height:40, borderRadius:8, border:`1px solid ${family===n?"#0F2336":"rgba(15,35,54,0.2)"}`, background:family===n?"#0F2336":"transparent", color:family===n?"#fff":"#4A6178", fontSize:14, cursor:"pointer", fontFamily:"inherit", transition:"all 0.15s" }}>
-                    {n}
-                  </button>
-                ))}
+              <label style={{ display:"flex", justifyContent:"space-between", alignItems:"center", fontSize:11, fontWeight:600, color:"#4A6178", letterSpacing:"0.06em", textTransform:"uppercase", marginBottom:8 }}>
+                <span>Family Size</span>
+                <span style={{ fontSize:13, fontWeight:700, color:"#0F2336", textTransform:"none", letterSpacing:0 }}>
+                  {family} {family==="1"?"person":family==="2"?"people":"people"}
+                  {family==="3" && <span style={{ fontWeight:400, color:"#6B7F90", fontSize:11 }}> · Anker reference</span>}
+                </span>
+              </label>
+              <div style={{ position:"relative", paddingBottom:16 }}>
+                <input type="range" min="1" max="6" value={family} onChange={e=>setFamily(e.target.value)}
+                  style={{ width:"100%", accentColor:"#0F2336", cursor:"pointer", height:4 }} />
+                <div style={{ display:"flex", justifyContent:"space-between", marginTop:4 }}>
+                  {["1","2","3","4","5","6"].map(n => (
+                    <span key={n} style={{ fontSize:10, color:n===family?"#0F2336":"#9BA8B5", fontWeight:n===family?700:400, transition:"all 0.15s" }}>{n}</span>
+                  ))}
+                </div>
+                {result && <div style={{ fontSize:10, color:"#6B7F90", marginTop:2, textAlign:"center" }}>↕ Slide to update results</div>}
               </div>
             </div>
             <div>
               {error && <div style={{ fontSize:12, color:"#B33A2A", marginBottom:8, padding:"8px 12px", background:"#FEF2F0", borderRadius:8 }}>{error}</div>}
-              <button onClick={handleSubmit} disabled={loading}
+              <button onClick={(e)=>handleSubmit(e)} disabled={loading}
                 style={{ width:"100%", height:40, borderRadius:10, background:loading?"#4A6178":"#0F2336", color:"#fff", border:"none", fontSize:14, fontWeight:500, cursor:loading?"not-allowed":"pointer", fontFamily:"inherit", transition:"background 0.2s", display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
                 {loading
                   ? (<><span style={{ width:13, height:13, border:"2px solid rgba(255,255,255,0.3)", borderTopColor:"#fff", borderRadius:"50%", animation:"spin 0.7s linear infinite", display:"inline-block" }} />Computing…</>)
@@ -787,15 +824,37 @@ export default function Home() {
             <strong style={{ color:"#4A6178" }}>Data sources:</strong>{" "}
             India: CLC Central Sphere VDA revision Apr 2026 (CPI-IW 424.80, eff. 01/04/2026), State notifications 2024–25, ASI 2022–23 ·
             Bangladesh: Min Wage Board Dec 2023 (+9% Dec 2024), BBS HES 2022, FLA Wage Trends 2024 ·
-            Vietnam: Decree 293/2025/ND-CP (Jan 2026), GSO Living Standards Survey 2022
+            Vietnam: Decree 293/2025/ND-CP (Jan 2026), GSO Living Standards Survey 2022 ·
+            Methodology validated against Anker & Anker (2017) Global Living Wage Coalition benchmarks
+          </div>
+        </div>
+      </div>
+
+      {/* Legal disclaimer banner */}
+      <div style={{ background:"#F7F9FB", borderTop:"1px solid rgba(15,35,54,0.08)", padding:"16px 0" }}>
+        <div className="container">
+          <div style={{ fontSize:11, color:"#6B7F90", lineHeight:1.8, textAlign:"center", maxWidth:760, margin:"0 auto" }}>
+            <strong style={{ color:"#4A6178" }}>Legal Disclaimer.</strong>{" "}
+            The Dignity Wage Index (DWI) is the output of an independent scientific model based on
+            Maslow's hierarchy of human needs, publicly available wage data, and cost-of-living indices.
+            It does not constitute legal advice, a government-approved wage recommendation, or a
+            statutory minimum wage notification under the Code on Wages, 2019 or any other legislation
+            applicable in India, Bangladesh, Vietnam, or any other jurisdiction.
+            Results are provided for reference and research purposes only and should not be used as
+            the sole basis for setting, contesting, or adjudicating wages. Employers and workers should
+            refer to official government notifications issued by the relevant labour authorities for
+            legally binding wage rates.
+            For India: refer to notifications issued by the Chief Labour Commissioner (Central) and
+            the respective State Labour Departments. This platform is not affiliated with any government
+            body.
           </div>
         </div>
       </div>
 
       {/* Footer */}
-      <div style={{ borderTop:"1px solid rgba(15,35,54,0.1)", background:"#fff", padding:"20px 0" }}>
+      <div style={{ borderTop:"1px solid rgba(15,35,54,0.1)", background:"#fff", padding:"16px 0" }}>
         <div className="container" style={{ display:"flex", justifyContent:"space-between", alignItems:"center", flexWrap:"wrap", gap:8 }}>
-          <div style={{ fontSize:11, color:"#6B7F90" }}>Dignity Wage Index · Built by Priyank Mohan</div>
+          <div style={{ fontSize:11, color:"#6B7F90" }}>Dignity Wage Index · Built by Priyank Mohan · Patent Pending</div>
           <div style={{ fontSize:11, color:"#6B7F90" }}>MIT License · <a href="https://github.com/priyankmg/dignity_wages" style={{ color:"#1A4F7A" }}>GitHub</a></div>
         </div>
       </div>
