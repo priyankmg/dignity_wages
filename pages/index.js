@@ -161,6 +161,7 @@ function MaslowPyramid({ maslowTierShares, spendingShares, lifestyleScore }) {
         {/* The triangle */}
         <svg width="100%" viewBox="0 0 160 210" style={{ display:'block', flex:'1 1 auto', maxWidth:160 }}>
           {TIER_DEFS.map((tier, i) => {
+            const share = maslowTierShares[tier.key] || 0;
             const f0 = i / BANDS, f1 = (i+1) / BANDS;
             const y0 = AY + f0*H, y1 = AY + f1*H;
             const {l:l0,r:r0} = edgeX(f0), {l:l1,r:r1} = edgeX(f1);
