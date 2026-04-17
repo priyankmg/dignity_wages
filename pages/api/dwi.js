@@ -1710,19 +1710,59 @@ function computeDWI({ country, industry, region, familySize, indData, regData, b
   const effectiveMin = Math.max(regionMin, minDay * 26);
   const realWage     = p50 * costIdx;
   const tierM        = tierMults[tier] ?? tierMults.tier1;
-  const familyAdj    = 0.6 + 0.25 * Math.min(familySize, 5);
+  // ── Family size handling ──────────────────────────────────────────────────
+  // The basket computes TOTAL HOUSEHOLD cost then divides by estimated workers.
+  // This is the Anker approach: wages support the household, not the individual.
+  // workersPerHousehold: based on India/BD/VN labour force participation data.
+  // For low lifestyle workers (informal, piece-rate): ~1.0 earner per household.
+  // For mid-tier: ~1.2 earners (spouse often works part-time or informally).
+  // For upper/luxury: ~1.5 earners (dual-income households more common).
+  // This avoids the false signal that employers should pay 4× for 4 dependents.
+  const workersPerHousehold = ls >= 6 ? 1.5 : ls >= 4 ? 1.2 : 1.0;
+
+  // Food and social scale with family size but sub-proportionally (economies of
+  // scale: a pot of rice feeds 3 for less than 3× the cost of feeding 1).
+  // Housing scales modestly — 2 rooms for 4 people vs 1 room for 1 person.
+  // Healthcare scales with people but children cost less than adults on average.
+  const fs = Math.min(familySize, 6);
+  const foodAdj    = 0.55 + 0.18 * fs;   // 0.73 for 1 person → 1.63 for 6
+  const socialAdj  = 0.50 + 0.15 * fs;   // 0.65 for 1 → 1.40 for 6
+  const housingAdj = 0.65 + 0.12 * Math.min(fs, 4); // diminishing returns above 4
+
+  // Childcare: only applicable for lifestyle scores ≥ 4.0 (Middle tier and above).
+  // Below L=4.0 (construction, agriculture, brick kilns, textiles), childcare is
+  // not a market cost — children are cared for by family members or on-site creches.
+  // childcareMonthly is added to the basket only when ls ≥ 4.0 AND family size
+  // implies children are present (familySize ≥ 3, proxy for at least one child).
+  // Scales with lifestyle score and city tier via costIdx.
+  const hasChildren = fs >= 3;
+  const childcareMonthly = (ls >= 6 && hasChildren)
+    ? Math.round(2500 * costIdx * (ls - 4) / 6)   // Upper-Middle/Luxury: ₹1,500–3,500
+    : (ls >= 4 && hasChildren)
+    ? Math.round(800 * costIdx)                     // Middle tier: ₹500–900 (creche/informal)
+    : 0;                                            // Basic tier: zero
+
+  // Mobile/internet: essential at all tiers. Basic plan ₹250/mo, scales with tier.
+  const mobileMonthly = Math.round(250 * costIdx * (0.8 + 0.04 * fs));
 
   let totalRaw = 0;
   const costs = {};
   for (const [cat, baseVal] of Object.entries(base)) {
     let v = baseVal * costIdx * (tierM[cat] ?? 0.8) * lsMult(ls, cat);
-    if (cat === 'food' || cat === 'social') v *= familyAdj;
-    if (cat === 'housing') v *= (0.7 + 0.15 * Math.min(familySize, 3));
+    if (cat === 'food')      v *= foodAdj;
+    if (cat === 'social')    v *= socialAdj;
+    if (cat === 'housing')   v *= housingAdj;
     costs[cat] = Math.round(v);
     totalRaw  += v;
   }
 
-  const costWithBuffer = Math.round(totalRaw * 1.15);
+  // Add childcare and mobile as supplementary line items
+  if (childcareMonthly > 0) { costs['childcare'] = childcareMonthly; totalRaw += childcareMonthly; }
+  if (mobileMonthly > 0)    { costs['mobile']    = mobileMonthly;    totalRaw += mobileMonthly; }
+
+  // Total household cost with 15% buffer, then divide by workers per household
+  // to arrive at the per-worker dignity wage. This is what one earner must bring home.
+  const costWithBuffer = Math.round((totalRaw * 1.15) / workersPerHousehold);
   const ratio          = realWage / costWithBuffer;
   const { verdict, scale } = assignVerdict(ratio, ls);
   const informality    = realWage < effectiveMin * 0.75;
@@ -1737,8 +1777,9 @@ function computeDWI({ country, industry, region, familySize, indData, regData, b
   // the pyramid grows taller AND changes shape. This is a first-class output.
   const MASLOW_TIER = {
     food:'Physiological', energy:'Physiological',
-    housing:'Safety', healthcare:'Safety', transport:'Safety',
+    housing:'Safety', healthcare:'Safety', transport:'Safety', mobile:'Safety',
     social:'Belonging', leisure:'Esteem',
+    childcare:'Safety',  // childcare is a Safety-tier need when applicable
   };
   const spendingShares = {};
   const maslowTierShares = { Physiological:0, Safety:0, Belonging:0, Esteem:0 };
@@ -1765,6 +1806,7 @@ function computeDWI({ country, industry, region, familySize, indData, regData, b
     country,
     input: { industry, region, familySize },
     lifestyle: { score:ls, tier:ls>=8?'Luxury':ls>=6?'Upper-Middle':ls>=4?'Middle':'Basic' },
+    householdNorm: { workersPerHousehold, familySize, note: `Total household basket divided by ${workersPerHousehold} estimated earner${workersPerHousehold!==1?'s':''} per household` },
     costBasket: { ...costs, totalWithBuffer:costWithBuffer },
     spendingShares,        // category % of total pre-buffer basket
     maslowTierShares,      // tier % of total (Physiological, Safety, Belonging, Esteem)

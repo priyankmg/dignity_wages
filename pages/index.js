@@ -136,6 +136,8 @@ function MaslowPyramid({ maslowTierShares, spendingShares, lifestyleScore }) {
     { cat:'housing',    label:'Housing',       color:'#0E7C69', tier:'Safety'        },
     { cat:'healthcare', label:'Healthcare',    color:'#0E7C69', tier:'Safety'        },
     { cat:'transport',  label:'Transport',     color:'#0E7C69', tier:'Safety'        },
+    { cat:'mobile',     label:'Mobile/Internet', color:'#0E7C69', tier:'Safety'      },
+    { cat:'childcare',  label:'Childcare',     color:'#0E7C69', tier:'Safety'        },
     { cat:'social',     label:'Social',        color:'#C47E17', tier:'Belonging'     },
     { cat:'leisure',    label:'Leisure',       color:'#7B52AB', tier:'Esteem'        },
   ];
@@ -353,6 +355,15 @@ function ResultPanel({ result, t: tProp }) {
           </div>
         )}
       </div>
+
+      {/* Household normalisation note */}
+      {result.householdNorm && (
+        <div style={{ margin:"0 0 10px", padding:"8px 14px", background:"#EEF3F8", borderRadius:8, fontSize:11, color:"#4A6178", lineHeight:1.6 }}>
+          <strong style={{ color:"#0F2336" }}>Per-worker estimate.</strong>{" "}
+          Total household basket divided by {result.householdNorm.workersPerHousehold} estimated earner{result.householdNorm.workersPerHousehold!==1?"s":""} per household
+          (family of {result.householdNorm.familySize}). An employer pays wages to one person — the DWI shown is what that person must earn to support the household.
+        </div>
+      )}
 
       {/* Take-home / pre-tax clarification */}
       <div style={{ margin:"0 0 12px", padding:"9px 14px", background:"#F0F9F6", borderRadius:8 }}>
