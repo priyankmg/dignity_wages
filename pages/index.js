@@ -160,8 +160,8 @@ function MaslowPyramid({ maslowTierShares, spendingShares, lifestyleScore }) {
             <g key={tier.key}>
               <polygon points={pts} fill={tier.color} stroke="white" strokeWidth="2.5"/>
               <text x={AX} y={midY} textAnchor="middle" dominantBaseline="central"
-                fill="white" fontSize={i===0?"11":"13"} fontWeight="600"
-                fontFamily="'DM Serif Display', Georgia, serif" letterSpacing="0.02em">
+                fill="white" fontSize={i===0?"8":"10"} fontWeight="600"
+                fontFamily="'DM Serif Display', Georgia, serif" letterSpacing="0.01em">
                 {tier.label}
               </text>
             </g>
@@ -302,7 +302,7 @@ function ResultPanel({ result, t: tProp }) {
         <div style={{ marginTop:16, paddingTop:14, borderTop:`1px solid ${ht.border}30`, display:"flex", gap:6, flexWrap:"wrap", alignItems:"center" }}>
           <span style={{ fontSize:11, color:"#6B7F90", marginRight:4 }}>{t.priorityOrder||"Priority order:"}</span>
           {[
-            { label:`DWI ${unitFmt(result.dwi.monthly)}`,           active: hierarchyTier === 1 || hierarchyTier === 3, color:"#0F2336" },
+            { label:`Cost ${unitFmt(result.dwi.monthly)}`,           active: hierarchyTier === 1 || hierarchyTier === 3, color:"#0F2336" },
             { label:`Legal min ${unitFmt(result.wages.effectiveMinWage)}`, active: hierarchyTier === 2,              color:"#1A4F7A" },
             { label:`Prevailing ${unitFmt(result.wages.realWageP50)}`,     active: false,                            color:"#6B7F90" },
           ].map((item, i) => (
@@ -333,7 +333,7 @@ function ResultPanel({ result, t: tProp }) {
 
       {/* Stat cards */}
       <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(175px,1fr))", gap:14, marginBottom:24 }}>
-        <StatCard label={t.dwiLabel||"Dignity Wage (DWI)"} value={dwiValue} sub={t.dwiSub||"Take-home · need-based floor"} accent="#0F2336" />
+        <StatCard label={t.dwiLabel||"Dignified Cost of Living"} value={dwiValue} sub={t.dwiSub||"Monthly · per earner · after tax"} accent="#0F2336" />
         <StatCard label={t.legalMin||"Legal Minimum Wage"} value={unitFmt(result.wages.effectiveMinWage)} sub={t.legalMinSub||"Statutory floor — state or central"} accent="#1A4F7A" />
         <StatCard label={t.prevailingWage||"Prevailing Wage (P50)"} value={unitFmt(result.wages.realWageP50)} sub={`Range ${sym}${fmt(toUnit(result.wages.realWageP25), result.country)} – ${sym}${fmt(toUnit(result.wages.realWageP75), result.country)}${unitLabel}`} accent="#0E7C69" />
         <div style={{ background:"#fff", border:`2px solid ${ht.border}`, borderRadius:14, padding:"16px 18px" }}>
@@ -358,10 +358,13 @@ function ResultPanel({ result, t: tProp }) {
 
       {/* Household normalisation note */}
       {result.householdNorm && (
-        <div style={{ margin:"0 0 10px", padding:"8px 14px", background:"#EEF3F8", borderRadius:8, fontSize:11, color:"#4A6178", lineHeight:1.6 }}>
-          <strong style={{ color:"#0F2336" }}>Per-worker estimate.</strong>{" "}
-          Total household basket divided by {result.householdNorm.workersPerHousehold} estimated earner{result.householdNorm.workersPerHousehold!==1?"s":""} per household
-          (family of {result.householdNorm.familySize}). An employer pays wages to one person — the DWI shown is what that person must earn to support the household.
+        <div style={{ margin:"0 0 10px", padding:"10px 14px", background:"#EEF3F8", borderRadius:8, fontSize:11, color:"#4A6178", lineHeight:1.8 }}>
+          <strong style={{ color:"#0F2336" }}>This is a diagnostic benchmark, not a family-size wage formula.</strong>{" "}
+          Employers pay one wage to one person — family size does not change what an employer owes.
+          The Dignified Cost of Living shown is the industry and region estimate for a reference household of {result.householdNorm.familySize}.
+          The family size slider is a research tool: it shows NGOs, policymakers, and workers
+          how the dignity gap shifts with household composition — revealing where wage inadequacy
+          hurts most. It is not a recommendation that employers pay more for larger families.
         </div>
       )}
 
@@ -369,7 +372,7 @@ function ResultPanel({ result, t: tProp }) {
       <div style={{ margin:"0 0 12px", padding:"9px 14px", background:"#F0F9F6", borderRadius:8 }}>
         <div style={{ fontSize:11, color:"#0A5C4D", lineHeight:1.7 }}>
           <strong>{t.takeHomeNote||"Take-home wage."}</strong>{" "}
-          The Dignity Wage shown is the estimated net in-hand amount a worker must receive after statutory deductions
+          The Dignified Cost of Living shown is the estimated monthly spend needed in this industry and region after statutory deductions
           (PF, ESIC, tax where applicable). It reflects the actual cost of living — food, housing, energy, healthcare,
           transport, social participation, and leisure. The gross CTC an employer must pay will be higher once
           employer-side payroll contributions are added.
@@ -382,7 +385,7 @@ function ResultPanel({ result, t: tProp }) {
           <div style={{ width:28, height:28, borderRadius:"50%", background:"#1A4F7A", color:"#fff", display:"flex", alignItems:"center", justifyContent:"center", fontSize:13, fontWeight:700, flexShrink:0 }}>2</div>
           <div>
             <div style={{ fontSize:13, fontWeight:500, color:"#0C447C", marginBottom:4 }}>
-              Tier 2 — Law Protecting: why the Dignity Wage equals the Legal Minimum
+              Tier 2 — Law Protecting: why the Dignified Living Cost equals the Legal Minimum
             </div>
             <div style={{ fontSize:12, color:"#185FA5", lineHeight:1.7 }}>
               The Maslow basket for a <strong>{result.lifestyle.tier.toLowerCase()}-tier</strong> worker
@@ -475,7 +478,7 @@ function ResultPanel({ result, t: tProp }) {
             <div style={{ fontSize:11, color:"#6B7F90" }}>Maslow-computed need</div>
           </div>
           <div style={{ padding:"10px 12px", background:"#F7F9FB", borderRadius:8 }}>
-            <div style={{ fontSize:11, color:"#6B7F90" }}>Dignity Wage (DWI)</div>
+            <div style={{ fontSize:11, color:"#6B7F90" }}>Dignified Cost of Living</div>
             <div style={{ fontSize:18, fontWeight:600, color:"#0F2336" }}>{dwiValue}</div>
             <div style={{ fontSize:11, color:"#6B7F90" }}>max(basket, legal min)</div>
           </div>
@@ -542,18 +545,18 @@ export default function Home() {
   const T = {
     en: {
       calculate: "Calculate",
-      calcSub: `Select an industry and region to get a dignity wage estimate · Country:`,
+      calcSub: `Select an industry and region to estimate the cost of a dignified life · Country:`,
       industry: "Industry", region_in: "State", region_bd: "Division", region_vn: "Province / City",
       familySize: "Family Size", people: "people", person: "person", ankerRef: "Anker reference",
       slideHint: "↕ Slide to update results",
-      calcBtn: "Calculate Dignity Wage →", calcBtnLoading: "Computing…",
+      calcBtn: "Estimate Cost of Dignified Living →", calcBtnLoading: "Computing…",
       methodology: "Methodology", whyItMatters: "Why It Matters",
-      dwiLabel: "Dignity Wage (DWI)", dwiSub: "Take-home · need-based floor",
+      dwiLabel: "Dignified Cost of Living", dwiSub: "Monthly · per earner · after tax",
       legalMin: "Legal Minimum Wage", legalMinSub: "Statutory floor — state or central",
       prevailingWage: "Prevailing Wage (P50)", priorityTier: "Priority Tier",
       unitHourly: "hourly", unitMonthly: "monthly", unitAnnually: "annually",
       takeHomeNote: "Take-home wage.",
-      takeHomeBody: "The Dignity Wage shown is the estimated net in-hand amount a worker must receive after statutory deductions.",
+      takeHomeBody: "The Dignified Cost of Living shown is the estimated monthly spend a person in this industry and region needs after statutory deductions to cover all Maslow-tier needs.",
       forRefOnly: "For reference only.",
       forRefBody: "This result is produced by a scientific model and does not constitute a legally binding wage rate.",
       selectIndustry: "Select industry…",
@@ -588,7 +591,7 @@ export default function Home() {
       tierGuideDesc: "The Dignity Wage Index uses a three-way comparison between the Maslow cost basket, the legal minimum wage, and the prevailing market wage to classify every result into one of four priority tiers.",
       // Tier guide cards
       t1headline: "Maslow basket is the operative floor",
-      t1rule: "Prevailing wage ≥ DWI basket",
+      t1rule: "Prevailing wage ≥ Dignified Living Cost",
       t1meaning: "Employers are paying at or above the dignity standard. Workers can meet all needs at their lifestyle tier.",
       t1action: "No intervention required. Monitor for drift.",
       t1example: "IT / Software · Bangalore",
@@ -600,45 +603,45 @@ export default function Home() {
       t3headline: "Maslow basket is the operative floor",
       t3rule: "Maslow basket > Prevailing wage",
       t3meaning: "Workers are not reaching the dignity standard. The DWI basket is higher than what they typically earn.",
-      t3action: "Advocate for wages at or above the DWI basket.",
+      t3action: "Advocate for wages at or above the estimated dignified living cost.",
       t3example: "Textiles / RMG · Dhaka",
       t4headline: "Both basket and legal min are unmet",
-      t4rule: "Prevailing wage < DWI AND < Legal min",
+      t4rule: "Prevailing wage < Dignified Cost AND < Legal min",
       t4meaning: "The most critical outcome. Workers earn below both the dignity wage and the legal minimum — enforcement failure and wage inadequacy coexist.",
       t4action: "Urgent: legal enforcement AND wage reform needed.",
       t4example: "Agriculture · Uttar Pradesh",
       // Methodology section
       howItWorks: "How It Works",
       methodologyH2: "Methodology",
-      methodologyIntro: "The Dignity Wage Index uses a three-stage scientific model to estimate the minimum wage a worker needs to live with dignity — not just survive. It is grounded in Maslow's hierarchy of human needs as a normative standard, calibrated against statutory minimum wages and real wage data, and validated against independent living wage benchmarks.",
+      methodologyIntro: "The Dignity Index uses a three-stage scientific model to estimate what a dignified life actually costs — industry by industry, region by region. Rather than starting from wages (what people are paid), it starts from needs (what people must spend) and works backward to what income is required to meet those needs. It is normative — grounded in Maslow's hierarchy of human needs — rather than descriptive. Unlike methodologies that calibrate against observed household spending (which encodes deprivation as the target), the DWI asks what workers should spend to meet their needs at their lifestyle level.",
       s01title: "Industry Lifestyle Classification",
-      s01body: "{t.s01body||'Every industry is assigned a lifestyle score (1–10) reflecting the typical standard of living.'}",
+      s01body: "Every industry is assigned a lifestyle score (1–10) reflecting the typical standard of living and spending capacity of workers in that sector. A brick kiln worker and a software engineer require fundamentally different cost baskets — not just scaled-up amounts, but different proportions across Maslow's tiers. This score also determines whether childcare is included as a direct cost: below L=4.0 (Basic tier — agriculture, construction, informal labour), childcare is not a market expense, as children are typically cared for by family or on-site. Above L=4.0, a graduated childcare cost is added.",
       s02title: "Maslow Cost Estimation",
-      s02body: "{t.s02body||'Seven spending categories are mapped to Maslow hierarchy and amplified by lifestyle score.'}",
+      s02body: "Nine spending categories are computed and mapped to Maslow's hierarchy: food, energy, housing, healthcare, transport, and mobile/internet (Safety tier); social participation (Belonging); and leisure (Esteem). Childcare is added for Middle and higher lifestyle tiers when children are present in the household. Each category is amplified by a lifestyle-specific function — higher-order needs scale more steeply than physiological needs, consistent with Engel's Law. The total household basket is then divided by the estimated number of earners per household (1.0 for Basic tier, 1.2 for Middle, 1.5 for Upper-Middle/Luxury) to derive the per-earner cost of dignified living — the amount one earning member needs to bring home to meet the household's needs.",
       s03title: "Grounding & Verdict",
-      s03body: "{t.s03body||'The estimated cost basket is compared against real prevailing wages and the legal minimum wage.'}",
+      s03body: "The per-worker cost basket is compared against real prevailing wages (P25, P50, P75) and the applicable legal minimum wage to produce a Priority Tier verdict (1–4). A novel dignity crisis detection mechanism uses the lifestyle score as a discriminating feature to distinguish structural wage exploitation in informal sectors from model overestimation — preventing the systematic understatement of wage gaps for the most vulnerable workers. A separate informality flag is raised when prevailing wages fall below 75% of the legal minimum, indicating both a dignity gap and an enforcement failure.",
       interpretH3: "How to Interpret Results",
-      interpretDesc: "Every DWI result includes four outputs: the Dignity Wage (what the worker needs in hand), the Legal Minimum Wage (what the law mandates), the Prevailing Market Wage (what workers typically earn), and a Priority Tier classification.",
+      interpretDesc: "Every result shows five outputs: the Dignified Cost of Living (per-earner monthly estimate), the Legal Minimum Wage (statutory floor), the Prevailing Market Wage (P25/P50/P75), a Priority Tier (1–4), and a model confidence score adjusted for data coverage. The household note shows how total family cost is divided by estimated earners to reach the per-person figure.",
       importantNote: "Important:",
-      interpretNote: "The Dignity Wage is a take-home (net) figure — the amount a worker must receive in hand after statutory deductions. It is not a gross CTC. Employers must gross up this figure to account for payroll contributions (PF, ESIC). Results are for reference only and do not constitute legal wage advice.",
+      interpretNote: "The Dignified Cost of Living is a per-earner, post-tax monthly figure — what one earning member must actually receive to cover the household's needs at their lifestyle level. It is not a gross CTC. Employers should add ~24% for employer-side PF (12%) and ESIC (3.25%) plus applicable income tax to arrive at the gross CTC. Results are for independent reference only and do not constitute a legal wage recommendation.",
       dataSourcesH3: "Data Sources",
-      dataSourcesDesc: "DWI estimates are grounded in authoritative public data and validated against independently published living wage benchmarks. Minimum wage rates are updated twice yearly following Central Government VDA revision cycles (April and October).",
+      dataSourcesDesc: "DWI cost baskets are calibrated from authoritative national data sources (Labour Bureau, ASI, Numbeo, BBS, GSO) and validated against the Anker Methodology living wage benchmarks published by the Global Living Wage Coalition. The model is informed by the MIT Living Wage Institute's 2026 Technical Documentation framework for cost component selection. Minimum wage floors are sourced from official government notifications and updated biannually following Central Government VDA revision cycles (April and October).",
       methodValidated: "Methodology validated against Anker & Anker (2017) Global Living Wage Coalition benchmarks",
       // Legal disclaimer
       legalDisclaimerTitle: "Legal Disclaimer.",
-      legalDisclaimerBody: "The Dignity Wage Index (DWI) is the output of an independent scientific model based on Maslow's hierarchy of human needs, publicly available wage data, and cost-of-living indices. It does not constitute legal advice, a government-approved wage recommendation, or a statutory minimum wage notification under the Code on Wages, 2019 or any other legislation applicable in India, Bangladesh, Vietnam, or any other jurisdiction. Results are provided for reference and research purposes only and should not be used as the sole basis for setting, contesting, or adjudicating wages. Employers and workers should refer to official government notifications issued by the relevant labour authorities for legally binding wage rates. For India: refer to notifications issued by the Chief Labour Commissioner (Central) and the respective State Labour Departments. This platform is not affiliated with any government body.",
+      legalDisclaimerBody: "The Dignity Index (DWI) is the output of an independent scientific model based on Maslow's hierarchy of human needs, publicly available wage data, and cost-of-living indices. It does not constitute legal advice, a government-approved wage recommendation, or a statutory minimum wage notification under the Code on Wages, 2019 or any other legislation applicable in India, Bangladesh, Vietnam, or any other jurisdiction. Results are provided for reference and research purposes only and should not be used as the sole basis for setting, contesting, or adjudicating wages. Employers and workers should refer to official government notifications issued by the relevant labour authorities for legally binding wage rates. For India: refer to notifications issued by the Chief Labour Commissioner (Central) and the respective State Labour Departments. This platform is not affiliated with any government body.",
       // Footer
       footerCredit: "Dignity Wage Index · Built by Priyank Mohan · Patent Pending",
     },
     hi: {
       calculate: "गणना करें",
-      calcSub: `उद्योग और क्षेत्र चुनें · देश:`,
+      calcSub: `उद्योग और क्षेत्र चुनें · गरिमापूर्ण जीवन की लागत · देश:`,
       industry: "उद्योग", region_in: "राज्य", region_bd: "विभाग", region_vn: "प्रांत / शहर",
       familySize: "परिवार का आकार", people: "लोग", person: "व्यक्ति", ankerRef: "अंकर संदर्भ",
       slideHint: "↕ परिणाम अपडेट करने के लिए स्लाइड करें",
-      calcBtn: "गरिमा वेतन की गणना करें →", calcBtnLoading: "गणना हो रही है…",
+      calcBtn: "गरिमापूर्ण जीवन की लागत जानें →", calcBtnLoading: "गणना हो रही है…",
       methodology: "पद्धति", whyItMatters: "यह क्यों मायने रखता है",
-      dwiLabel: "गरिमा वेतन (DWI)", dwiSub: "हाथ में · आवश्यकता-आधारित न्यूनतम",
+      dwiLabel: "गरिमापूर्ण जीवन लागत", dwiSub: "मासिक · प्रति कमाने वाला · कर के बाद",
       legalMin: "कानूनी न्यूनतम वेतन", legalMinSub: "वैधानिक न्यूनतम — राज्य या केंद्र",
       prevailingWage: "प्रचलित वेतन (P50)", priorityTier: "प्राथमिकता स्तर",
       unitHourly: "प्रति घंटा", unitMonthly: "प्रति माह", unitAnnually: "प्रति वर्ष",
@@ -700,19 +703,19 @@ export default function Home() {
       // Methodology section
       howItWorks: "यह कैसे काम करता है",
       methodologyH2: "पद्धति",
-      methodologyIntro: "गरिमा वेतन सूचकांक एक तीन-चरणीय वैज्ञानिक मॉडल का उपयोग करता है जो यह अनुमान लगाता है कि एक मज़दूर को गरिमा के साथ जीने के लिए न्यूनतम कितना वेतन चाहिए। यह मास्लो की मानवीय आवश्यकताओं के पदानुक्रम पर आधारित है।",
+      methodologyIntro: "गरिमा वेतन सूचकांक एक तीन-चरणीय वैज्ञानिक मॉडल है जो प्रति-कर्मचारी टेक-होम वेतन का अनुमान लगाता है — जो गरिमा के साथ जीने के लिए आवश्यक है। यह मास्लो की मानवीय आवश्यकताओं के पदानुक्रम पर आधारित एक आदर्शात्मक मानक है, न कि केवल घरेलू व्यय डेटा पर।",
       s01title: "उद्योग जीवनशैली वर्गीकरण",
-      s01body: "प्रत्येक उद्योग को 1-10 के पैमाने पर एक जीवनशैली स्कोर दिया जाता है जो उस क्षेत्र के श्रमिकों के जीवन स्तर को दर्शाता है।",
+      s01body: "प्रत्येक उद्योग को 1-10 के पैमाने पर एक जीवनशैली स्कोर दिया जाता है। L<4.0 (बुनियादी स्तर — कृषि, निर्माण, ईंट भट्ठा) पर बाल देखभाल कोई सीधी नकद लागत नहीं है। L≥4.0 पर, परिवार में बच्चों की उपस्थिति में बाल देखभाल लागत जोड़ी जाती है।",
       s02title: "मास्लो लागत अनुमान",
-      s02body: "सात व्यय श्रेणियां — भोजन, ऊर्जा, आवास, स्वास्थ्य सेवा, परिवहन, सामाजिक भागीदारी और अवकाश — को मास्लो के पदानुक्रम से जोड़ा जाता है।",
+      s02body: "नौ व्यय श्रेणियां — भोजन, ऊर्जा, आवास, स्वास्थ्य सेवा, परिवहन, मोबाइल/इंटरनेट, बाल देखभाल (जहां लागू हो), सामाजिक भागीदारी और अवकाश — मास्लो के पदानुक्रम से जोड़ी जाती हैं। कुल घरेलू लागत को प्रति-घर कमाने वाले सदस्यों की अनुमानित संख्या से विभाजित किया जाता है।",
       s03title: "आधार और निर्णय",
-      s03body: "अनुमानित लागत टोकरी की तुलना वास्तविक प्रचलित वेतन और कानूनी न्यूनतम वेतन से की जाती है।",
+      s03body: "प्रति-कर्मचारी लागत की तुलना प्रचलित वेतन और कानूनी न्यूनतम वेतन से की जाती है। एक विशेष तंत्र अनौपचारिक क्षेत्रों में संरचनात्मक शोषण को लागत अधिक-अनुमान से अलग करता है — ताकि सबसे कमज़ोर श्रमिकों के वेतन अंतर को कम न आंका जाए।",
       interpretH3: "परिणामों की व्याख्या कैसे करें",
-      interpretDesc: "प्रत्येक DWI परिणाम में चार आउटपुट शामिल हैं: गरिमा वेतन, कानूनी न्यूनतम वेतन, प्रचलित बाजार वेतन, और प्राथमिकता स्तर वर्गीकरण।",
+      interpretDesc: "प्रत्येक DWI परिणाम में पाँच मुख्य आउटपुट हैं: गरिमा वेतन (प्रति-कर्मचारी टेक-होम), कानूनी न्यूनतम वेतन, प्रचलित बाजार वेतन (P25/P50/P75), प्राथमिकता स्तर (1–4), और डेटा कवरेज के अनुसार मॉडल विश्वास स्कोर।",
       importantNote: "महत्वपूर्ण:",
-      interpretNote: "गरिमा वेतन एक टेक-होम (शुद्ध) राशि है — जो वैधानिक कटौती के बाद मज़दूर के हाथ में आनी चाहिए। यह सकल CTC नहीं है।",
+      interpretNote: "गरिमा वेतन एक प्रति-कर्मचारी टेक-होम (शुद्ध) राशि है — जो परिवार को सहारा देने के लिए एक कमाने वाले को वैधानिक कटौती के बाद मिलनी चाहिए। यह सकल CTC नहीं है। नियोक्ताओं को PF (12%), ESIC (3.25%) और लागू आयकर जोड़कर सकल CTC निर्धारित करनी चाहिए।",
       dataSourcesH3: "डेटा स्रोत",
-      dataSourcesDesc: "DWI अनुमान आधिकारिक सार्वजनिक डेटा पर आधारित हैं और स्वतंत्र रूप से प्रकाशित जीवित वेतन बेंचमार्क के विरुद्ध मान्य हैं।",
+      dataSourcesDesc: "DWI अनुमान श्रम ब्यूरो, ASI, BBS, GSO और Numbeo के आधिकारिक डेटा पर आधारित हैं और वैश्विक जीवित वेतन गठबंधन के अंकर पद्धति बेंचमार्क के विरुद्ध मान्य हैं। न्यूनतम वेतन सीमाएं सरकारी अधिसूचनाओं से ली गई हैं और VDA संशोधन चक्रों के अनुसार अपडेट की जाती हैं।",
       methodValidated: "अंकर और अंकर (2017) वैश्विक जीवित वेतन गठबंधन बेंचमार्क के विरुद्ध मान्य",
       // Legal disclaimer
       legalDisclaimerTitle: "कानूनी अस्वीकरण।",
@@ -782,8 +785,8 @@ export default function Home() {
   return (
     <>
       <Head>
-        <title>Dignity Wage Index</title>
-        <meta name="description" content="Determine how much a person should be paid to live a dignified life" />
+        <title>Dignity Index — Cost of a Dignified Life</title>
+        <meta name="description" content="Estimate the monthly cost of a dignified life for any industry and region across India, Bangladesh, and Vietnam." />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
@@ -845,8 +848,7 @@ export default function Home() {
             What does it cost to live <em style={{ color:"#5BB8A0" }}>with dignity?</em>
           </h1>
           <p style={{ fontSize:14, color:"#A8C4D8", lineHeight:1.7, maxWidth:520 }}>
-            The Dignity Wage Index estimates a need-based living floor using Maslow's hierarchy —
-            grounded in statutory minimums and real wage data across India, Bangladesh, and Vietnam.
+            The Dignity Index estimates what a dignified life actually costs — broken down by Maslow's hierarchy of needs, grounded in real cost-of-living data across India, Bangladesh, and Vietnam. Then it shows you how wages compare.
           </p>
         </div>
       </div>
@@ -916,7 +918,7 @@ export default function Home() {
                 style={{ width:"100%", height:40, borderRadius:10, background:loading?"#4A6178":"#0F2336", color:"#fff", border:"none", fontSize:14, fontWeight:500, cursor:loading?"not-allowed":"pointer", fontFamily:"inherit", transition:"background 0.2s", display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
                 {loading
                   ? (<><span style={{ width:13, height:13, border:"2px solid rgba(255,255,255,0.3)", borderTopColor:"#fff", borderRadius:"50%", animation:"spin 0.7s linear infinite", display:"inline-block" }} />Computing…</>)
-                  : "Calculate Dignity Wage →"}
+                  : "Estimate Cost of Dignified Living →"}
               </button>
             </div>
           </div>
@@ -950,7 +952,7 @@ export default function Home() {
                 headline:t.t2headline||"Legal minimum is the operative floor", rule:t.t2rule||"Legal min ≥ Maslow basket",
                 meaning:t.t2meaning||"The law already mandates more than bare needs require.", action:t.t2action||"Ensure legal minimum is enforced.", example:t.t2example||"Plantations · Himachal Pradesh" },
               { num:3, short:t.tier3short||"Basket Minimum", border:"#C47E17", bg:"#FFF8EC", text:"#8A5600", numBg:"#C47E17",
-                headline:t.t3headline||"Maslow basket is the operative floor", rule:t.t3rule||"Prevailing wage < DWI basket",
+                headline:t.t3headline||"Maslow basket is the operative floor", rule:t.t3rule||"Prevailing wage < Dignified Living Cost",
                 meaning:t.t3meaning||"Market wages fall below the dignity basket.", action:t.t3action||"Advocate for wages at or above the DWI basket.", example:t.t3example||"Textiles / RMG · Dhaka" },
               { num:4, short:t.tier4short||"Dignity Crisis", border:"#B33A2A", bg:"#FEF2F0", text:"#B33A2A", numBg:"#B33A2A",
                 headline:t.t4headline||"Both basket and legal min are unmet", rule:t.t4rule||"Prevailing wage < basket AND < legal min",
@@ -1004,14 +1006,22 @@ export default function Home() {
             {/* Three stages */}
             <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))", gap:20, marginBottom:40 }}>
               {[
-                { num:"01", title:t.s01title||"Industry Lifestyle Classification", body:t.s01body||"Every industry is assigned a lifestyle score (1–10)." },
-                { num:"02", title:t.s02title||"Maslow Cost Estimation", body:t.s02body||"Seven spending categories are mapped to Maslow hierarchy." },
-                { num:"03", title:t.s03title||"Grounding & Verdict", body:t.s03body||"The estimated cost basket is compared against real prevailing wages." },
-              ].map(s => (
-                <div key={s.num} style={{ background:"#F7F9FB", borderRadius:12, padding:"20px 18px", borderTop:"3px solid #0F2336" }}>
+                { num:"01", color:"#1A4F7A" },
+                { num:"02", color:"#0E7C69" },
+                { num:"03", color:"#7B52AB" },
+              ].map((s, i) => (
+                <div key={s.num} style={{ background:"#F7F9FB", borderRadius:12, padding:"20px 18px", borderTop:`3px solid ${s.color}` }}>
                   <div style={{ fontSize:28, fontWeight:700, color:"rgba(15,35,54,0.12)", fontFamily:"'DM Serif Display',serif", marginBottom:8 }}>{s.num}</div>
-                  <div style={{ fontSize:14, fontWeight:600, color:"#0F2336", marginBottom:8 }}>{s.title}</div>
-                  <div style={{ fontSize:12, color:"#4A6178", lineHeight:1.7 }}>{s.body}</div>
+                  <div style={{ fontSize:14, fontWeight:600, color:"#0F2336", marginBottom:8 }}>
+                    {i===0 ? (t.s01title||"Industry Lifestyle Classification")
+                           : i===1 ? (t.s02title||"Maslow Cost Estimation")
+                           : (t.s03title||"Grounding & Verdict")}
+                  </div>
+                  <div style={{ fontSize:12, color:"#4A6178", lineHeight:1.7 }}>
+                    {i===0 ? (t.s01body||"Every industry is assigned a lifestyle score (1–10). This also determines whether childcare is a direct cost: at Basic tier (construction, agriculture, brick kilns), children are cared for on-site or by family at no cash cost.")
+                           : i===1 ? (t.s02body||"Nine spending categories — food, energy, housing, healthcare, transport, mobile/internet, childcare (where applicable), social, leisure — mapped to Maslow's hierarchy. The total household basket is divided by estimated earners per household to give a per-worker figure.")
+                           : (t.s03body||"The per-worker cost is compared against prevailing wages (P25/P50/P75) and the legal minimum wage to produce a Priority Tier verdict (1–4) and a confidence score adjusted for data coverage.")}
+                  </div>
                 </div>
               ))}
             </div>
@@ -1019,7 +1029,7 @@ export default function Home() {
             {/* How to interpret results */}
             <h3 style={{ fontFamily:"'DM Serif Display',serif", fontSize:22, color:"#0F2336", marginBottom:16, fontWeight:400 }}>How to Interpret Results</h3>
             <p style={{ fontSize:13, color:"#4A6178", lineHeight:1.8, marginBottom:16 }}>
-              {t.interpretDesc||'Every DWI result includes four outputs: Dignity Wage, Legal Minimum Wage, Prevailing Market Wage, and Priority Tier.'}
+              {t.interpretDesc||"Every result shows five outputs: the Dignified Cost of Living (per-earner monthly estimate), the Legal Minimum Wage, the Prevailing Market Wage (P25/P50/P75), a Priority Tier (1–4), and a confidence score adjusted for data coverage."}
             </p>
             <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))", gap:12, marginBottom:32 }}>
               {[
@@ -1035,13 +1045,13 @@ export default function Home() {
               ))}
             </div>
             <p style={{ fontSize:12, color:"#6B7F90", lineHeight:1.7, padding:"12px 16px", background:"#F7F9FB", borderRadius:8, marginBottom:40 }}>
-              <strong style={{ color:'#4A6178' }}>{t.importantNote||'Important:'}</strong> {t.interpretNote||'The Dignity Wage is a take-home (net) figure. Employers must gross up for payroll contributions.'}
+              <strong style={{ color:'#4A6178' }}>{t.importantNote||'Important:'}</strong> {t.interpretNote||'The Dignified Cost of Living is a per-earner, post-tax monthly figure. Employers should gross up by ~24% for payroll contributions to find the CTC.'}
             </p>
 
             {/* Data sources */}
             <h3 style={{ fontFamily:"'DM Serif Display',serif", fontSize:22, color:"#0F2336", marginBottom:16, fontWeight:400 }}>Data Sources</h3>
             <p style={{ fontSize:13, color:"#4A6178", lineHeight:1.8, marginBottom:20 }}>
-              {t.dataSourcesDesc||'DWI estimates are grounded in authoritative public data and updated twice yearly.'}
+              {t.dataSourcesDesc||"DWI cost baskets are calibrated from authoritative national sources and validated against the Anker Methodology benchmarks. Minimum wage floors are sourced from official government notifications and updated biannually."}
             </p>
             {[
               {
@@ -1072,8 +1082,10 @@ export default function Home() {
                 flag:"🌐", country:"Methodology Reference",
                 sources:[
                   { label:"Anker & Anker (2017) — Living Wages Around the World", desc:"The Global Living Wage Coalition (GLWC) Anker Methodology. The DWI is validated against GLWC published benchmarks for India (rural UP, urban Tamil Nadu), Bangladesh (Dhaka), and Vietnam.", url:"https://www.globallivingwage.org/anker-methodology/" },
+                  { label:"MIT Living Wage Institute (2026) — Living Wage Benchmark Series", desc:"Technical framework for cost component selection (childcare, civic engagement, healthcare, housing, mobile/internet, transportation). Informed the DWI's addition of mobile/internet and childcare as separate basket components.", url:"https://livingwage.mit.edu" },
                   { label:"Maslow, A.H. (1943) — A Theory of Human Motivation", desc:"Theoretical foundation for the DWI cost basket structure and lifestyle amplification model.", url:"https://psychclassics.yorku.ca/Maslow/motivation.htm" },
                   { label:"ILO ILOSTAT — Sectoral Wage Data", desc:"International Labour Organization wage statistics used for cross-country validation.", url:"https://ilostat.ilo.org/topics/wages/" },
+                  { label:"Code on Wages, 2019 — India", desc:"Statutory framework governing minimum wages, overtime, piece-rate floors, and wage definitions across all sectors. The DWI operates as a reference tool complementary to enforcement of this Code.", url:"https://labour.gov.in/sites/default/files/TheCodeonWages2019.pdf" },
                 ]
               },
             ].map(section => (
@@ -1210,7 +1222,7 @@ export default function Home() {
             <p style={{ fontSize:15, color:"#1A3A5C", lineHeight:1.9, marginBottom:20 }}>
               We built a scientific model — grounded in Maslow's hierarchy of human needs, calibrated against
               statutory minimum wages and real wage data, and validated against the Anker Methodology's published
-              benchmarks — that can produce a dignity wage estimate for any industry-region combination in under
+              benchmarks — that can produce a dignified living cost estimate for any industry-region combination in under
               ten seconds, for free, updated twice yearly as government notifications change. We built it as a
               public web tool. We built it as an open API. We built it in Hindi, because the workers who need it
               most do not read English.
