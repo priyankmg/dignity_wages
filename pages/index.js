@@ -590,7 +590,7 @@ export default function Home() {
       rg_metro: "Major Cities / Urban", rg_tier1: "Tier 1 Cities & States",
       rg_tier2: "Tier 2 Cities & States", rg_tier3: "Rural / Tier 3",
       // Tier guide section
-      tierGuideTitle: {t.tierGuideTitle||"Understanding the Priority Tiers"},
+      tierGuideTitle: "Understanding the Priority Tiers",
       tierGuideDesc: "Dignity Index uses a three-way comparison between the Maslow cost basket, the legal minimum wage, and the prevailing market wage to classify every result into one of four priority tiers.",
       // Tier guide cards
       t1headline: "Maslow basket is the operative floor",
