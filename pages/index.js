@@ -564,7 +564,7 @@ export default function Home() {
       langLabel: "EN",
       maslowBasket: "Maslow basket", legalMinShort: "Legal min", prevailingShort: "Prevailing",
       ladderNote: "Maslow basket is the normative ideal; legal minimum is the statutory floor; prevailing wage is the diagnostic",
-      priorityOrderLabel: "Priority order:":
+      priorityOrderLabel: "Priority order:",
       // Result panel
       operativeFloor1: "Operative floor: Maslow basket",
       operativeFloor2: "Operative floor: Legal minimum",
