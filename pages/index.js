@@ -302,9 +302,9 @@ function ResultPanel({ result, t: tProp }) {
         <div style={{ marginTop:16, paddingTop:14, borderTop:`1px solid ${ht.border}30`, display:"flex", gap:6, flexWrap:"wrap", alignItems:"center" }}>
           <span style={{ fontSize:11, color:"#6B7F90", marginRight:4 }}>{t.priorityOrder||"Priority order:"}</span>
           {[
-            { label:`Cost ${unitFmt(result.dwi.monthly)}`,           active: hierarchyTier === 1 || hierarchyTier === 3, color:"#0F2336" },
-            { label:`Legal min ${unitFmt(result.wages.effectiveMinWage)}`, active: hierarchyTier === 2,              color:"#1A4F7A" },
-            { label:`Prevailing ${unitFmt(result.wages.realWageP50)}`,     active: false,                            color:"#6B7F90" },
+            { label:`${t&&t.maslowBasket||"Maslow basket"} ${unitFmt(result.dwi.monthly)}`, active: hierarchyTier === 1 || hierarchyTier === 3, color:"#0F2336" },
+            { label:`${t&&t.legalMinShort||"Legal min"} ${unitFmt(result.wages.effectiveMinWage)}`, active: hierarchyTier === 2, color:"#1A4F7A" },
+            { label:`${t&&t.prevailingShort||"Prevailing"} ${unitFmt(result.wages.realWageP50)}`, active: false, color:"#6B7F90" },
           ].map((item, i) => (
             <div key={i} style={{ display:"flex", alignItems:"center", gap:4 }}>
               {i > 0 && <span style={{ color:"#9BA8B5", fontSize:12 }}>›</span>}
@@ -562,6 +562,9 @@ export default function Home() {
       selectIndustry: "Select industry…",
       kg_pro: "Knowledge & Professional", svc_mid: "Services & Mid-tier", inf_pri: "Informal & Primary",
       langLabel: "EN",
+      maslowBasket: "Maslow basket", legalMinShort: "Legal min", prevailingShort: "Prevailing",
+      ladderNote: "Maslow basket is the normative ideal; legal minimum is the statutory floor; prevailing wage is the diagnostic",
+      priorityOrderLabel: "Priority order:":
       // Result panel
       operativeFloor1: "Operative floor: Maslow basket",
       operativeFloor2: "Operative floor: Legal minimum",
@@ -587,8 +590,8 @@ export default function Home() {
       rg_metro: "Major Cities / Urban", rg_tier1: "Tier 1 Cities & States",
       rg_tier2: "Tier 2 Cities & States", rg_tier3: "Rural / Tier 3",
       // Tier guide section
-      tierGuideTitle: "Understanding the Priority Tiers",
-      tierGuideDesc: "The Dignity Wage Index uses a three-way comparison between the Maslow cost basket, the legal minimum wage, and the prevailing market wage to classify every result into one of four priority tiers.",
+      tierGuideTitle: {t.tierGuideTitle||"Understanding the Priority Tiers"},
+      tierGuideDesc: "Dignity Index uses a three-way comparison between the Maslow cost basket, the legal minimum wage, and the prevailing market wage to classify every result into one of four priority tiers.",
       // Tier guide cards
       t1headline: "Maslow basket is the operative floor",
       t1rule: "Prevailing wage ≥ Dignified Living Cost",
@@ -613,7 +616,7 @@ export default function Home() {
       // Methodology section
       howItWorks: "How It Works",
       methodologyH2: "Methodology",
-      methodologyIntro: "The Dignity Index uses a three-stage scientific model to estimate what a dignified life actually costs — industry by industry, region by region. Rather than starting from wages (what people are paid), it starts from needs (what people must spend) and works backward to what income is required to meet those needs. It is normative — grounded in Maslow's hierarchy of human needs — rather than descriptive. Unlike methodologies that calibrate against observed household spending (which encodes deprivation as the target), the DWI asks what workers should spend to meet their needs at their lifestyle level.",
+      methodologyIntro: "Dignity Index uses a three-stage scientific model to estimate what a dignified life actually costs — industry by industry, region by region. Rather than starting from wages (what people are paid), it starts from needs (what people must spend) and works backward to what income is required to meet those needs. It is normative — grounded in Maslow's hierarchy of human needs — rather than descriptive. Unlike methodologies that calibrate against observed household spending (which encodes deprivation as the target), the DWI asks what workers should spend to meet their needs at their lifestyle level.",
       s01title: "Industry Lifestyle Classification",
       s01body: "Every industry is assigned a lifestyle score (1–10) reflecting the typical standard of living and spending capacity of workers in that sector. A brick kiln worker and a software engineer require fundamentally different cost baskets — not just scaled-up amounts, but different proportions across Maslow's tiers. This score also determines whether childcare is included as a direct cost: below L=4.0 (Basic tier — agriculture, construction, informal labour), childcare is not a market expense, as children are typically cared for by family or on-site. Above L=4.0, a graduated childcare cost is added.",
       s02title: "Maslow Cost Estimation",
@@ -631,7 +634,7 @@ export default function Home() {
       legalDisclaimerTitle: "Legal Disclaimer.",
       legalDisclaimerBody: "The Dignity Index (DWI) is the output of an independent scientific model based on Maslow's hierarchy of human needs, publicly available wage data, and cost-of-living indices. It does not constitute legal advice, a government-approved wage recommendation, or a statutory minimum wage notification under the Code on Wages, 2019 or any other legislation applicable in India, Bangladesh, Vietnam, or any other jurisdiction. Results are provided for reference and research purposes only and should not be used as the sole basis for setting, contesting, or adjudicating wages. Employers and workers should refer to official government notifications issued by the relevant labour authorities for legally binding wage rates. For India: refer to notifications issued by the Chief Labour Commissioner (Central) and the respective State Labour Departments. This platform is not affiliated with any government body.",
       // Footer
-      footerCredit: "Dignity Wage Index · Built by Priyank Mohan · Patent Pending",
+      footerCredit: "Dignity Index · Built by Priyank Mohan · Patent Pending",
     },
     hi: {
       calculate: "गणना करें",
@@ -652,6 +655,10 @@ export default function Home() {
       selectIndustry: "उद्योग चुनें…",
       kg_pro: "ज्ञान और पेशेवर", svc_mid: "सेवाएं और मध्य-स्तर", inf_pri: "अनौपचारिक और प्राथमिक",
       langLabel: "हिं",
+      maslowBasket: "मास्लो टोकरी", legalMinShort: "कानूनी न्यूनतम", prevailingShort: "प्रचलित",
+      ladderNote: "मास्लो टोकरी आदर्श मानक है; कानूनी न्यूनतम वैधानिक न्यूनतम है; प्रचलित वेतन निदान है",
+      tierGuideTitle: "प्राथमिकता स्तरों को समझें",
+      priorityOrderLabel: "प्राथमिकता क्रम:",
       // Result panel
       operativeFloor1: "प्रभावी न्यूनतम: मास्लो टोकरी",
       operativeFloor2: "प्रभावी न्यूनतम: कानूनी न्यूनतम",
@@ -721,12 +728,66 @@ export default function Home() {
       legalDisclaimerTitle: "कानूनी अस्वीकरण।",
       legalDisclaimerBody: "गरिमा वेतन सूचकांक (DWI) एक स्वतंत्र वैज्ञानिक मॉडल का परिणाम है। यह कानूनी सलाह, सरकार द्वारा अनुमोदित वेतन सिफारिश, या भारत, बांग्लादेश, वियतनाम या किसी अन्य क्षेत्राधिकार में लागू किसी भी कानून के तहत वैधानिक न्यूनतम वेतन अधिसूचना का गठन नहीं करता है। परिणाम केवल संदर्भ और शोध उद्देश्यों के लिए प्रदान किए जाते हैं।",
       // Footer
-      footerCredit: "गरिमा वेतन सूचकांक · निर्मित: प्रियंक मोहन · पेटेंट लंबित",
+      footerCredit: "गरिमा सूचकांक · निर्मित: प्रियंक मोहन · पेटेंट लंबित",
     },
   };
   const t = T[lang];
 
   // Reset region when country changes
+
+  // Hindi labels for industries and regions
+  const IND_HI = {
+    IT_Software:"आईटी / सॉफ्टवेयर", Finance_Banking:"वित्त और बैंकिंग",
+    Legal_Consulting:"कानूनी और परामर्श", Ecommerce:"ई-कॉमर्स",
+    Media_Entertainment:"मीडिया और मनोरंजन", Pharmaceuticals:"फार्मास्यूटिकल्स",
+    Healthcare_Private:"स्वास्थ्य सेवा (निजी)", Government_PSU:"सरकार / सार्वजनिक क्षेत्र",
+    Education_Private:"शिक्षा (निजी)", Manufacturing_Heavy:"विनिर्माण (भारी)",
+    Electronics_Assembly:"इलेक्ट्रॉनिक्स असेंबली", Mining:"खनन",
+    Retail_Trade:"खुदरा और व्यापार", Transport_Logistics:"परिवहन और लॉजिस्टिक्स",
+    Hospitality:"आतिथ्य और खाद्य सेवाएं", Manufacturing_Light:"विनिर्माण (हल्का)",
+    Construction:"निर्माण", Textiles_Garment:"वस्त्र और परिधान",
+    Footwear_Leather:"जूते और चमड़ा", Pottery_Handicraft:"मिट्टी के बर्तन और हस्तशिल्प",
+    Plantations:"बागान (चाय/कॉफी)", Agriculture:"कृषि और खेती",
+    Aquaculture_Seafood:"जलकृषि और समुद्री भोजन", Domestic_Workers:"घरेलू कामगार",
+    Brick_Kiln:"ईंट भट्ठा", Salt_Farming:"नमक खेती",
+    Beedi_Manufacturing:"बीड़ी निर्माण", Gems_Jewellery:"रत्न और आभूषण",
+    Security_Services:"सुरक्षा सेवाएं", Auto_Components:"ऑटो कंपोनेंट्स",
+    Fisheries:"मत्स्य पालन",
+  };
+
+  const REG_HI = {
+    // India states
+    Delhi:"दिल्ली", Maharashtra:"महाराष्ट्र", Karnataka:"कर्नाटक",
+    Tamil_Nadu:"तमिल नाडु", Telangana:"तेलंगाना", Gujarat:"गुजरात",
+    Haryana:"हरियाणा", Punjab:"पंजाब", Kerala:"केरल",
+    Andhra_Pradesh:"आंध्र प्रदेश", West_Bengal:"पश्चिम बंगाल",
+    Rajasthan:"राजस्थान", Uttar_Pradesh:"उत्तर प्रदेश",
+    Madhya_Pradesh:"मध्य प्रदेश", Bihar:"बिहार",
+    Odisha:"ओडिशा", Assam:"असम", Jharkhand:"झारखंड",
+    Chhattisgarh:"छत्तीसगढ़", Uttarakhand:"उत्तराखंड",
+    Goa:"गोवा", Himachal_Pradesh:"हिमाचल प्रदेश",
+    Jammu_Kashmir:"जम्मू और कश्मीर", Ladakh:"लद्दाख",
+    Puducherry:"पुडुचेरी", Chandigarh:"चंडीगढ़",
+    Andaman_Nicobar:"अंडमान और निकोबार",
+    Rural_UP:"ग्रामीण उत्तर प्रदेश", Rural_Bihar:"ग्रामीण बिहार",
+    Rural_Rajasthan:"ग्रामीण राजस्थान", Rural_Gujarat:"ग्रामीण गुजरात",
+    Rural_MP:"ग्रामीण मध्य प्रदेश", Rural_Odisha:"ग्रामीण ओडिशा",
+    Rural_Assam:"ग्रामीण असम", Rural_WB:"ग्रामीण पश्चिम बंगाल",
+    Rural_Maharashtra:"ग्रामीण महाराष्ट्र", Rural_Karnataka:"ग्रामीण कर्नाटक",
+    Rural_TN:"ग्रामीण तमिल नाडु", Rural_AP:"ग्रामीण आंध्र प्रदेश",
+    Rural_Jharkhand:"ग्रामीण झारखंड",
+    // Bangladesh divisions
+    Dhaka:"ढाका", Chittagong:"चटगांव", Sylhet:"सिलहट",
+    Rajshahi:"राजशाही", Khulna:"खुलना", Barisal:"बारीसाल",
+    Rangpur:"रंगपुर", Mymensingh:"मेमनसिंह",
+    // Vietnam zones
+    Hanoi:"हनोई", Ho_Chi_Minh:"हो ची मिन्ह",
+    Da_Nang:"दा नांग", Can_Tho:"कान थो",
+    Zone_I:"जोन I", Zone_II:"जोन II", Zone_III:"जोन III", Zone_IV:"जोन IV",
+  };
+
+  const getIndLabel = (ind) => lang==="hi" ? (IND_HI[ind.value]||ind.label) : ind.label;
+  const getRegLabel = (reg) => lang==="hi" ? (REG_HI[reg.value]||reg.label) : reg.label;
 
   const handleCountryChange = (val) => { setCountry(val); setRegion(""); setResult(null); setError(""); };
 
@@ -753,7 +814,7 @@ export default function Home() {
 
   const handleSubmit = useCallback(async (e, silent=false) => {
     if (e && e.preventDefault) e.preventDefault();
-    if (!industry || !region) { setError("Please select both an industry and a region."); return; }
+    if (!industry || !region) { setError(lang==="hi" ? "कृपया एक उद्योग और एक क्षेत्र दोनों चुनें।" : "Please select both an industry and a region."); return; }
     setError(""); setLoading(true); setResult(null);
     try {
       const res = await fetch("/api/dwi", {
@@ -785,7 +846,7 @@ export default function Home() {
   return (
     <>
       <Head>
-        <title>Dignity Index — Cost of a Dignified Life</title>
+        <title>Dignity Index</title>
         <meta name="description" content="Estimate the monthly cost of a dignified life for any industry and region across India, Bangladesh, and Vietnam." />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/favicon.ico" />
@@ -796,7 +857,7 @@ export default function Home() {
         <div className="container" style={{ display:"flex", alignItems:"center", justifyContent:"space-between", height:56, gap:12, flexWrap:"wrap" }}>
           <div style={{ display:"flex", alignItems:"center", gap:8, flexShrink:0 }}>
             <div style={{ width:30, height:30, background:"#0F2336", borderRadius:7, display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontSize:12, fontWeight:700 }}>DW</div>
-            <span style={{ fontFamily:"'DM Serif Display',serif", fontSize:17, color:"#0F2336" }}>Dignity Wage Index</span>
+            <span style={{ fontFamily:"'DM Serif Display',serif", fontSize:17, color:"#0F2336" }}>Dignity Index</span>
             <span style={{ fontSize:10, padding:"2px 6px", background:"#EEF3F8", color:"#4A6178", borderRadius:8, fontWeight:500 }}>v2</span>
           </div>
           <div style={{ display:"flex", alignItems:"center", gap:2, flexWrap:"wrap" }}>
@@ -825,9 +886,7 @@ export default function Home() {
                 {link.label}
               </a>
             ))}
-            <a href="https://github.com/priyankmg/dignity_wages" target="_blank" rel="noreferrer"
-              style={{ fontSize:12, color:"#4A6178", textDecoration:"none", padding:"4px 8px" }}>GitHub</a>
-            <span style={{ color:"rgba(15,35,54,0.2)", padding:"0 4px" }}>|</span>
+
             {["en","hi"].map(l => (
               <button key={l} onClick={()=>setLang(l)}
                 style={{ background:"none", border:"none", cursor:"pointer", fontSize:12,
@@ -848,7 +907,7 @@ export default function Home() {
             What does it cost to live <em style={{ color:"#5BB8A0" }}>with dignity?</em>
           </h1>
           <p style={{ fontSize:14, color:"#A8C4D8", lineHeight:1.7, maxWidth:520 }}>
-            The Dignity Index estimates what a dignified life actually costs — broken down by Maslow's hierarchy of needs, grounded in real cost-of-living data across India, Bangladesh, and Vietnam. Then it shows you how wages compare.
+            Dignity Index estimates what a dignified life actually costs — broken down by Maslow's hierarchy of needs, grounded in real cost-of-living data across India, Bangladesh, and Vietnam. Then it shows you how wages compare.
           </p>
         </div>
       </div>
@@ -870,7 +929,7 @@ export default function Home() {
                 <option value="">Select industry…</option>
                 {industryGroups.map(g => (
                   <optgroup key={g.label} label={g.label}>
-                    {g.items.map(i => <option key={i.value} value={i.value}>{i.label}</option>)}
+                    {g.items.map(i => <option key={i.value} value={i.value}>{getIndLabel(i)}</option>)}
                   </optgroup>
                 ))}
               </select>
@@ -884,7 +943,7 @@ export default function Home() {
                 <option value="">Select region…</option>
                 {regionGroups.map(g => (
                   <optgroup key={g.label} label={g.label}>
-                    {g.items.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
+                    {g.items.map(r => <option key={r.value} value={r.value}>{getRegLabel(r)}</option>)}
                   </optgroup>
                 ))}
               </select>
@@ -909,7 +968,7 @@ export default function Home() {
                     <span key={n} style={{ fontSize:10, color:n===family?"#0F2336":"#9BA8B5", fontWeight:n===family?700:400, transition:"all 0.15s" }}>{n}</span>
                   ))}
                 </div>
-                {result && <div style={{ fontSize:10, color:"#6B7F90", marginTop:2, textAlign:"center" }}>↕ Slide to update results</div>}
+                {result && <div style={{ fontSize:10, color:"#6B7F90", marginTop:2, textAlign:"center" }}>{lang==="hi"?"↕ परिणाम अपडेट करने के लिए स्लाइड करें":"↕ Slide to update results"}</div>}
               </div>
             </div>
             <div>
@@ -918,7 +977,7 @@ export default function Home() {
                 style={{ width:"100%", height:40, borderRadius:10, background:loading?"#4A6178":"#0F2336", color:"#fff", border:"none", fontSize:14, fontWeight:500, cursor:loading?"not-allowed":"pointer", fontFamily:"inherit", transition:"background 0.2s", display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
                 {loading
                   ? (<><span style={{ width:13, height:13, border:"2px solid rgba(255,255,255,0.3)", borderTopColor:"#fff", borderRadius:"50%", animation:"spin 0.7s linear infinite", display:"inline-block" }} />Computing…</>)
-                  : "Estimate Cost of Dignified Living →"}
+                  : (lang==="hi" ? "गरिमापूर्ण जीवन की लागत जानें →" : "Estimate Cost of Dignified Living →")}
               </button>
             </div>
           </div>
@@ -938,7 +997,7 @@ export default function Home() {
           <div style={{ background:"#0F2336", padding:"18px 22px" }}>
             <div style={{ fontSize:15, fontWeight:600, color:"#fff", marginBottom:4 }}>Understanding the Priority Tiers</div>
             <div style={{ fontSize:12, color:"#A8C4D8", lineHeight:1.6 }}>
-              {t.tierGuideDesc||"The Dignity Wage Index uses a three-way comparison between the Maslow cost basket, the legal minimum wage, and the prevailing market wage to classify every result into one of four priority tiers."}
+              {t.tierGuideDesc||"Dignity Index uses a three-way comparison between the Maslow cost basket, the legal minimum wage, and the prevailing market wage to classify every result into one of four priority tiers."}
             </div>
           </div>
 
@@ -997,10 +1056,10 @@ export default function Home() {
       <div id="methodology" style={{ background:"#fff", borderTop:"4px solid #0F2336", padding:"56px 0" }}>
         <div className="container">
           <div style={{ maxWidth:800, margin:"0 auto" }}>
-            <div style={{ fontSize:11, letterSpacing:"0.12em", textTransform:"uppercase", color:"#7FA8C8", marginBottom:10, background:"#0F2336", display:"inline-block", padding:"3px 10px", borderRadius:20, color:"#A8C4D8" }}>How It Works</div>
-            <h2 style={{ fontFamily:"'DM Serif Display',serif", fontSize:"clamp(22px,4vw,34px)", color:"#0F2336", marginBottom:8, fontWeight:400 }}>Methodology</h2>
+            <div style={{ fontSize:11, letterSpacing:"0.12em", textTransform:"uppercase", color:"#7FA8C8", marginBottom:10, background:"#0F2336", display:"inline-block", padding:"3px 10px", borderRadius:20, color:"#A8C4D8" }}>{t.howItWorks||"How It Works"}</div>
+            <h2 style={{ fontFamily:"'DM Serif Display',serif", fontSize:"clamp(22px,4vw,34px)", color:"#0F2336", marginBottom:8, fontWeight:400 }}>{t.methodologyH2||"Methodology"}</h2>
             <p style={{ fontSize:14, color:"#4A6178", lineHeight:1.8, marginBottom:32 }}>
-              {t.methodologyIntro||'The Dignity Wage Index uses a three-stage scientific model grounded in Maslow hierarchy.'}
+              {t.methodologyIntro||"Dignity Index uses a three-stage scientific model to estimate what a dignified life costs."}
             </p>
 
             {/* Three stages */}
@@ -1027,7 +1086,7 @@ export default function Home() {
             </div>
 
             {/* How to interpret results */}
-            <h3 style={{ fontFamily:"'DM Serif Display',serif", fontSize:22, color:"#0F2336", marginBottom:16, fontWeight:400 }}>How to Interpret Results</h3>
+            <h3 style={{ fontFamily:"'DM Serif Display',serif", fontSize:22, color:"#0F2336", marginBottom:16, fontWeight:400 }}>{t.interpretH3||"How to Interpret Results"}</h3>
             <p style={{ fontSize:13, color:"#4A6178", lineHeight:1.8, marginBottom:16 }}>
               {t.interpretDesc||"Every result shows five outputs: the Dignified Cost of Living (per-earner monthly estimate), the Legal Minimum Wage, the Prevailing Market Wage (P25/P50/P75), a Priority Tier (1–4), and a confidence score adjusted for data coverage."}
             </p>
@@ -1049,7 +1108,7 @@ export default function Home() {
             </p>
 
             {/* Data sources */}
-            <h3 style={{ fontFamily:"'DM Serif Display',serif", fontSize:22, color:"#0F2336", marginBottom:16, fontWeight:400 }}>Data Sources</h3>
+            <h3 style={{ fontFamily:"'DM Serif Display',serif", fontSize:22, color:"#0F2336", marginBottom:16, fontWeight:400 }}>{t.dataSourcesH3||"Data Sources"}</h3>
             <p style={{ fontSize:13, color:"#4A6178", lineHeight:1.8, marginBottom:20 }}>
               {t.dataSourcesDesc||"DWI cost baskets are calibrated from authoritative national sources and validated against the Anker Methodology benchmarks. Minimum wage floors are sourced from official government notifications and updated biannually."}
             </p>
@@ -1114,13 +1173,11 @@ export default function Home() {
       <div id="why-it-matters" style={{ background:"#fff", borderTop:"4px solid #5BB8A0", padding:"56px 0" }}>
         <div className="container">
           <div style={{ maxWidth:720, margin:"0 auto" }}>
-            <div style={{ fontSize:11, letterSpacing:"0.12em", textTransform:"uppercase", color:"#0E7C69", marginBottom:12, fontWeight:600 }}>Opinion · Independent Research</div>
+            
             <h2 style={{ fontFamily:"'DM Serif Display',serif", fontSize:"clamp(24px,4vw,38px)", color:"#0F2336", marginBottom:8, fontWeight:400, lineHeight:1.2 }}>
-              The wage gap you cannot see is the one you cannot close
+              {lang==="hi"?"जो खाई दिखती नहीं, वो बंद नहीं होती":"The wage gap you cannot see is the one you cannot close"}
             </h2>
-            <p style={{ fontSize:13, color:"#6B7F90", marginBottom:36, fontStyle:"italic" }}>
-              By the Dignity Wage Index research team · April 2026
-            </p>
+
 
             <p style={{ fontSize:16, color:"#0F2336", lineHeight:1.9, marginBottom:24, fontWeight:400 }}>
               In 2023, a garment worker in Dhaka earned BDT 12,500 a month — the legal minimum set by the Bangladesh
@@ -1257,8 +1314,8 @@ export default function Home() {
       {/* Footer */}
       <div style={{ borderTop:"1px solid rgba(15,35,54,0.1)", background:"#fff", padding:"16px 0" }}>
         <div className="container" style={{ display:"flex", justifyContent:"space-between", alignItems:"center", flexWrap:"wrap", gap:8 }}>
-          <div style={{ fontSize:11, color:"#6B7F90" }}>Dignity Wage Index · Built by Priyank Mohan · Patent Pending</div>
-          <div style={{ fontSize:11, color:"#6B7F90" }}>MIT License · <a href="https://github.com/priyankmg/dignity_wages" style={{ color:"#1A4F7A" }}>GitHub</a></div>
+          <div style={{ fontSize:11, color:"#6B7F90" }}>{t.footerCredit||"Dignity Index · Built by Priyank Mohan · Patent Pending"}</div>
+
         </div>
       </div>
 
