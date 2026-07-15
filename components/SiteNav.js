@@ -130,19 +130,8 @@ export default function SiteNav({ lang, setLang }) {
             </Link>
           </div>
 
-          {/* Right: desktop nav links + language */}
-          <div style={{ display:"flex", alignItems:"center", gap:2 }} className="nav-links">
-            <Link href="/methodology"
-              style={{ fontSize:12, color:"#4A6178", textDecoration:"none", padding:"4px 10px", whiteSpace:"nowrap", fontFamily:"inherit", borderRadius:6 }}
-              className="nav-link">
-              {lang==="hi"?"पद्धति":"Methodology"}
-            </Link>
-            <Link href="/why-it-matters"
-              style={{ fontSize:12, color:"#4A6178", textDecoration:"none", padding:"4px 10px", whiteSpace:"nowrap", fontFamily:"inherit", borderRadius:6 }}
-              className="nav-link">
-              {lang==="hi"?"यह क्यों मायने रखता है":"Why It Matters"}
-            </Link>
-            <span style={{ color:"rgba(15,35,54,0.2)", padding:"0 4px" }}>|</span>
+          {/* Right: language toggle only */}
+          <div style={{ display:"flex", alignItems:"center", gap:2 }}>
             {["en","hi"].map(l => (
               <button key={l} onClick={() => setLang(l)}
                 style={{ background:"none", border:"none", cursor:"pointer", fontSize:12,
