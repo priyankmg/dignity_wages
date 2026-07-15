@@ -128,58 +128,61 @@ const FB_TIERS = {
 };
 
 const FB_REGIONS = {
+  // India state minimum wages — unskilled Zone A/metro rates, 2025–2026 notifications.
+  // Sources: India Briefing/Simpliance compilation; hrsoftwaredelhi.com (Oct 2025 Delhi);
+  //          Omnivoo state wage tracker (Apr 2026); state Labour Dept gazettes.
+  // Karnataka (May 2026) now holds the highest unskilled minimum at ₹23,376/mo.
   IN: {
-    Delhi:            { minWage:17494, tier:'metro', costIdx:1.00, currency:'INR' },
-    Maharashtra:      { minWage:16000, tier:'metro', costIdx:0.97, currency:'INR' },
-    Karnataka:        { minWage:16000, tier:'metro', costIdx:0.96, currency:'INR' },
-    Tamil_Nadu:       { minWage:13000, tier:'metro', costIdx:0.88, currency:'INR' },
-    Telangana:        { minWage:14000, tier:'metro', costIdx:0.90, currency:'INR' },
-    Gujarat:          { minWage:12000, tier:'tier1', costIdx:0.82, currency:'INR' },
-    Haryana:          { minWage:12500, tier:'tier1', costIdx:0.83, currency:'INR' },
-    Punjab:           { minWage:11000, tier:'tier1', costIdx:0.80, currency:'INR' },
-    Kerala:           { minWage:13500, tier:'tier1', costIdx:0.85, currency:'INR' },
-    Andhra_Pradesh:   { minWage:11500, tier:'tier1', costIdx:0.81, currency:'INR' },
-    West_Bengal:      { minWage:10000, tier:'tier1', costIdx:0.78, currency:'INR' },
-    Rajasthan:        { minWage:9500,  tier:'tier1', costIdx:0.72, currency:'INR' },
-    Madhya_Pradesh:   { minWage:9000,  tier:'tier1', costIdx:0.70, currency:'INR' },
-    Uttar_Pradesh:    { minWage:8500,  tier:'tier2', costIdx:0.65, currency:'INR' },
-    Himachal_Pradesh: { minWage:9000,  tier:'tier2', costIdx:0.68, currency:'INR' },
-    Odisha:           { minWage:8000,  tier:'tier2', costIdx:0.62, currency:'INR' },
-    Chhattisgarh:     { minWage:8000,  tier:'tier2', costIdx:0.61, currency:'INR' },
-    Assam:            { minWage:7500,  tier:'tier2', costIdx:0.58, currency:'INR' },
-    Jharkhand:        { minWage:7500,  tier:'tier2', costIdx:0.60, currency:'INR' },
-    Bihar:            { minWage:6900,  tier:'tier3', costIdx:0.52, currency:'INR' },
+    Delhi:            { minWage:19846, tier:'metro', costIdx:1.00, currency:'INR' }, // Oct 2025
+    Maharashtra:      { minWage:13921, tier:'metro', costIdx:0.97, currency:'INR' }, // Jan 2026 Zone I
+    Karnataka:        { minWage:23376, tier:'metro', costIdx:0.96, currency:'INR' }, // May 2026 Zone I
+    Tamil_Nadu:       { minWage:13500, tier:'metro', costIdx:0.88, currency:'INR' }, // Apr 2026
+    Telangana:        { minWage:16000, tier:'metro', costIdx:0.90, currency:'INR' }, // Jun 2026 Zone I
+    Gujarat:          { minWage:13076, tier:'tier1', costIdx:0.82, currency:'INR' }, // Apr 2026
+    Haryana:          { minWage:14000, tier:'tier1', costIdx:0.83, currency:'INR' }, // Apr 2026
+    Punjab:           { minWage:11726, tier:'tier1', costIdx:0.80, currency:'INR' }, // Sep 2025
+    Kerala:           { minWage:14500, tier:'tier1', costIdx:0.85, currency:'INR' }, // Apr 2026
+    Andhra_Pradesh:   { minWage:13650, tier:'tier1', costIdx:0.81, currency:'INR' }, // Apr 2026
+    West_Bengal:      { minWage:10383, tier:'tier1', costIdx:0.78, currency:'INR' }, // Jan 2026 Zone A
+    Rajasthan:        { minWage:12350, tier:'tier1', costIdx:0.72, currency:'INR' }, // Apr 2026
+    Madhya_Pradesh:   { minWage:12425, tier:'tier1', costIdx:0.70, currency:'INR' }, // Apr 2026
+    Uttar_Pradesh:    { minWage:11314, tier:'tier2', costIdx:0.65, currency:'INR' }, // Apr 2026
+    Himachal_Pradesh: { minWage:12750, tier:'tier2', costIdx:0.68, currency:'INR' }, // Apr 2025
+    Odisha:           { minWage:12272, tier:'tier2', costIdx:0.62, currency:'INR' }, // Apr 2026
+    Chhattisgarh:     { minWage:11176, tier:'tier2', costIdx:0.61, currency:'INR' }, // Oct 2025 Zone A
+    Assam:            { minWage:10354, tier:'tier2', costIdx:0.58, currency:'INR' }, // Jun 2025
+    Jharkhand:        { minWage:13050, tier:'tier2', costIdx:0.60, currency:'INR' }, // Oct 2025
+    Bihar:            { minWage:11336, tier:'tier3', costIdx:0.52, currency:'INR' }, // Apr 2026
     // Additional states
-    Uttarakhand:      { minWage:9200,  tier:'tier2', costIdx:0.70, currency:'INR' },
-    Goa:              { minWage:13000, tier:'tier1', costIdx:0.88, currency:'INR' },
-    Tripura:          { minWage:7500,  tier:'tier2', costIdx:0.58, currency:'INR' },
-    Meghalaya:        { minWage:7000,  tier:'tier2', costIdx:0.56, currency:'INR' },
-    Manipur:          { minWage:6800,  tier:'tier2', costIdx:0.54, currency:'INR' },
-    Nagaland:         { minWage:6800,  tier:'tier2', costIdx:0.53, currency:'INR' },
-    Mizoram:          { minWage:7200,  tier:'tier2', costIdx:0.57, currency:'INR' },
-    Arunachal_Pradesh:{ minWage:7100,  tier:'tier2', costIdx:0.55, currency:'INR' },
-    Sikkim:           { minWage:8000,  tier:'tier2', costIdx:0.62, currency:'INR' },
-    Jammu_Kashmir:    { minWage:9000,  tier:'tier2', costIdx:0.66, currency:'INR' },
-    Ladakh:           { minWage:8500,  tier:'tier3', costIdx:0.60, currency:'INR' },
-    Puducherry:       { minWage:11000, tier:'tier1', costIdx:0.80, currency:'INR' },
-    Chandigarh:       { minWage:14000, tier:'metro', costIdx:0.92, currency:'INR' },
-    Andaman_Nicobar:  { minWage:11000, tier:'tier1', costIdx:0.82, currency:'INR' },
+    Uttarakhand:      { minWage:13057, tier:'tier2', costIdx:0.70, currency:'INR' }, // Apr 2024
+    Goa:              { minWage:14274, tier:'tier1', costIdx:0.88, currency:'INR' }, // Apr 2025 Zone A
+    Tripura:          { minWage:8010,  tier:'tier2', costIdx:0.58, currency:'INR' }, // Oct 2025
+    Meghalaya:        { minWage:13650, tier:'tier2', costIdx:0.56, currency:'INR' }, // Jan 2025
+    Manipur:          { minWage:6800,  tier:'tier2', costIdx:0.54, currency:'INR' }, // unchanged
+    Nagaland:         { minWage:5280,  tier:'tier2', costIdx:0.53, currency:'INR' }, // unchanged (2019)
+    Mizoram:          { minWage:7200,  tier:'tier2', costIdx:0.57, currency:'INR' }, // unchanged
+    Arunachal_Pradesh:{ minWage:6600,  tier:'tier2', costIdx:0.55, currency:'INR' }, // Apr 2023
+    Sikkim:           { minWage:8000,  tier:'tier2', costIdx:0.62, currency:'INR' }, // unchanged
+    Jammu_Kashmir:    { minWage:8086,  tier:'tier2', costIdx:0.66, currency:'INR' }, // Oct 2022
+    Ladakh:           { minWage:8086,  tier:'tier3', costIdx:0.60, currency:'INR' }, // Oct 2022
+    Puducherry:       { minWage:11000, tier:'tier1', costIdx:0.80, currency:'INR' }, // unchanged
+    Chandigarh:       { minWage:14562, tier:'metro', costIdx:0.92, currency:'INR' }, // Oct 2025
+    Andaman_Nicobar:  { minWage:16952, tier:'tier1', costIdx:0.82, currency:'INR' }, // Jan 2026
     // Rural sub-tiers for high-population agricultural states
-    // costIdx reflects rural cost levels — approx 0.55-0.70 of metro Delhi
-    // Lifestyle scores are unaffected (set by industry, not location)
-    Rural_UP:         { minWage:8500,  tier:'tier3', costIdx:0.42, currency:'INR' },
-    Rural_Bihar:      { minWage:6900,  tier:'tier3', costIdx:0.38, currency:'INR' },
-    Rural_Rajasthan:  { minWage:9500,  tier:'tier3', costIdx:0.44, currency:'INR' },
-    Rural_MP:         { minWage:9000,  tier:'tier3', costIdx:0.43, currency:'INR' },
-    Rural_Odisha:     { minWage:8000,  tier:'tier3', costIdx:0.40, currency:'INR' },
-    Rural_Jharkhand:  { minWage:7500,  tier:'tier3', costIdx:0.41, currency:'INR' },
-    Rural_Assam:      { minWage:7500,  tier:'tier3', costIdx:0.40, currency:'INR' },
-    Rural_WB:         { minWage:10000, tier:'tier3', costIdx:0.46, currency:'INR' },
-    Rural_Maharashtra:{ minWage:16000, tier:'tier3', costIdx:0.50, currency:'INR' },
-    Rural_Karnataka:  { minWage:16000, tier:'tier3', costIdx:0.48, currency:'INR' },
-    Rural_AP:         { minWage:11500, tier:'tier3', costIdx:0.47, currency:'INR' },
-    Rural_TN:         { minWage:13000, tier:'tier3', costIdx:0.49, currency:'INR' },
-    Rural_Gujarat:    { minWage:12000, tier:'tier3', costIdx:0.38, currency:'INR' },
+    // costIdx reflects rural cost levels — approx 0.38–0.50 of metro Delhi
+    Rural_UP:         { minWage:11314, tier:'tier3', costIdx:0.42, currency:'INR' }, // same as UP state floor
+    Rural_Bihar:      { minWage:11336, tier:'tier3', costIdx:0.38, currency:'INR' }, // same as Bihar state floor
+    Rural_Rajasthan:  { minWage:12350, tier:'tier3', costIdx:0.44, currency:'INR' },
+    Rural_MP:         { minWage:12425, tier:'tier3', costIdx:0.43, currency:'INR' },
+    Rural_Odisha:     { minWage:12272, tier:'tier3', costIdx:0.40, currency:'INR' },
+    Rural_Jharkhand:  { minWage:13050, tier:'tier3', costIdx:0.41, currency:'INR' },
+    Rural_Assam:      { minWage:10354, tier:'tier3', costIdx:0.40, currency:'INR' },
+    Rural_WB:         { minWage:10383, tier:'tier3', costIdx:0.46, currency:'INR' },
+    Rural_Maharashtra:{ minWage:13921, tier:'tier3', costIdx:0.50, currency:'INR' },
+    Rural_Karnataka:  { minWage:23376, tier:'tier3', costIdx:0.48, currency:'INR' },
+    Rural_AP:         { minWage:13650, tier:'tier3', costIdx:0.47, currency:'INR' },
+    Rural_TN:         { minWage:13500, tier:'tier3', costIdx:0.49, currency:'INR' },
+    Rural_Gujarat:    { minWage:13076, tier:'tier3', costIdx:0.38, currency:'INR' },
   },
   BD: {
     Dhaka:      { minWage:13625, tier:'metro', costIdx:1.00, currency:'BDT' },
@@ -212,36 +215,41 @@ const FB_REGIONS = {
   },
 };
 
+// India industry minDay: Central Sphere VDA Order April 2026, Area A rates
+// Construction/General: Unskilled=821, Semi-skilled=918, Skilled=1008, Highly-skilled=1094
+// Agriculture unskilled Area A: ~530 (CPI-IW estimated adjustment from Oct-2025 rate ₹514)
+// Watch & Ward (Security, without arms) Area A: 1008 (same as skilled construction)
+// Source: Chief Labour Commissioner, https://clc.gov.in/clc/min-wages, 02/04/2026
 const FB_INDUSTRIES = {
   IN: {
-    IT_Software:          { lifestyle:9.2, p25:45000,  p50:75000,  p75:130000, minDay:954  },
-    Finance_Banking:      { lifestyle:8.8, p25:32000,  p50:60000,  p75:100000, minDay:954  },
-    Legal_Consulting:     { lifestyle:8.0, p25:30000,  p50:60000,  p75:120000, minDay:954  },
-    Ecommerce:            { lifestyle:8.5, p25:30000,  p50:55000,  p75:100000, minDay:954  },
-    Media_Entertainment:  { lifestyle:7.0, p25:20000,  p50:40000,  p75:80000,  minDay:556  },
-    Pharmaceuticals:      { lifestyle:7.5, p25:25000,  p50:45000,  p75:80000,  minDay:556  },
-    Healthcare_Private:   { lifestyle:7.8, p25:22000,  p50:45000,  p75:90000,  minDay:556  },
-    Government_PSU:       { lifestyle:6.5, p25:20000,  p50:35000,  p75:60000,  minDay:954  },
-    Education_Private:    { lifestyle:5.8, p25:12000,  p50:22000,  p75:40000,  minDay:556  },
-    Manufacturing_Heavy:  { lifestyle:5.2, p25:15000,  p50:25000,  p75:45000,  minDay:556  },
-    Mining:               { lifestyle:4.5, p25:14000,  p50:24000,  p75:40000,  minDay:556  },
-    Retail_Trade:         { lifestyle:4.5, p25:10000,  p50:18000,  p75:28000,  minDay:556  },
-    Transport_Logistics:  { lifestyle:4.2, p25:12000,  p50:20000,  p75:35000,  minDay:556  },
-    Hospitality:          { lifestyle:4.0, p25:9000,   p50:16000,  p75:28000,  minDay:556  },
-    Manufacturing_Light:  { lifestyle:4.8, p25:12000,  p50:20000,  p75:35000,  minDay:556  },
-    Construction:         { lifestyle:3.5, p25:10000,  p50:18000,  p75:30000,  minDay:556  },
-    Textiles_Garment:     { lifestyle:3.8, p25:8000,   p50:14000,  p75:22000,  minDay:478  },
-    Pottery_Handicraft:   { lifestyle:2.5, p25:6500,   p50:11000,  p75:16000,  minDay:478  },
-    Plantations:          { lifestyle:2.2, p25:6000,   p50:10000,  p75:15000,  minDay:478  },
-    Agriculture:          { lifestyle:2.0, p25:5500,   p50:9000,   p75:14000,  minDay:478  },
-    Aquaculture_Seafood:  { lifestyle:2.1, p25:5500,   p50:9500,   p75:15000,  minDay:478  },
-    Brick_Kiln:           { lifestyle:1.8, p25:5000,   p50:8000,   p75:13000,  minDay:556  },
-    Domestic_Workers:     { lifestyle:1.7, p25:4500,   p50:7500,   p75:12000,  minDay:556  },
-    Security_Services:    { lifestyle:3.2, p25:8000,   p50:13000,  p75:20000,  minDay:781  },
-    Auto_Components:      { lifestyle:5.0, p25:13000,  p50:22000,  p75:38000,  minDay:556  },
-    Gems_Jewellery:       { lifestyle:3.0, p25:7000,   p50:12000,  p75:20000,  minDay:556  },
-    Salt_Farming:         { lifestyle:1.6, p25:4000,   p50:7000,   p75:11000,  minDay:478  },
-    Beedi_Manufacturing:  { lifestyle:2.0, p25:5000,   p50:8500,   p75:13000,  minDay:478  },
+    IT_Software:          { lifestyle:9.2, p25:45000,  p50:75000,  p75:130000, minDay:1008 },
+    Finance_Banking:      { lifestyle:8.8, p25:32000,  p50:60000,  p75:100000, minDay:1008 },
+    Legal_Consulting:     { lifestyle:8.0, p25:30000,  p50:60000,  p75:120000, minDay:1008 },
+    Ecommerce:            { lifestyle:8.5, p25:30000,  p50:55000,  p75:100000, minDay:1008 },
+    Media_Entertainment:  { lifestyle:7.0, p25:20000,  p50:40000,  p75:80000,  minDay:918  },
+    Pharmaceuticals:      { lifestyle:7.5, p25:25000,  p50:45000,  p75:80000,  minDay:918  },
+    Healthcare_Private:   { lifestyle:7.8, p25:22000,  p50:45000,  p75:90000,  minDay:918  },
+    Government_PSU:       { lifestyle:6.5, p25:20000,  p50:35000,  p75:60000,  minDay:1008 },
+    Education_Private:    { lifestyle:5.8, p25:12000,  p50:22000,  p75:40000,  minDay:918  },
+    Manufacturing_Heavy:  { lifestyle:5.2, p25:15000,  p50:25000,  p75:45000,  minDay:918  },
+    Mining:               { lifestyle:4.5, p25:14000,  p50:24000,  p75:40000,  minDay:918  },
+    Retail_Trade:         { lifestyle:4.5, p25:10000,  p50:18000,  p75:28000,  minDay:821  },
+    Transport_Logistics:  { lifestyle:4.2, p25:12000,  p50:20000,  p75:35000,  minDay:821  },
+    Hospitality:          { lifestyle:4.0, p25:9000,   p50:16000,  p75:28000,  minDay:821  },
+    Manufacturing_Light:  { lifestyle:4.8, p25:12000,  p50:20000,  p75:35000,  minDay:821  },
+    Construction:         { lifestyle:3.5, p25:10000,  p50:18000,  p75:30000,  minDay:821  },
+    Textiles_Garment:     { lifestyle:3.8, p25:8000,   p50:14000,  p75:22000,  minDay:821  },
+    Pottery_Handicraft:   { lifestyle:2.5, p25:6500,   p50:11000,  p75:16000,  minDay:821  },
+    Plantations:          { lifestyle:2.2, p25:6000,   p50:10000,  p75:15000,  minDay:530  },
+    Agriculture:          { lifestyle:2.0, p25:5500,   p50:9000,   p75:14000,  minDay:530  },
+    Aquaculture_Seafood:  { lifestyle:2.1, p25:5500,   p50:9500,   p75:15000,  minDay:530  },
+    Brick_Kiln:           { lifestyle:1.8, p25:5000,   p50:8000,   p75:13000,  minDay:821  },
+    Domestic_Workers:     { lifestyle:1.7, p25:4500,   p50:7500,   p75:12000,  minDay:821  },
+    Security_Services:    { lifestyle:3.2, p25:8000,   p50:13000,  p75:20000,  minDay:1008 },
+    Auto_Components:      { lifestyle:5.0, p25:13000,  p50:22000,  p75:38000,  minDay:918  },
+    Gems_Jewellery:       { lifestyle:3.0, p25:7000,   p50:12000,  p75:20000,  minDay:821  },
+    Salt_Farming:         { lifestyle:1.6, p25:4000,   p50:7000,   p75:11000,  minDay:530  },
+    Beedi_Manufacturing:  { lifestyle:2.0, p25:5000,   p50:8500,   p75:13000,  minDay:530  },
   },
   BD: {
     IT_Software:          { lifestyle:9.2, p25:45000,  p50:75000,  p75:140000, minDay:650  },

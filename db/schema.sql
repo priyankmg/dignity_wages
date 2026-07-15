@@ -106,6 +106,29 @@ CREATE TABLE IF NOT EXISTS dwi_change_log (
   created_at      TIMESTAMPTZ    NOT NULL DEFAULT NOW()
 );
 
+-- ── 6. User session audit log ──────────────────────────────────────────────────
+-- Not exposed via UI. Records user sessions and query parameters for analytics.
+-- Populated by /api/audit endpoint called from the client on page load and query.
+
+CREATE TABLE IF NOT EXISTS dwi_audit_log (
+  id              SERIAL PRIMARY KEY,
+  session_id      VARCHAR(36)    NOT NULL,           -- browser-generated UUID
+  event_type      VARCHAR(20)    NOT NULL,           -- 'session_start' | 'query' | 'session_end'
+  ip_address      TEXT,                              -- raw IP string (may be IPv6)
+  ip_country      VARCHAR(100),                      -- from ip-api.com geolocation
+  ip_region       VARCHAR(100),                      -- state/province
+  ip_city         VARCHAR(100),
+  industry        VARCHAR(50),                       -- query param (event_type='query' only)
+  region          VARCHAR(50),                       -- query param
+  family_size     SMALLINT,                          -- query param
+  user_agent      TEXT,
+  session_started_at TIMESTAMPTZ,                   -- passed from client for session_start
+  created_at      TIMESTAMPTZ    NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX idx_audit_session ON dwi_audit_log (session_id, event_type);
+CREATE INDEX idx_audit_created  ON dwi_audit_log (created_at DESC);
+
 -- ============================================================
 -- SEED DATA — Initial values (mirrors current hardcoded data)
 -- Run after CREATE TABLE statements above
@@ -125,27 +148,30 @@ INSERT INTO dwi_tier_multipliers (tier, food, energy, housing, healthcare, trans
   ('tier3', 0.55, 0.80, 0.35, 0.52, 0.65, 0.55, 0.38);
 
 -- ── India regions ─────────────────────────────────────────────────────────────
-INSERT INTO dwi_regions (country, region_id, region_label, tier, min_wage_monthly, cost_index, currency, source) VALUES
-  ('IN','Delhi',            'Delhi (NCT)',        'metro', 17494, 1.00, 'INR', 'Delhi Labour Dept notification 2024'),
-  ('IN','Maharashtra',      'Maharashtra',        'metro', 16000, 0.97, 'INR', 'Maharashtra Govt notification 2024'),
-  ('IN','Karnataka',        'Karnataka',          'metro', 16000, 0.96, 'INR', 'Karnataka Labour Dept 2024'),
-  ('IN','Tamil_Nadu',       'Tamil Nadu',         'metro', 13000, 0.88, 'INR', 'Tamil Nadu Govt 2024'),
-  ('IN','Telangana',        'Telangana',          'metro', 14000, 0.90, 'INR', 'Telangana Govt 2024'),
-  ('IN','Gujarat',          'Gujarat',            'tier1', 12000, 0.82, 'INR', 'Gujarat Govt 2024'),
-  ('IN','Haryana',          'Haryana',            'tier1', 12500, 0.83, 'INR', 'Haryana Govt 2024'),
-  ('IN','Punjab',           'Punjab',             'tier1', 11000, 0.80, 'INR', 'Punjab Govt 2024'),
-  ('IN','Kerala',           'Kerala',             'tier1', 13500, 0.85, 'INR', 'Kerala Govt 2024'),
-  ('IN','Andhra_Pradesh',   'Andhra Pradesh',     'tier1', 11500, 0.81, 'INR', 'AP Govt 2024'),
-  ('IN','West_Bengal',      'West Bengal',        'tier1', 10000, 0.78, 'INR', 'WB Govt 2024'),
-  ('IN','Rajasthan',        'Rajasthan',          'tier1',  9500, 0.72, 'INR', 'Rajasthan Govt 2024'),
-  ('IN','Madhya_Pradesh',   'Madhya Pradesh',     'tier1',  9000, 0.70, 'INR', 'MP Govt 2024'),
-  ('IN','Uttar_Pradesh',    'Uttar Pradesh',      'tier2',  8500, 0.65, 'INR', 'UP Govt 2024'),
-  ('IN','Himachal_Pradesh', 'Himachal Pradesh',   'tier2',  9000, 0.68, 'INR', 'HP Govt 2024'),
-  ('IN','Odisha',           'Odisha',             'tier2',  8000, 0.62, 'INR', 'Odisha Govt 2024'),
-  ('IN','Chhattisgarh',     'Chhattisgarh',       'tier2',  8000, 0.61, 'INR', 'CG Govt 2024'),
-  ('IN','Assam',            'Assam',              'tier2',  7500, 0.58, 'INR', 'Assam Govt 2024'),
-  ('IN','Jharkhand',        'Jharkhand',          'tier2',  7500, 0.60, 'INR', 'Jharkhand Govt 2024'),
-  ('IN','Bihar',            'Bihar',              'tier3',  6900, 0.52, 'INR', 'Bihar Govt 2024');
+-- Rates are unskilled Zone A / metro rates (lowest applicable legal minimum).
+-- Karnataka (May 2026 notification) now holds the highest unskilled minimum at ₹23,376/mo.
+-- Sources: India Briefing/Simpliance; hrsoftwaredelhi.com; Omnivoo (Apr 2026).
+INSERT INTO dwi_regions (country, region_id, region_label, tier, min_wage_monthly, cost_index, currency, effective_date, source) VALUES
+  ('IN','Delhi',            'Delhi (NCT)',        'metro', 19846, 1.00, 'INR', '2025-10-01', 'Delhi Labour Dept notification Oct 2025; hrsoftwaredelhi.com'),
+  ('IN','Maharashtra',      'Maharashtra',        'metro', 13921, 0.97, 'INR', '2026-01-01', 'Maharashtra Govt notification Jan 2026, Zone I; India Briefing/Simpliance'),
+  ('IN','Karnataka',        'Karnataka',          'metro', 23376, 0.96, 'INR', '2026-05-22', 'Karnataka Labour Dept notification May 2026, Zone I; India Briefing/Simpliance'),
+  ('IN','Tamil_Nadu',       'Tamil Nadu',         'metro', 13500, 0.88, 'INR', '2026-04-01', 'Tamil Nadu Govt Apr 2026; Omnivoo'),
+  ('IN','Telangana',        'Telangana',          'metro', 16000, 0.90, 'INR', '2026-06-01', 'Telangana Govt Jun 2026, Zone I; India Briefing/Simpliance'),
+  ('IN','Gujarat',          'Gujarat',            'tier1', 13076, 0.82, 'INR', '2026-04-01', 'Gujarat Govt Apr 2026; Omnivoo'),
+  ('IN','Haryana',          'Haryana',            'tier1', 14000, 0.83, 'INR', '2026-04-01', 'Haryana Govt Apr 2026; Omnivoo'),
+  ('IN','Punjab',           'Punjab',             'tier1', 11726, 0.80, 'INR', '2025-09-01', 'Punjab Govt Sep 2025; India Briefing/Simpliance'),
+  ('IN','Kerala',           'Kerala',             'tier1', 14500, 0.85, 'INR', '2026-04-01', 'Kerala Govt Apr 2026; Omnivoo'),
+  ('IN','Andhra_Pradesh',   'Andhra Pradesh',     'tier1', 13650, 0.81, 'INR', '2026-04-01', 'AP Govt Apr 2026; Omnivoo'),
+  ('IN','West_Bengal',      'West Bengal',        'tier1', 10383, 0.78, 'INR', '2026-01-01', 'WB Govt Jan 2026, Zone A; India Briefing/Simpliance'),
+  ('IN','Rajasthan',        'Rajasthan',          'tier1', 12350, 0.72, 'INR', '2026-04-01', 'Rajasthan Govt Apr 2026; Omnivoo'),
+  ('IN','Madhya_Pradesh',   'Madhya Pradesh',     'tier1', 12425, 0.70, 'INR', '2026-04-01', 'MP Govt Apr 2026; India Briefing/Simpliance'),
+  ('IN','Uttar_Pradesh',    'Uttar Pradesh',      'tier2', 11314, 0.65, 'INR', '2026-04-01', 'UP Govt Apr 2026; India Briefing/Simpliance'),
+  ('IN','Himachal_Pradesh', 'Himachal Pradesh',   'tier2', 12750, 0.68, 'INR', '2025-04-01', 'HP Govt Apr 2025, Zone I; India Briefing/Simpliance'),
+  ('IN','Odisha',           'Odisha',             'tier2', 12272, 0.62, 'INR', '2026-04-01', 'Odisha Govt Apr 2026; India Briefing/Simpliance'),
+  ('IN','Chhattisgarh',     'Chhattisgarh',       'tier2', 11176, 0.61, 'INR', '2025-10-01', 'CG Govt Oct 2025, Zone A; India Briefing/Simpliance'),
+  ('IN','Assam',            'Assam',              'tier2', 10354, 0.58, 'INR', '2025-06-01', 'Assam Govt Jun 2025; India Briefing/Simpliance'),
+  ('IN','Jharkhand',        'Jharkhand',          'tier2', 13050, 0.60, 'INR', '2025-10-01', 'Jharkhand Govt Oct 2025; India Briefing/Simpliance'),
+  ('IN','Bihar',            'Bihar',              'tier3', 11336, 0.52, 'INR', '2026-04-01', 'Bihar Govt Apr 2026; India Briefing/Simpliance');
 
 -- ── Bangladesh regions ────────────────────────────────────────────────────────
 INSERT INTO dwi_regions (country, region_id, region_label, tier, min_wage_monthly, cost_index, currency, source) VALUES
@@ -179,27 +205,31 @@ INSERT INTO dwi_regions (country, region_id, region_label, tier, min_wage_monthl
   ('VN','Dak_Lak',     'Dak Lak (Central Highlands)', 'tier3', 3700000, 0.55, 'VND', 'Decree 293/2025/ND-CP effective Jan 2026');
 
 -- ── India industries ──────────────────────────────────────────────────────────
-INSERT INTO dwi_industries (country, industry_id, industry_label, lifestyle_score, wage_p25, wage_p50, wage_p75, min_day_wage, isic_code, source) VALUES
-  ('IN','IT_Software',         'IT / Software',              9.2, 45000, 75000, 130000, 954,  'J', 'Labour Bureau WRI; aggregated salary surveys 2024'),
-  ('IN','Finance_Banking',     'Finance & Banking',          8.8, 32000, 60000, 100000, 954,  'K', 'Labour Bureau WRI 2024'),
-  ('IN','Legal_Consulting',    'Legal & Consulting',         8.0, 30000, 60000, 120000, 954,  'M', 'Aggregated survey 2024'),
-  ('IN','Ecommerce',           'E-Commerce',                 8.5, 30000, 55000, 100000, 954,  'G', 'Aggregated survey 2024'),
-  ('IN','Media_Entertainment', 'Media & Entertainment',      7.0, 20000, 40000,  80000, 868,  'J', 'Aggregated survey 2024'),
-  ('IN','Pharmaceuticals',     'Pharmaceuticals',            7.5, 25000, 45000,  80000, 868,  'C', 'Labour Bureau WRI 2024'),
-  ('IN','Healthcare_Private',  'Healthcare (Private)',       7.8, 22000, 45000,  90000, 868,  'Q', 'Aggregated survey 2024'),
-  ('IN','Government_PSU',      'Government / PSU',           6.5, 20000, 35000,  60000, 954,  'O', '7th Pay Commission baseline'),
-  ('IN','Education_Private',   'Education (Private)',        5.8, 12000, 22000,  40000, 868,  'P', 'Aggregated survey 2024'),
-  ('IN','Manufacturing_Heavy', 'Manufacturing (Heavy)',      5.2, 15000, 25000,  45000, 868,  'C', 'ASI 2022-23'),
-  ('IN','Mining',              'Mining',                     4.5, 14000, 24000,  40000, 868,  'B', 'Labour Bureau WRI 2024'),
-  ('IN','Retail_Trade',        'Retail & Trade',             4.5, 10000, 18000,  28000, 783,  'G', 'Aggregated survey 2024'),
-  ('IN','Transport_Logistics', 'Transport & Logistics',      4.2, 12000, 20000,  35000, 783,  'H', 'Aggregated survey 2024'),
-  ('IN','Hospitality',         'Hospitality & Food Services',4.0,  9000, 16000,  28000, 783,  'I', 'Aggregated survey 2024'),
-  ('IN','Manufacturing_Light', 'Manufacturing (Light)',      4.8, 12000, 20000,  35000, 783,  'C', 'ASI 2022-23'),
-  ('IN','Construction',        'Construction',               3.5, 10000, 18000,  30000, 783,  'F', 'Labour Bureau WRI 2024'),
-  ('IN','Textiles_Garment',    'Textiles & Garments',        3.8,  8000, 14000,  22000, 783,  'C', 'Labour Bureau WRI 2024'),
-  ('IN','Pottery_Handicraft',  'Pottery & Handicraft',       2.5,  6500, 11000,  16000, 783,  'C', 'Estimated from rural wage data'),
-  ('IN','Plantations',         'Plantations (Tea/Coffee)',   2.2,  6000, 10000,  15000, 783,  'A', 'Labour Bureau plantation surveys'),
-  ('IN','Agriculture',         'Agriculture & Farming',      2.0,  5500,  9000,  14000, 783,  'A', 'Labour Bureau rural wages 2024');
+-- min_day_wage: Central Sphere VDA Order April 2026, Area A rates
+--   Unskilled/Construction=821, Semi-skilled=918, Skilled=1008, Highly-skilled=1094
+--   Agriculture unskilled Area A ~530 (CPI-IW estimated from Oct-2025 rate ₹514)
+-- Source: Chief Labour Commissioner, https://clc.gov.in/clc/min-wages, 02/04/2026
+INSERT INTO dwi_industries (country, industry_id, industry_label, lifestyle_score, wage_p25, wage_p50, wage_p75, min_day_wage, isic_code, effective_date, source) VALUES
+  ('IN','IT_Software',         'IT / Software',              9.2, 45000, 75000, 130000, 1008, 'J', '2026-04-01', 'CLC VDA Order Apr 2026; aggregated salary surveys 2024'),
+  ('IN','Finance_Banking',     'Finance & Banking',          8.8, 32000, 60000, 100000, 1008, 'K', '2026-04-01', 'CLC VDA Order Apr 2026; Labour Bureau WRI 2024'),
+  ('IN','Legal_Consulting',    'Legal & Consulting',         8.0, 30000, 60000, 120000, 1008, 'M', '2026-04-01', 'CLC VDA Order Apr 2026; aggregated survey 2024'),
+  ('IN','Ecommerce',           'E-Commerce',                 8.5, 30000, 55000, 100000, 1008, 'G', '2026-04-01', 'CLC VDA Order Apr 2026; aggregated survey 2024'),
+  ('IN','Media_Entertainment', 'Media & Entertainment',      7.0, 20000, 40000,  80000,  918, 'J', '2026-04-01', 'CLC VDA Order Apr 2026; aggregated survey 2024'),
+  ('IN','Pharmaceuticals',     'Pharmaceuticals',            7.5, 25000, 45000,  80000,  918, 'C', '2026-04-01', 'CLC VDA Order Apr 2026; Labour Bureau WRI 2024'),
+  ('IN','Healthcare_Private',  'Healthcare (Private)',       7.8, 22000, 45000,  90000,  918, 'Q', '2026-04-01', 'CLC VDA Order Apr 2026; aggregated survey 2024'),
+  ('IN','Government_PSU',      'Government / PSU',           6.5, 20000, 35000,  60000, 1008, 'O', '2026-04-01', 'CLC VDA Order Apr 2026; 7th Pay Commission baseline'),
+  ('IN','Education_Private',   'Education (Private)',        5.8, 12000, 22000,  40000,  918, 'P', '2026-04-01', 'CLC VDA Order Apr 2026; aggregated survey 2024'),
+  ('IN','Manufacturing_Heavy', 'Manufacturing (Heavy)',      5.2, 15000, 25000,  45000,  918, 'C', '2026-04-01', 'CLC VDA Order Apr 2026; ASI 2022-23'),
+  ('IN','Mining',              'Mining',                     4.5, 14000, 24000,  40000,  918, 'B', '2026-04-01', 'CLC VDA Order Apr 2026; Labour Bureau WRI 2024'),
+  ('IN','Retail_Trade',        'Retail & Trade',             4.5, 10000, 18000,  28000,  821, 'G', '2026-04-01', 'CLC VDA Order Apr 2026; aggregated survey 2024'),
+  ('IN','Transport_Logistics', 'Transport & Logistics',      4.2, 12000, 20000,  35000,  821, 'H', '2026-04-01', 'CLC VDA Order Apr 2026; aggregated survey 2024'),
+  ('IN','Hospitality',         'Hospitality & Food Services',4.0,  9000, 16000,  28000,  821, 'I', '2026-04-01', 'CLC VDA Order Apr 2026; aggregated survey 2024'),
+  ('IN','Manufacturing_Light', 'Manufacturing (Light)',      4.8, 12000, 20000,  35000,  821, 'C', '2026-04-01', 'CLC VDA Order Apr 2026; ASI 2022-23'),
+  ('IN','Construction',        'Construction',               3.5, 10000, 18000,  30000,  821, 'F', '2026-04-01', 'CLC VDA Order Apr 2026; Labour Bureau WRI 2024'),
+  ('IN','Textiles_Garment',    'Textiles & Garments',        3.8,  8000, 14000,  22000,  821, 'C', '2026-04-01', 'CLC VDA Order Apr 2026; Labour Bureau WRI 2024'),
+  ('IN','Pottery_Handicraft',  'Pottery & Handicraft',       2.5,  6500, 11000,  16000,  821, 'C', '2026-04-01', 'CLC VDA Order Apr 2026; estimated from rural wage data'),
+  ('IN','Plantations',         'Plantations (Tea/Coffee)',   2.2,  6000, 10000,  15000,  530, 'A', '2026-04-01', 'CLC VDA Order Apr 2026 Agriculture schedule; Labour Bureau plantation surveys'),
+  ('IN','Agriculture',         'Agriculture & Farming',      2.0,  5500,  9000,  14000,  530, 'A', '2026-04-01', 'CLC VDA Order Apr 2026 Agriculture schedule; Labour Bureau rural wages 2024');
 
 -- ── Bangladesh industries ─────────────────────────────────────────────────────
 INSERT INTO dwi_industries (country, industry_id, industry_label, lifestyle_score, wage_p25, wage_p50, wage_p75, min_day_wage, isic_code, source) VALUES

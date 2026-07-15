@@ -7,22 +7,28 @@ Model B : Location + Lifestyle Score → Maslow Cost Basket (INR/month)
 Model C : (Cost Basket, Min Wage, Real Wage Signal) → Final DWI (INR/month)
 
 Data sources used for synthetic ground-truth calibration:
-  - India Labour Bureau: Central Sphere minimum wages 2024
-    (unskilled ₹783/day, semi-skilled ₹868/day, skilled ₹954/day, highly-skilled ₹1035/day)
-  - State minimum wage floors 2024 (Delhi ₹17,494/mo highest; Bihar ₹6,900/mo lowest)
-  - Average salary by sector 2024 (multiple sources):
-      IT/Software: ₹40,000–₹1,00,000/mo
-      Finance/Banking: ₹30,000–₹80,000/mo
-      Healthcare: ₹20,000–₹80,000/mo
-      Manufacturing: ₹15,000–₹50,000/mo
-      Construction: ₹12,000–₹30,000/mo
-      Agriculture/Plantation: ₹6,000–₹15,000/mo
-      Retail/Trade: ₹12,000–₹30,000/mo
-      Education: ₹10,000–₹35,000/mo
-      Textiles/Garment: ₹8,000–₹18,000/mo
-      Pottery/Handicraft: ₹7,000–₹15,000/mo
+  - India Labour Bureau / Chief Labour Commissioner: Central Sphere VDA Order April 2026
+    (Area A, Construction/General: unskilled ₹821/day, semi-skilled ₹918/day,
+     skilled ₹1,008/day, highly-skilled ₹1,094/day)
+    Source: https://clc.gov.in/clc/min-wages (VDA Order April 2026, 02/04/2026)
+  - State minimum wage floors 2025–2026 (Karnataka ₹23,376/mo highest as of May 2026;
+    Bihar ₹11,336/mo; Delhi ₹19,846/mo)
+    Sources: India Briefing / Simpliance compilation; state Labour Department notifications;
+             hrsoftwaredelhi.com (Delhi Oct 2025); Omnivoo state wage tracker (Apr 2026)
+  - Average salary by sector (unchanged from 2024 calibration — update separately):
+      IT/Software: ₹40,000–₹1,30,000/mo
+      Finance/Banking: ₹30,000–₹1,00,000/mo
+      Healthcare: ₹20,000–₹90,000/mo
+      Manufacturing: ₹12,000–₹45,000/mo
+      Construction: ₹10,000–₹30,000/mo
+      Agriculture/Plantation: ₹5,500–₹15,000/mo
+      Retail/Trade: ₹10,000–₹28,000/mo
+      Education: ₹12,000–₹40,000/mo
+      Textiles/Garment: ₹8,000–₹22,000/mo
+      Pottery/Handicraft: ₹6,500–₹16,000/mo
   - Numbeo India city cost data 2024 (approximated to public benchmarks)
   - National Floor Level Minimum Wage: ₹178/day (~₹4,628/month at 26 working days)
+    (revised from ₹176/day in April 2025; no further revision as of July 2026)
 """
 
 import numpy as np
@@ -42,51 +48,57 @@ np.random.seed(42)
 
 INDUSTRIES = {
     # (lifestyle_score, p25_monthly_INR, p50_monthly_INR, p75_monthly_INR, min_wage_daily_INR, isic)
-    "IT_Software":          (9.2, 45000,  75000,  130000, 954,  "J"),
-    "Finance_Banking":      (8.8, 32000,  60000,  100000, 954,  "K"),
-    "Pharmaceuticals":      (7.5, 25000,  45000,   80000, 868,  "C"),
-    "Healthcare_Private":   (7.8, 22000,  45000,   90000, 868,  "Q"),
-    "Ecommerce":            (8.5, 30000,  55000,  100000, 954,  "G"),
-    "Manufacturing_Heavy":  (5.2, 15000,  25000,   45000, 868,  "C"),
-    "Manufacturing_Light":  (4.8, 12000,  20000,   35000, 783,  "C"),
-    "Textiles_Garment":     (3.8,  8000,  14000,   22000, 783,  "C"),
-    "Pottery_Handicraft":   (2.5,  6500,  11000,   16000, 783,  "C"),
-    "Construction":         (3.5, 10000,  18000,   30000, 783,  "F"),
-    "Agriculture":          (2.0,  5500,   9000,   14000, 783,  "A"),
-    "Plantations":          (2.2,  6000,  10000,   15000, 783,  "A"),
-    "Retail_Trade":         (4.5, 10000,  18000,   28000, 783,  "G"),
-    "Education_Private":    (5.8, 12000,  22000,   40000, 868,  "P"),
-    "Hospitality":          (4.0,  9000,  16000,   28000, 783,  "I"),
-    "Transport_Logistics":  (4.2, 12000,  20000,   35000, 783,  "H"),
-    "Mining":               (4.5, 14000,  24000,   40000, 868,  "B"),
-    "Media_Entertainment":  (7.0, 20000,  40000,   80000, 868,  "J"),
-    "Legal_Consulting":     (8.0, 30000,  60000,  120000, 954,  "M"),
-    "Government_PSU":       (6.5, 20000,  35000,   60000, 954,  "O"),
+    # Central sphere min_wage_daily_INR: Area A rates, VDA Order April 2026
+    #   Unskilled=821, Semi-skilled=918, Skilled=1008, Highly-skilled=1094
+    #   Agriculture unskilled Area A ~530 (estimated from CPI-IW adjustment of Oct-2025 rate ₹514)
+    "IT_Software":          (9.2, 45000,  75000,  130000, 1008, "J"),
+    "Finance_Banking":      (8.8, 32000,  60000,  100000, 1008, "K"),
+    "Pharmaceuticals":      (7.5, 25000,  45000,   80000,  918, "C"),
+    "Healthcare_Private":   (7.8, 22000,  45000,   90000,  918, "Q"),
+    "Ecommerce":            (8.5, 30000,  55000,  100000, 1008, "G"),
+    "Manufacturing_Heavy":  (5.2, 15000,  25000,   45000,  918, "C"),
+    "Manufacturing_Light":  (4.8, 12000,  20000,   35000,  821, "C"),
+    "Textiles_Garment":     (3.8,  8000,  14000,   22000,  821, "C"),
+    "Pottery_Handicraft":   (2.5,  6500,  11000,   16000,  821, "C"),
+    "Construction":         (3.5, 10000,  18000,   30000,  821, "F"),
+    "Agriculture":          (2.0,  5500,   9000,   14000,  530, "A"),
+    "Plantations":          (2.2,  6000,  10000,   15000,  530, "A"),
+    "Retail_Trade":         (4.5, 10000,  18000,   28000,  821, "G"),
+    "Education_Private":    (5.8, 12000,  22000,   40000,  918, "P"),
+    "Hospitality":          (4.0,  9000,  16000,   28000,  821, "I"),
+    "Transport_Logistics":  (4.2, 12000,  20000,   35000,  821, "H"),
+    "Mining":               (4.5, 14000,  24000,   40000,  918, "B"),
+    "Media_Entertainment":  (7.0, 20000,  40000,   80000,  918, "J"),
+    "Legal_Consulting":     (8.0, 30000,  60000,  120000, 1008, "M"),
+    "Government_PSU":       (6.5, 20000,  35000,   60000, 1008, "O"),
 }
 
 # State-level data: (min_wage_monthly_INR, city_tier, cost_index)
-# Sources: State government notifications 2024; Numbeo city index
+# Sources: State Labour Department notifications 2025–2026; compiled via India Briefing /
+#   Simpliance, Omnivoo state wage tracker (Apr 2026), hrsoftwaredelhi.com (Oct 2025).
+# Rates shown are unskilled Zone A / metro rates (the applicable legal floor).
+# Karnataka (May 2026) now holds the highest unskilled minimum in India at ₹23,376/mo.
 STATES = {
-    "Delhi":           (17494, "metro",   1.00),
-    "Maharashtra":     (16000, "metro",   0.97),
-    "Karnataka":       (16000, "metro",   0.96),
-    "Tamil_Nadu":      (13000, "metro",   0.88),
-    "Telangana":       (14000, "metro",   0.90),
-    "Gujarat":         (12000, "tier1",   0.82),
-    "Haryana":         (12500, "tier1",   0.83),
-    "West_Bengal":     (10000, "tier1",   0.78),
-    "Rajasthan":       (9500,  "tier1",   0.72),
-    "Madhya_Pradesh":  (9000,  "tier1",   0.70),
-    "Uttar_Pradesh":   (8500,  "tier2",   0.65),
-    "Punjab":          (11000, "tier1",   0.80),
-    "Kerala":          (13500, "tier1",   0.85),
-    "Andhra_Pradesh":  (11500, "tier1",   0.81),
-    "Odisha":          (8000,  "tier2",   0.62),
-    "Jharkhand":       (7500,  "tier2",   0.60),
-    "Chhattisgarh":    (8000,  "tier2",   0.61),
-    "Bihar":           (6900,  "tier3",   0.52),
-    "Assam":           (7500,  "tier2",   0.58),
-    "Himachal_Pradesh":(9000,  "tier2",   0.68),
+    "Delhi":           (19846, "metro",   1.00),  # Oct 2025; hrsoftwaredelhi.com
+    "Maharashtra":     (13921, "metro",   0.97),  # Jan 2026, Zone I; India Briefing
+    "Karnataka":       (23376, "metro",   0.96),  # May 2026, Zone I; India Briefing
+    "Tamil_Nadu":      (13500, "metro",   0.88),  # Apr 2026; Omnivoo
+    "Telangana":       (16000, "metro",   0.90),  # Jun 2026, Zone I; India Briefing
+    "Gujarat":         (13076, "tier1",   0.82),  # Apr 2026; Omnivoo
+    "Haryana":         (14000, "tier1",   0.83),  # Apr 2026; Omnivoo
+    "West_Bengal":     (10383, "tier1",   0.78),  # Jan 2026, Zone A; India Briefing
+    "Rajasthan":       (12350, "tier1",   0.72),  # Apr 2026; Omnivoo
+    "Madhya_Pradesh":  (12425, "tier1",   0.70),  # Apr 2026; India Briefing
+    "Uttar_Pradesh":   (11314, "tier2",   0.65),  # Apr 2026; India Briefing
+    "Punjab":          (11726, "tier1",   0.80),  # Sep 2025; India Briefing
+    "Kerala":          (14500, "tier1",   0.85),  # Apr 2026; Omnivoo
+    "Andhra_Pradesh":  (13650, "tier1",   0.81),  # Apr 2026; Omnivoo
+    "Odisha":          (12272, "tier2",   0.62),  # Apr 2026; India Briefing
+    "Jharkhand":       (13050, "tier2",   0.60),  # Oct 2025; India Briefing
+    "Chhattisgarh":    (11176, "tier2",   0.61),  # Oct 2025, Zone A; India Briefing
+    "Bihar":           (11336, "tier3",   0.52),  # Apr 2026; India Briefing
+    "Assam":           (10354, "tier2",   0.58),  # Jun 2025; India Briefing
+    "Himachal_Pradesh":(12750, "tier2",   0.68),  # Apr 2025; India Briefing
 }
 
 # City tier cost multipliers for Maslow basket (base = Delhi metro = 1.0)
