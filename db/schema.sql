@@ -129,6 +129,25 @@ CREATE TABLE IF NOT EXISTS dwi_audit_log (
 CREATE INDEX idx_audit_session ON dwi_audit_log (session_id, event_type);
 CREATE INDEX idx_audit_created  ON dwi_audit_log (created_at DESC);
 
+-- ── 7. User feedback ───────────────────────────────────────────────────────────
+-- Stores thumbs-up/down ratings and optional text comments per DWI result.
+-- Populated by /api/feedback endpoint called from the FeedbackPanel UI component.
+
+CREATE TABLE IF NOT EXISTS dwi_feedback (
+  id          SERIAL PRIMARY KEY,
+  session_id  VARCHAR(36),                       -- links back to dwi_audit_log
+  thumbs      VARCHAR(4),                        -- 'up' | 'down'
+  comment     TEXT,                              -- optional free-text
+  industry    VARCHAR(50),
+  region      VARCHAR(50),
+  family_size SMALLINT,
+  dwi_monthly INTEGER,                           -- the DWI estimate they rated
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX idx_feedback_created ON dwi_feedback (created_at DESC);
+CREATE INDEX idx_feedback_thumbs  ON dwi_feedback (thumbs);
+
 -- ============================================================
 -- SEED DATA — Initial values (mirrors current hardcoded data)
 -- Run after CREATE TABLE statements above

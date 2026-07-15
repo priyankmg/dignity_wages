@@ -354,6 +354,121 @@ function ResultPanel({ result, lang }) {
   );
 }
 
+// ── Feedback Panel ────────────────────────────────────────────────────────────
+
+function FeedbackPanel({ result, lang, sessionId }) {
+  const hi = lang === "hi";
+  const [thumbs,    setThumbs]    = useState(null);   // 'up' | 'down' | null
+  const [text,      setText]      = useState("");
+  const [submitted, setSubmitted] = useState(false);
+  const [loading,   setLoading]   = useState(false);
+  const [error,     setError]     = useState("");
+
+  const canSubmit = (thumbs !== null || text.trim().length > 0) && !submitted;
+
+  const handleClear = () => { setThumbs(null); setText(""); setError(""); };
+
+  const handleSubmit = async () => {
+    if (!canSubmit) return;
+    setLoading(true); setError("");
+    try {
+      const res = await fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          session_id:  sessionId,
+          thumbs,
+          comment:     text.trim() || null,
+          industry:    result.input.industry,
+          region:      result.input.region,
+          family_size: result.input.familySize,
+          dwi_monthly: result.dwi.monthly,
+        }),
+      });
+      if (!res.ok) { const d = await res.json(); throw new Error(d.error || "Error"); }
+      setSubmitted(true);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const s = {
+    heading:     hi ? "क्या ये संख्याएं सही लगती हैं?" : "Do these numbers seem right to you?",
+    subtext:     hi ? "आपकी प्रतिक्रिया मॉडल को बेहतर बनाने में मदद करती है।" : "Your feedback helps improve the model.",
+    placeholder: hi ? "वैकल्पिक: अपनी राय लिखें — जो गलत लगा, या जो सही था…" : "Optional: share what seemed off, or what rang true…",
+    submit:      hi ? "प्रतिक्रिया भेजें" : "Submit feedback",
+    clear:       hi ? "साफ करें" : "Clear",
+    thanks:      hi ? "धन्यवाद! आपकी प्रतिक्रिया दर्ज कर ली गई है।" : "Thank you — your feedback has been recorded.",
+    agreeLabel:  hi ? "सहमत" : "Agree",
+    disagreeLabel: hi ? "असहमत" : "Disagree",
+  };
+
+  if (submitted) {
+    return (
+      <div style={{ margin:"24px 0", padding:"18px 22px", background:"#F0F9F6", border:"1px solid #A8D5C8", borderRadius:14, display:"flex", alignItems:"center", gap:12 }}>
+        <span style={{ fontSize:22 }}>✅</span>
+        <span style={{ fontSize:13, color:"#0A5C4D", fontWeight:500 }}>{s.thanks}</span>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ margin:"24px 0", background:"#fff", border:"1px solid rgba(15,35,54,0.1)", borderRadius:14, padding:"20px 24px" }}>
+      <div style={{ display:"flex", alignItems:"flex-start", justifyContent:"space-between", gap:16, flexWrap:"wrap", marginBottom:16 }}>
+        <div>
+          <div style={{ fontSize:14, fontWeight:600, color:"#0F2336", marginBottom:4 }}>{s.heading}</div>
+          <div style={{ fontSize:12, color:"#6B7F90" }}>{s.subtext}</div>
+        </div>
+
+        {/* Thumbs */}
+        <div style={{ display:"flex", gap:8, flexShrink:0 }}>
+          {[
+            { val:"up",   icon:"👍", label:s.agreeLabel,    activeColor:"#0E7C69", activeBg:"#F0F9F6" },
+            { val:"down", icon:"👎", label:s.disagreeLabel, activeColor:"#B33A2A", activeBg:"#FEF2F0" },
+          ].map(btn => {
+            const active = thumbs === btn.val;
+            return (
+              <button key={btn.val} onClick={() => setThumbs(active ? null : btn.val)}
+                title={btn.label}
+                style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:4, padding:"10px 16px", borderRadius:10, border:`1.5px solid ${active ? btn.activeColor : "rgba(15,35,54,0.15)"}`, background:active ? btn.activeBg : "#fff", cursor:"pointer", transition:"all 0.2s", minWidth:56 }}>
+                <span style={{ fontSize:22, lineHeight:1 }}>{btn.icon}</span>
+                <span style={{ fontSize:10, fontWeight:600, color:active ? btn.activeColor : "#9BA8B5", letterSpacing:"0.04em" }}>{btn.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Text area */}
+      <textarea
+        value={text}
+        onChange={e => setText(e.target.value)}
+        placeholder={s.placeholder}
+        rows={3}
+        style={{ width:"100%", padding:"10px 12px", borderRadius:10, border:"1px solid rgba(15,35,54,0.2)", fontSize:13, color:"#0F2336", fontFamily:"inherit", resize:"vertical", outline:"none", boxSizing:"border-box", lineHeight:1.6, background:submitted?"#F7F9FB":"#fff" }}
+        disabled={submitted}
+      />
+
+      {error && <div style={{ fontSize:12, color:"#B33A2A", marginTop:6 }}>{error}</div>}
+
+      {/* Buttons */}
+      <div style={{ display:"flex", gap:8, marginTop:10, justifyContent:"flex-end" }}>
+        <button onClick={handleClear} disabled={!thumbs && !text.trim()}
+          style={{ padding:"7px 18px", borderRadius:8, border:"1px solid rgba(15,35,54,0.2)", background:"transparent", color:"#4A6178", fontSize:13, cursor:(!thumbs && !text.trim())?"default":"pointer", fontFamily:"inherit", opacity:(!thumbs && !text.trim())?0.4:1, transition:"opacity 0.2s" }}>
+          {s.clear}
+        </button>
+        <button onClick={handleSubmit} disabled={!canSubmit || loading}
+          style={{ padding:"7px 22px", borderRadius:8, border:"none", background:canSubmit&&!loading?"#0F2336":"#9BA8B5", color:"#fff", fontSize:13, fontWeight:500, cursor:canSubmit&&!loading?"pointer":"default", fontFamily:"inherit", display:"flex", alignItems:"center", gap:6, transition:"background 0.2s" }}>
+          {loading && <span style={{ width:11, height:11, border:"2px solid rgba(255,255,255,0.3)", borderTopColor:"#fff", borderRadius:"50%", animation:"spin 0.7s linear infinite", display:"inline-block" }}/>}
+          {s.submit}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
 export default function Home() {
@@ -505,6 +620,7 @@ export default function Home() {
 
         {loading&&<div style={{textAlign:"center",padding:"60px 0"}}><div style={{width:44,height:44,border:"3px solid #EEF3F8",borderTopColor:"#0F2336",borderRadius:"50%",animation:"spin 0.8s linear infinite",margin:"0 auto 16px"}}/><div style={{fontSize:15,color:"#0F2336"}}>Calculating…</div></div>}
         {result&&<ResultPanel result={result} lang={lang}/>}
+        {result&&<FeedbackPanel result={result} lang={lang} sessionId={sessionRef.current}/>}
 
         {/* Priority Tier Guide */}
         <div style={{marginTop:40,background:"#fff",border:"1px solid rgba(15,35,54,0.1)",borderRadius:14,overflow:"hidden"}}>
