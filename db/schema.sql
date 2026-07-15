@@ -106,6 +106,29 @@ CREATE TABLE IF NOT EXISTS dwi_change_log (
   created_at      TIMESTAMPTZ    NOT NULL DEFAULT NOW()
 );
 
+-- ── 6. User session audit log ──────────────────────────────────────────────────
+-- Not exposed via UI. Records user sessions and query parameters for analytics.
+-- Populated by /api/audit endpoint called from the client on page load and query.
+
+CREATE TABLE IF NOT EXISTS dwi_audit_log (
+  id              SERIAL PRIMARY KEY,
+  session_id      VARCHAR(36)    NOT NULL,           -- browser-generated UUID
+  event_type      VARCHAR(20)    NOT NULL,           -- 'session_start' | 'query' | 'session_end'
+  ip_address      TEXT,                              -- raw IP string (may be IPv6)
+  ip_country      VARCHAR(100),                      -- from ip-api.com geolocation
+  ip_region       VARCHAR(100),                      -- state/province
+  ip_city         VARCHAR(100),
+  industry        VARCHAR(50),                       -- query param (event_type='query' only)
+  region          VARCHAR(50),                       -- query param
+  family_size     SMALLINT,                          -- query param
+  user_agent      TEXT,
+  session_started_at TIMESTAMPTZ,                   -- passed from client for session_start
+  created_at      TIMESTAMPTZ    NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX idx_audit_session ON dwi_audit_log (session_id, event_type);
+CREATE INDEX idx_audit_created  ON dwi_audit_log (created_at DESC);
+
 -- ============================================================
 -- SEED DATA — Initial values (mirrors current hardcoded data)
 -- Run after CREATE TABLE statements above
