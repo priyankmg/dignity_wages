@@ -22,10 +22,18 @@ async function sendAudit(payload) {
 
 // ── Priority Hierarchy ────────────────────────────────────────────────────────
 const HIERARCHY_TIER = {
-  1: { number:1, label:"Tier 1 — Dignity Met",    shortLabel:"DIGNITY MET",    bg:"#F0F9F6", border:"#0E7C69", text:"#0A5C4D", badge:"#0E7C69", description:"Prevailing wages meet or exceed the dignity standard. Workers can meet all Maslow needs at their lifestyle tier." },
-  2: { number:2, label:"Tier 2 — Law Protecting", shortLabel:"LAW PROTECTING", bg:"#EEF6FF", border:"#1A4F7A", text:"#0C447C", badge:"#1A4F7A", description:"The legal minimum wage exceeds the Maslow basket — the law already mandates more than bare needs require. Dignity is met by statute." },
-  3: { number:3, label:"Tier 3 — Basket Minimum", shortLabel:"BASKET MINIMUM", bg:"#FFF8EC", border:"#C47E17", text:"#8A5600", badge:"#C47E17", description:"Prevailing wages fall below the dignity basket. The Maslow basket is the operative floor — workers cannot meet their full needs at this lifestyle tier." },
-  4: { number:4, label:"Tier 4 — Dignity Crisis", shortLabel:"DIGNITY CRISIS", bg:"#FEF2F0", border:"#B33A2A", text:"#B33A2A", badge:"#B33A2A", description:"Prevailing wages fall below both the dignity basket and the legal minimum. Enforcement failure and wage inadequacy are both present." },
+  1: { number:1, bg:"#F0F9F6", border:"#0E7C69", text:"#0A5C4D", badge:"#0E7C69",
+    en:{ label:"Tier 1 — Dignity Met",    short:"DIGNITY MET",    desc:"Prevailing wages meet or exceed the dignity standard. Workers can meet all Maslow needs at their lifestyle tier." },
+    hi:{ label:"स्तर 1 — गरिमा प्राप्त",  short:"गरिमा प्राप्त",  desc:"प्रचलित वेतन गरिमा मानक के बराबर या उससे अधिक है। श्रमिक अपने जीवनशैली स्तर पर सभी मास्लो आवश्यकताएं पूरी कर सकते हैं।" } },
+  2: { number:2, bg:"#EEF6FF", border:"#1A4F7A", text:"#0C447C", badge:"#1A4F7A",
+    en:{ label:"Tier 2 — Law Protecting", short:"LAW PROTECTING", desc:"The legal minimum wage exceeds the Maslow basket — the law already mandates more than bare needs require. Dignity is met by statute." },
+    hi:{ label:"स्तर 2 — कानून सुरक्षित", short:"कानून सुरक्षित", desc:"कानूनी न्यूनतम वेतन मास्लो टोकरी से अधिक है — कानून पहले से ही बुनियादी जरूरतों से ज्यादा की मांग करता है। गरिमा कानूनन सुरक्षित है।" } },
+  3: { number:3, bg:"#FFF8EC", border:"#C47E17", text:"#8A5600", badge:"#C47E17",
+    en:{ label:"Tier 3 — Basket Minimum", short:"BASKET MINIMUM", desc:"Prevailing wages fall below the dignity basket. The Maslow basket is the operative floor — workers cannot meet their full needs at this lifestyle tier." },
+    hi:{ label:"स्तर 3 — टोकरी न्यूनतम",  short:"टोकरी न्यूनतम",  desc:"प्रचलित वेतन गरिमा टोकरी से नीचे है। मास्लो टोकरी प्रभावी न्यूनतम है — श्रमिक इस जीवनशैली स्तर पर अपनी पूरी जरूरतें पूरी नहीं कर सकते।" } },
+  4: { number:4, bg:"#FEF2F0", border:"#B33A2A", text:"#B33A2A", badge:"#B33A2A",
+    en:{ label:"Tier 4 — Dignity Crisis", short:"DIGNITY CRISIS", desc:"Prevailing wages fall below both the dignity basket and the legal minimum. Enforcement failure and wage inadequacy are both present." },
+    hi:{ label:"स्तर 4 — गरिमा संकट",     short:"गरिमा संकट",    desc:"प्रचलित वेतन गरिमा टोकरी और कानूनी न्यूनतम दोनों से नीचे है। कानूनी उल्लंघन और वेतन अपर्याप्तता — दोनों मौजूद हैं।" } },
 };
 
 function getHierarchyTier(result) {
@@ -48,6 +56,8 @@ const MASLOW_META = {
   leisure:    { label:"Leisure & Culture", icon:"🎬", maslow:"Esteem"        },
 };
 const MASLOW_COLORS = { Physiological:"#0E7C69", Safety:"#1A4F7A", Belonging:"#C47E17", Esteem:"#7B52AB" };
+const MASLOW_HI = { food:"भोजन और जल", energy:"ऊर्जा", housing:"आवास", healthcare:"स्वास्थ्य सेवा", transport:"परिवहन", social:"सामाजिक और परिवार", leisure:"अवकाश और संस्कृति" };
+const MASLOW_TIER_HI = { Physiological:"शारीरिक", Safety:"सुरक्षा", Belonging:"सामाजिक", Esteem:"सम्मान" };
 
 // ── Sub-components ────────────────────────────────────────────────────────────
 
@@ -143,14 +153,73 @@ function WageComparison({ wages, dwi, toUnit, unitLabel }) {
   );
 }
 
-function ResultPanel({ result }) {
+function ResultPanel({ result, lang }) {
   const [unit, setUnit] = useState("monthly");
-  const ht = HIERARCHY_TIER[getHierarchyTier(result)] || HIERARCHY_TIER[3];
+  const hi = lang === "hi";
   const tier = getHierarchyTier(result);
+  const htBase = HIERARCHY_TIER[tier] || HIERARCHY_TIER[3];
+  const htL = htBase[hi ? "hi" : "en"];
+  const ht = { ...htBase, label:htL.label, shortLabel:htL.short, description:htL.desc };
+
+  // ── Translations ─────────────────────────────────────────────────────────
+  const s = {
+    familyOf:          hi ? "परिवार में" : "Family of",
+    modelConf:         hi ? "मॉडल विश्वास" : "Model confidence",
+    noData:            hi ? "कोई डेटा नहीं" : "No data",
+    lowData:           hi ? "कम डेटा" : "Low data",
+    goodData:          hi ? "अच्छा डेटा" : "Good data",
+    modData:           hi ? "मध्यम डेटा" : "Moderate data",
+    priorityOrder:     hi ? "प्राथमिकता क्रम:" : "Priority order:",
+    maslowBasket:      hi ? "मास्लो टोकरी" : "Maslow basket",
+    legalMin:          hi ? "कानूनी न्यूनतम" : "Legal min",
+    prevailing:        hi ? "प्रचलित" : "Prevailing",
+    dwiLabel:          hi ? "गरिमापूर्ण जीवन लागत" : "Dignified Cost of Living",
+    dwiSub:            hi ? "मासिक · प्रति कमाने वाला · कर के बाद" : "Monthly · per earner · after tax",
+    legalMinLabel:     hi ? "कानूनी न्यूनतम वेतन" : "Legal Minimum Wage",
+    legalMinSub:       hi ? "वैधानिक न्यूनतम — राज्य या केंद्र" : "Statutory floor — state or central",
+    prevWage:          hi ? "प्रचलित वेतन (P50)" : "Prevailing Wage (P50)",
+    priorityTier:      hi ? "प्राथमिकता स्तर" : "Priority Tier",
+    opFloor:           tier===2 ? (hi?"प्रभावी न्यूनतम: कानूनी न्यूनतम":"Operative floor: Legal minimum") : tier===4 ? (hi?"टोकरी और कानूनी न्यूनतम — दोनों अपूर्ण":"Both basket & legal min unmet") : (hi?"प्रभावी न्यूनतम: मास्लो टोकरी":"Operative floor: Maslow basket"),
+    informality:       hi ? "⚠ अनौपचारिकता पाई गई — प्रचलित वेतन कानूनी न्यूनतम से कम" : "⚠ Informality detected — prevailing wages appear below the legal minimum",
+    diagnosticNote:    hi ? "यह एक शोध उपकरण है, परिवार-आकार वेतन सूत्र नहीं।" : "This is a diagnostic benchmark, not a family-size wage formula.",
+    diagnosticBody:    hi ? `दिखाई गई गरिमापूर्ण जीवन लागत ${result.householdNorm?.familySize || 3} सदस्यों के परिवार के लिए है। स्लाइडर एक शोध उपकरण है — यह सुझाव नहीं देता कि नियोक्ता बड़े परिवारों के लिए अधिक भुगतान करें।` : `The Dignified Cost of Living shown is the estimate for a reference household of ${result.householdNorm?.familySize || 3}. The slider is a research tool — not a recommendation that employers pay more for larger families.`,
+    takeHomeTitle:     hi ? "हाथ में वेतन।" : "Take-home wage.",
+    takeHomeBody:      hi ? "दिखाई गई गरिमापूर्ण जीवन लागत वैधानिक कटौती (PF, ESIC, कर) के बाद आवश्यक अनुमानित मासिक खर्च है। नियोक्ता का सकल CTC इससे अधिक होगा।" : "The Dignified Cost of Living shown is the estimated monthly spend after statutory deductions (PF, ESIC, tax). Gross CTC will be higher once employer-side contributions are added.",
+    costBreakdown:     hi ? "लागत विवरण" : "Cost Breakdown",
+    costSub:           hi ? `परिवार में ${result.input.familySize} · INR · ${unit === "hourly" ? "प्रति घंटा" : unit === "annually" ? "प्रति वर्ष" : "प्रति माह"}` : `Family of ${result.input.familySize} · INR · shown ${unit}`,
+    basketTotal:       hi ? "मास्लो टोकरी + 15% बफर" : "Maslow basket + 15% buffer",
+    pyramidTitle:      hi ? "मास्लो पिरामिड" : "Maslow Pyramid",
+    pyramidSub:        hi ? `व्यय वितरण · ${result.lifestyle.tier} स्तर का कामगार` : `Spending distribution · ${result.lifestyle.tier} tier worker`,
+    pyramidInterp:     hi ? "पिरामिड व्याख्या" : "Pyramid interpretation",
+    wageComp:          hi ? "वेतन तुलना" : "Wage comparison",
+    wageCompSub:       hi ? `INR ${unit === "hourly" ? "प्रति घंटा" : unit === "annually" ? "वार्षिक" : "मासिक"} — गरिमा आवश्यकता बनाम बाजार वास्तविकता` : `INR shown ${unit} — dignity need vs market reality`,
+    ratioLabel:        hi ? "वास्तविक / टोकरी अनुपात" : "Real / basket ratio",
+    ratioSub:          hi ? "स्वस्थ: 0.85 – 1.5" : "healthy: 0.85 – 1.5",
+    bufferLabel:       hi ? "टोकरी + 15% बफर" : "Basket + 15% buffer",
+    bufferSub:         hi ? "मास्लो-गणित आवश्यकता" : "Maslow-computed need",
+    dwiSub2:           hi ? "max(टोकरी, कानूनी न्यूनतम)" : "max(basket, legal min)",
+    cowTitle:          hi ? "वेतन संहिता 2019 — इस उद्योग के लिए अनुपालन नोट" : "Code on Wages 2019 — compliance notes for this industry",
+    pieceRate:         hi ? "टुकड़ा-दर उद्योग। श्रमिकों को प्रति इकाई भुगतान होता है। वेतन संहिता 2019 धारा 12 के तहत, उन्हें कम से कम समय-दर न्यूनतम मिलना चाहिए — अनौपचारिक कार्य में प्रवर्तन कमजोर है।" : "Piece-rate industry. Workers are paid per unit produced. Under Code on Wages 2019 S.12, they must receive at least the time-rate minimum — enforcement is weak in informal piece-rate work.",
+    ctcRisk:           hi ? "CTC संरचना जोखिम। वेतन संहिता 2019 धारा 2 के तहत, वैधानिक वेतन (मूल + DA) कुल CTC का कम से कम 50% होना चाहिए। दिखाया गया बाजार वेतन वास्तविक क्रय शक्ति से 30–50% अधिक हो सकता है।" : "CTC structure risk. Under Code on Wages 2019 S.2, statutory wages (basic + DA) must form at least 50% of total CTC. The gross market wage shown may overstate purchasing power by 30–50%.",
+    overtimeRisk:      hi ? "अतिरिक्त समय जोखिम। इस उद्योग में आमतौर पर 8 घंटे से अधिक काम होता है। वेतन संहिता 2019 धारा 14 के तहत, ओवरटाइम दोगुनी दर पर भुगतान किया जाना चाहिए।" : "Overtime risk. This industry commonly involves more than 8 hrs/day. Under Code on Wages 2019 S.14, overtime must be paid at twice the normal rate.",
+    forRefOnly:        hi ? "केवल संदर्भ के लिए।" : "For reference only.",
+    forRefBody:        hi ? "यह परिणाम एक वैज्ञानिक मॉडल द्वारा तैयार किया गया है और यह कानूनी रूप से बाध्यकारी वेतन दर, सरकारी अधिसूचना या कानूनी सलाह नहीं है।" : "This result is produced by a scientific model and does not constitute a legally binding wage rate, government notification, or legal advice.",
+    t2callout:         hi ? `यहाँ एक <strong>${result.lifestyle.tier.toLowerCase()}-tier</strong> कामगार के लिए मास्लो टोकरी <strong>{uf}</strong> है। कानूनी न्यूनतम (<strong>{em}</strong>) इससे अधिक है — कानून अपना काम कर रहा है।` : null,
+    t3callout:         hi ? `प्रचलित वेतन (<strong>{p50}</strong>) गरिमा टोकरी (<strong>{buf}</strong>) से नीचे है। श्रमिक प्रचलित दर पर अपनी पूरी जरूरतें पूरी नहीं कर सकते।` : null,
+    hourly:            hi ? "प्रति घंटा" : "hourly",
+    monthly:           hi ? "मासिक" : "monthly",
+    annually:          hi ? "वार्षिक" : "annually",
+  };
   const toUnit = (m) => unit==="hourly" ? m/208 : unit==="annually" ? m*12 : m;
   const ul = unit==="hourly" ? "/hr" : unit==="annually" ? "/yr" : "/mo";
   const uf = (m) => `${SYM}${fmt(toUnit(m))}${ul}`;
   const dwiVal = uf(result.dwi.monthly);
+
+  const pyramidInterpText = result.lifestyle.score < 4
+    ? (hi ? `जीवनशैली स्कोर ${result.lifestyle.score.toFixed(1)} पर, शारीरिक जरूरतें प्रमुख हैं — ${result.maslowTierShares.Physiological}% खर्च भोजन और ऊर्जा पर।` : `At lifestyle score ${result.lifestyle.score.toFixed(1)}, physiological needs dominate — ${result.maslowTierShares.Physiological}% on food and energy.`)
+    : result.lifestyle.score >= 7
+    ? (hi ? `जीवनशैली स्कोर ${result.lifestyle.score.toFixed(1)} पर, सम्मान व्यय (अवकाश) ${result.maslowTierShares.Esteem}% है।` : `At lifestyle score ${result.lifestyle.score.toFixed(1)}, esteem spending (leisure) takes ${result.maslowTierShares.Esteem}%.`)
+    : (hi ? `जीवनशैली स्कोर ${result.lifestyle.score.toFixed(1)} पर, सुरक्षा जरूरतें (${result.maslowTierShares.Safety}%) सबसे बड़ी श्रेणी हैं।` : `At lifestyle score ${result.lifestyle.score.toFixed(1)}, safety needs (${result.maslowTierShares.Safety}%) are the largest category.`);
 
   return (
     <div style={{animation:"fadeUp 0.4s ease"}}>
@@ -162,24 +231,24 @@ function ResultPanel({ result }) {
             <div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap",marginBottom:6}}>
               <span style={{fontSize:11,fontWeight:700,letterSpacing:"0.1em",textTransform:"uppercase",color:"#fff",background:ht.badge,padding:"3px 12px",borderRadius:20}}>{ht.shortLabel}</span>
               <span style={{fontSize:12,fontWeight:500,color:ht.text}}>{ht.label}</span>
-              <span style={{fontSize:12,color:"#6B7F90"}}>· 🇮🇳 India · Family of {result.input.familySize}</span>
+              <span style={{fontSize:12,color:"#6B7F90"}}>· 🇮🇳 {hi?"भारत":"India"} · {s.familyOf} {result.input.familySize}</span>
             </div>
             <p style={{fontSize:13,color:ht.text,lineHeight:1.7,marginBottom:6}}>{ht.description}</p>
             <p style={{fontSize:12,color:"#6B7F90",lineHeight:1.6}}>{result.verdict.policy}</p>
-            {result.wages.informality && <p style={{fontSize:13,color:"#B33A2A",marginTop:8,fontWeight:500}}>⚠ Informality detected — prevailing wages appear below the legal minimum</p>}
+            {result.wages.informality&&<p style={{fontSize:13,color:"#B33A2A",marginTop:8,fontWeight:500}}>{s.informality}</p>}
           </div>
           <div style={{textAlign:"right",flexShrink:0}}>
-            <div style={{fontSize:11,color:"#6B7F90",marginBottom:2}}>Model confidence</div>
+            <div style={{fontSize:11,color:"#6B7F90",marginBottom:2}}>{s.modelConf}</div>
             <div style={{fontSize:20,fontWeight:600,color:ht.text}}>{Math.round(result.verdict.confidence*100)}%</div>
-            {result.dataCoverage&&<div style={{marginTop:6,fontSize:10,fontWeight:600,letterSpacing:"0.06em",textTransform:"uppercase",padding:"2px 8px",borderRadius:8,background:result.dataCoverage.level==="none"?"#FEF2F0":result.dataCoverage.level==="low"?"#FFF8EC":result.dataCoverage.level==="high"?"#F0F9F6":"#EEF3F8",color:result.dataCoverage.level==="none"?"#B33A2A":result.dataCoverage.level==="low"?"#8A5600":result.dataCoverage.level==="high"?"#0A5C4D":"#0F2336"}}>{result.dataCoverage.level==="none"?"No data":result.dataCoverage.level==="low"?"Low data":result.dataCoverage.level==="high"?"Good data":"Moderate data"}</div>}
+            {result.dataCoverage&&<div style={{marginTop:6,fontSize:10,fontWeight:600,letterSpacing:"0.06em",textTransform:"uppercase",padding:"2px 8px",borderRadius:8,background:result.dataCoverage.level==="none"?"#FEF2F0":result.dataCoverage.level==="low"?"#FFF8EC":result.dataCoverage.level==="high"?"#F0F9F6":"#EEF3F8",color:result.dataCoverage.level==="none"?"#B33A2A":result.dataCoverage.level==="low"?"#8A5600":result.dataCoverage.level==="high"?"#0A5C4D":"#0F2336"}}>{result.dataCoverage.level==="none"?s.noData:result.dataCoverage.level==="low"?s.lowData:result.dataCoverage.level==="high"?s.goodData:s.modData}</div>}
           </div>
         </div>
         <div style={{marginTop:16,paddingTop:14,borderTop:`1px solid ${ht.border}30`,display:"flex",gap:6,flexWrap:"wrap",alignItems:"center"}}>
-          <span style={{fontSize:11,color:"#6B7F90",marginRight:4}}>Priority order:</span>
+          <span style={{fontSize:11,color:"#6B7F90",marginRight:4}}>{s.priorityOrder}</span>
           {[
-            {label:`Maslow basket ${uf(result.dwi.monthly)}`,active:tier===1||tier===3,color:"#0F2336"},
-            {label:`Legal min ${uf(result.wages.effectiveMinWage)}`,active:tier===2,color:"#1A4F7A"},
-            {label:`Prevailing ${uf(result.wages.realWageP50)}`,active:false,color:"#6B7F90"},
+            {label:`${s.maslowBasket} ${uf(result.dwi.monthly)}`,active:tier===1||tier===3,color:"#0F2336"},
+            {label:`${s.legalMin} ${uf(result.wages.effectiveMinWage)}`,active:tier===2,color:"#1A4F7A"},
+            {label:`${s.prevailing} ${uf(result.wages.realWageP50)}`,active:false,color:"#6B7F90"},
           ].map((item,i)=>(
             <div key={i} style={{display:"flex",alignItems:"center",gap:4}}>
               {i>0&&<span style={{color:"#9BA8B5",fontSize:12}}>›</span>}
@@ -191,70 +260,70 @@ function ResultPanel({ result }) {
 
       {/* Unit toggle */}
       <div style={{display:"flex",gap:6,marginBottom:20}}>
-        {["hourly","monthly","annually"].map(u=>(
+        {[["hourly",s.hourly],["monthly",s.monthly],["annually",s.annually]].map(([u,lbl])=>(
           <button key={u} onClick={()=>setUnit(u)} style={{padding:"6px 16px",borderRadius:20,border:"1px solid",borderColor:unit===u?"#0F2336":"rgba(15,35,54,0.15)",background:unit===u?"#0F2336":"transparent",color:unit===u?"#fff":"#4A6178",fontSize:13,cursor:"pointer",fontFamily:"inherit",fontWeight:unit===u?500:400,transition:"all 0.2s"}}>
-            {u.charAt(0).toUpperCase()+u.slice(1)}
+            {lbl.charAt(0).toUpperCase()+lbl.slice(1)}
           </button>
         ))}
       </div>
 
       {/* Stat cards */}
       <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(175px,1fr))",gap:14,marginBottom:24}}>
-        <StatCard label="Dignified Cost of Living" value={dwiVal} sub="Monthly · per earner · after tax" accent="#0F2336"/>
-        <StatCard label="Legal Minimum Wage" value={uf(result.wages.effectiveMinWage)} sub="Statutory floor — state or central" accent="#1A4F7A"/>
-        <StatCard label="Prevailing Wage (P50)" value={uf(result.wages.realWageP50)} sub={`Range ${SYM}${fmt(toUnit(result.wages.realWageP25))} – ${SYM}${fmt(toUnit(result.wages.realWageP75))}${ul}`} accent="#0E7C69"/>
+        <StatCard label={s.dwiLabel} value={dwiVal} sub={s.dwiSub} accent="#0F2336"/>
+        <StatCard label={s.legalMinLabel} value={uf(result.wages.effectiveMinWage)} sub={s.legalMinSub} accent="#1A4F7A"/>
+        <StatCard label={s.prevWage} value={uf(result.wages.realWageP50)} sub={`${hi?"रेंज":"Range"} ${SYM}${fmt(toUnit(result.wages.realWageP25))} – ${SYM}${fmt(toUnit(result.wages.realWageP75))}${ul}`} accent="#0E7C69"/>
         <div style={{background:"#fff",border:`2px solid ${ht.border}`,borderRadius:14,padding:"16px 18px"}}>
-          <div style={{fontSize:11,color:"#6B7F90",marginBottom:6,textTransform:"uppercase",letterSpacing:"0.06em"}}>Priority Tier</div>
-          <div style={{fontSize:22,fontWeight:700,color:ht.text,marginBottom:4}}>Tier {tier}</div>
+          <div style={{fontSize:11,color:"#6B7F90",marginBottom:6,textTransform:"uppercase",letterSpacing:"0.06em"}}>{s.priorityTier}</div>
+          <div style={{fontSize:22,fontWeight:700,color:ht.text,marginBottom:4}}>{hi?"स्तर":"Tier"} {tier}</div>
           <div style={{fontSize:11,fontWeight:500,color:ht.badge,textTransform:"uppercase",letterSpacing:"0.07em",marginBottom:6}}>{ht.shortLabel}</div>
-          <div style={{fontSize:11,color:"#6B7F90",lineHeight:1.5}}>{tier===2?"Operative floor: Legal minimum":tier===4?"Both basket & legal min unmet":"Operative floor: Maslow basket"}</div>
+          <div style={{fontSize:11,color:"#6B7F90",lineHeight:1.5}}>{s.opFloor}</div>
         </div>
       </div>
 
       {/* Notes */}
-      {result.householdNorm&&<div style={{margin:"0 0 10px",padding:"10px 14px",background:"#EEF3F8",borderRadius:8,fontSize:11,color:"#4A6178",lineHeight:1.8}}><strong style={{color:"#0F2336"}}>This is a diagnostic benchmark, not a family-size wage formula.</strong> The Dignified Cost of Living shown is the estimate for a reference household of {result.householdNorm.familySize}. The slider is a research tool — not a recommendation that employers pay more for larger families.</div>}
+      {result.householdNorm&&<div style={{margin:"0 0 10px",padding:"10px 14px",background:"#EEF3F8",borderRadius:8,fontSize:11,color:"#4A6178",lineHeight:1.8}}><strong style={{color:"#0F2336"}}>{s.diagnosticNote}</strong> {s.diagnosticBody}</div>}
       <div style={{margin:"0 0 12px",padding:"9px 14px",background:"#F0F9F6",borderRadius:8}}>
-        <div style={{fontSize:11,color:"#0A5C4D",lineHeight:1.7}}><strong>Take-home wage.</strong> The Dignified Cost of Living shown is the estimated monthly spend after statutory deductions (PF, ESIC, tax). Gross CTC will be higher once employer-side contributions are added.</div>
+        <div style={{fontSize:11,color:"#0A5C4D",lineHeight:1.7}}><strong>{s.takeHomeTitle}</strong> {s.takeHomeBody}</div>
       </div>
 
       {/* Tier 2 / 3 callouts */}
-      {tier===2&&<div style={{marginBottom:20,padding:"14px 18px",background:"#EEF6FF",border:"1px solid #B5D4F4",borderRadius:12,display:"flex",gap:12,alignItems:"flex-start"}}><div style={{width:28,height:28,borderRadius:"50%",background:"#1A4F7A",color:"#fff",display:"flex",alignItems:"center",justifyContent:"center",fontSize:13,fontWeight:700,flexShrink:0}}>2</div><div style={{fontSize:12,color:"#185FA5",lineHeight:1.7}}>The Maslow basket for a <strong>{result.lifestyle.tier.toLowerCase()}-tier</strong> worker here computes to <strong>{uf(result.costBasket.totalWithBuffer)}</strong>. The legal minimum (<strong>{uf(result.wages.effectiveMinWage)}</strong>) already exceeds this — the law is doing its job.</div></div>}
-      {tier===3&&<div style={{marginBottom:20,padding:"14px 18px",background:"#FFF8EC",border:"1px solid #F0C070",borderRadius:12,display:"flex",gap:12,alignItems:"flex-start"}}><div style={{width:28,height:28,borderRadius:"50%",background:"#C47E17",color:"#fff",display:"flex",alignItems:"center",justifyContent:"center",fontSize:13,fontWeight:700,flexShrink:0}}>3</div><div style={{fontSize:12,color:"#8A5600",lineHeight:1.7}}>Prevailing wages (<strong>{uf(result.wages.realWageP50)}</strong>) fall below the dignity basket (<strong>{uf(result.costBasket.totalWithBuffer)}</strong>). Workers cannot meet their full needs at the prevailing rate.</div></div>}
+      {tier===2&&<div style={{marginBottom:20,padding:"14px 18px",background:"#EEF6FF",border:"1px solid #B5D4F4",borderRadius:12,display:"flex",gap:12,alignItems:"flex-start"}}><div style={{width:28,height:28,borderRadius:"50%",background:"#1A4F7A",color:"#fff",display:"flex",alignItems:"center",justifyContent:"center",fontSize:13,fontWeight:700,flexShrink:0}}>2</div><div style={{fontSize:12,color:"#185FA5",lineHeight:1.7}}>{hi?<>यहाँ एक <strong>{result.lifestyle.tier.toLowerCase()}-tier</strong> कामगार के लिए मास्लो टोकरी <strong>{uf(result.costBasket.totalWithBuffer)}</strong> है। कानूनी न्यूनतम (<strong>{uf(result.wages.effectiveMinWage)}</strong>) इससे अधिक है — कानून अपना काम कर रहा है।</>:<>The Maslow basket for a <strong>{result.lifestyle.tier.toLowerCase()}-tier</strong> worker here computes to <strong>{uf(result.costBasket.totalWithBuffer)}</strong>. The legal minimum (<strong>{uf(result.wages.effectiveMinWage)}</strong>) already exceeds this — the law is doing its job.</>}</div></div>}
+      {tier===3&&<div style={{marginBottom:20,padding:"14px 18px",background:"#FFF8EC",border:"1px solid #F0C070",borderRadius:12,display:"flex",gap:12,alignItems:"flex-start"}}><div style={{width:28,height:28,borderRadius:"50%",background:"#C47E17",color:"#fff",display:"flex",alignItems:"center",justifyContent:"center",fontSize:13,fontWeight:700,flexShrink:0}}>3</div><div style={{fontSize:12,color:"#8A5600",lineHeight:1.7}}>{hi?<>प्रचलित वेतन (<strong>{uf(result.wages.realWageP50)}</strong>) गरिमा टोकरी (<strong>{uf(result.costBasket.totalWithBuffer)}</strong>) से नीचे है। श्रमिक प्रचलित दर पर अपनी पूरी जरूरतें पूरी नहीं कर सकते।</>:<>Prevailing wages (<strong>{uf(result.wages.realWageP50)}</strong>) fall below the dignity basket (<strong>{uf(result.costBasket.totalWithBuffer)}</strong>). Workers cannot meet their full needs at the prevailing rate.</>}</div></div>}
 
       {/* Detail panels */}
       <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:20}} className="detail-grid">
         <div style={{background:"#fff",border:"1px solid rgba(15,35,54,0.1)",borderRadius:14,padding:"20px 24px"}}>
-          <div style={{fontWeight:600,fontSize:14,color:"#0F2336",marginBottom:4}}>Cost Breakdown</div>
-          <div style={{fontSize:12,color:"#6B7F90",marginBottom:16}}>Family of {result.input.familySize} · INR · shown {unit}</div>
+          <div style={{fontWeight:600,fontSize:14,color:"#0F2336",marginBottom:4}}>{s.costBreakdown}</div>
+          <div style={{fontSize:12,color:"#6B7F90",marginBottom:16}}>{s.costSub}</div>
           {Object.entries(MASLOW_META).map(([key,meta])=>(
-            <CostBar key={key} label={meta.label} icon={meta.icon} value={toUnit(result.costBasket[key])} total={toUnit(result.costBasket.totalWithBuffer)} maslow={meta.maslow}/>
+            <CostBar key={key} label={hi?MASLOW_HI[key]||meta.label:meta.label} icon={meta.icon} value={toUnit(result.costBasket[key])} total={toUnit(result.costBasket.totalWithBuffer)} maslow={hi?MASLOW_TIER_HI[meta.maslow]||meta.maslow:meta.maslow}/>
           ))}
           <div style={{marginTop:12,paddingTop:12,borderTop:"1px solid rgba(15,35,54,0.1)",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-            <span style={{fontSize:13,color:"#4A6178"}}>Maslow basket + 15% buffer</span>
+            <span style={{fontSize:13,color:"#4A6178"}}>{s.basketTotal}</span>
             <span style={{fontSize:15,fontWeight:700,color:"#0F2336"}}>{uf(result.costBasket.totalWithBuffer)}</span>
           </div>
         </div>
         <div style={{background:"#fff",border:"1px solid rgba(15,35,54,0.1)",borderRadius:14,padding:"20px 24px"}}>
-          <div style={{fontWeight:600,fontSize:14,color:"#0F2336",marginBottom:4}}>Maslow Pyramid</div>
-          <div style={{fontSize:12,color:"#6B7F90",marginBottom:16}}>Spending distribution · {result.lifestyle.tier} tier worker</div>
+          <div style={{fontWeight:600,fontSize:14,color:"#0F2336",marginBottom:4}}>{s.pyramidTitle}</div>
+          <div style={{fontSize:12,color:"#6B7F90",marginBottom:16}}>{s.pyramidSub}</div>
           <MaslowPyramid maslowTierShares={result.maslowTierShares} spendingShares={result.spendingShares}/>
           <div style={{marginTop:16,padding:"12px 16px",background:"#F7F9FB",borderRadius:10}}>
-            <div style={{fontSize:12,color:"#6B7F90",marginBottom:6}}>Pyramid interpretation</div>
-            <div style={{fontSize:12,color:"#0F2336",lineHeight:1.6}}>{result.lifestyle.score<4?`At lifestyle score ${result.lifestyle.score.toFixed(1)}, physiological needs dominate — ${result.maslowTierShares.Physiological}% on food and energy.`:result.lifestyle.score>=7?`At lifestyle score ${result.lifestyle.score.toFixed(1)}, esteem spending (leisure) takes ${result.maslowTierShares.Esteem}%.`:`At lifestyle score ${result.lifestyle.score.toFixed(1)}, safety needs (${result.maslowTierShares.Safety}%) are the largest category.`}</div>
+            <div style={{fontSize:12,color:"#6B7F90",marginBottom:6}}>{s.pyramidInterp}</div>
+            <div style={{fontSize:12,color:"#0F2336",lineHeight:1.6}}>{pyramidInterpText}</div>
           </div>
         </div>
       </div>
 
       {/* Wage comparison */}
       <div style={{background:"#fff",border:"1px solid rgba(15,35,54,0.1)",borderRadius:14,padding:"20px 24px",marginTop:20}}>
-        <div style={{fontWeight:600,fontSize:14,color:"#0F2336",marginBottom:4}}>Wage comparison</div>
-        <div style={{fontSize:12,color:"#6B7F90",marginBottom:16}}>INR shown {unit} — dignity need vs market reality</div>
+        <div style={{fontWeight:600,fontSize:14,color:"#0F2336",marginBottom:4}}>{s.wageComp}</div>
+        <div style={{fontSize:12,color:"#6B7F90",marginBottom:16}}>{s.wageCompSub}</div>
         <WageComparison wages={result.wages} dwi={result.dwi} toUnit={toUnit} unitLabel={ul}/>
         <div style={{marginTop:16,display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10}}>
           {[
-            {label:"Real / basket ratio",val:`${result.wages.ratio.toFixed(2)}×`,sub:"healthy: 0.85 – 1.5"},
-            {label:"Basket + 15% buffer",val:uf(result.costBasket.totalWithBuffer),sub:"Maslow-computed need"},
-            {label:"Dignified Cost of Living",val:dwiVal,sub:"max(basket, legal min)"},
+            {label:s.ratioLabel, val:`${result.wages.ratio.toFixed(2)}×`, sub:s.ratioSub},
+            {label:s.bufferLabel, val:uf(result.costBasket.totalWithBuffer), sub:s.bufferSub},
+            {label:s.dwiLabel, val:dwiVal, sub:s.dwiSub2},
           ].map(c=>(
             <div key={c.label} style={{padding:"10px 12px",background:"#F7F9FB",borderRadius:8}}>
               <div style={{fontSize:11,color:"#6B7F90"}}>{c.label}</div>
@@ -268,17 +337,17 @@ function ResultPanel({ result }) {
       {/* Code on Wages notes */}
       {(result.wages.isPieceRate||result.wages.ctcDistortionRisk||result.wages.overtimeRisk)&&(
         <div style={{marginTop:16,background:"#fff",border:"1px solid rgba(15,35,54,0.1)",borderRadius:14,padding:"16px 20px"}}>
-          <div style={{fontSize:12,fontWeight:500,color:"#0F2336",marginBottom:10}}>Code on Wages 2019 — compliance notes for this industry</div>
+          <div style={{fontSize:12,fontWeight:500,color:"#0F2336",marginBottom:10}}>{s.cowTitle}</div>
           <div style={{display:"flex",flexDirection:"column",gap:8}}>
-            {result.wages.isPieceRate&&<div style={{padding:"8px 12px",background:"#FFF8EC",borderRadius:8,borderLeft:"3px solid #C47E17"}}><div style={{fontSize:11,color:"#8A5600",lineHeight:1.6}}><strong>Piece-rate industry.</strong> Workers are paid per unit produced. Under Code on Wages 2019 S.12, they must receive at least the time-rate minimum — enforcement is weak in informal piece-rate work.</div></div>}
-            {result.wages.ctcDistortionRisk&&<div style={{padding:"8px 12px",background:"#EEF6FF",borderRadius:8,borderLeft:"3px solid #1A4F7A"}}><div style={{fontSize:11,color:"#0C447C",lineHeight:1.6}}><strong>CTC structure risk.</strong> Under Code on Wages 2019 S.2, statutory wages (basic + DA) must form at least 50% of total CTC. The gross market wage shown may overstate purchasing power by 30–50%.</div></div>}
-            {result.wages.overtimeRisk&&<div style={{padding:"8px 12px",background:"#F0F9F6",borderRadius:8,borderLeft:"3px solid #0E7C69"}}><div style={{fontSize:11,color:"#0A5C4D",lineHeight:1.6}}><strong>Overtime risk.</strong> This industry commonly involves more than 8 hrs/day. Under Code on Wages 2019 S.14, overtime must be paid at twice the normal rate.</div></div>}
+            {result.wages.isPieceRate&&<div style={{padding:"8px 12px",background:"#FFF8EC",borderRadius:8,borderLeft:"3px solid #C47E17"}}><div style={{fontSize:11,color:"#8A5600",lineHeight:1.6}}>{s.pieceRate}</div></div>}
+            {result.wages.ctcDistortionRisk&&<div style={{padding:"8px 12px",background:"#EEF6FF",borderRadius:8,borderLeft:"3px solid #1A4F7A"}}><div style={{fontSize:11,color:"#0C447C",lineHeight:1.6}}>{s.ctcRisk}</div></div>}
+            {result.wages.overtimeRisk&&<div style={{padding:"8px 12px",background:"#F0F9F6",borderRadius:8,borderLeft:"3px solid #0E7C69"}}><div style={{fontSize:11,color:"#0A5C4D",lineHeight:1.6}}>{s.overtimeRisk}</div></div>}
           </div>
         </div>
       )}
 
       <div style={{marginTop:16,padding:"10px 14px",background:"#F7F9FB",borderRadius:8}}>
-        <div style={{fontSize:10,color:"#9BA8B5",lineHeight:1.7}}><strong style={{color:"#6B7F90"}}>For reference only.</strong> This result is produced by a scientific model and does not constitute a legally binding wage rate, government notification, or legal advice.</div>
+        <div style={{fontSize:10,color:"#9BA8B5",lineHeight:1.7}}><strong style={{color:"#6B7F90"}}>{s.forRefOnly}</strong> {s.forRefBody}</div>
       </div>
       <style>{`@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}`}</style>
     </div>
@@ -431,7 +500,7 @@ export default function Home() {
         </div>
 
         {loading&&<div style={{textAlign:"center",padding:"60px 0"}}><div style={{width:44,height:44,border:"3px solid #EEF3F8",borderTopColor:"#0F2336",borderRadius:"50%",animation:"spin 0.8s linear infinite",margin:"0 auto 16px"}}/><div style={{fontSize:15,color:"#0F2336"}}>Calculating…</div></div>}
-        {result&&<ResultPanel result={result}/>}
+        {result&&<ResultPanel result={result} lang={lang}/>}
 
         {/* Priority Tier Guide */}
         <div style={{marginTop:40,background:"#fff",border:"1px solid rgba(15,35,54,0.1)",borderRadius:14,overflow:"hidden"}}>
@@ -441,10 +510,34 @@ export default function Home() {
           </div>
           <div className="tier-grid" style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:0}}>
             {[
-              {num:1,short:"Dignity Met",border:"#0E7C69",bg:"#F0F9F6",text:"#0A5C4D",numBg:"#0E7C69",headline:"Maslow basket is the operative floor",rule:"Prevailing wage ≥ DWI basket",meaning:"Employers are paying at or above the dignity standard.",action:"No intervention required. Monitor for drift.",example:"IT / Software · Bangalore"},
-              {num:2,short:"Law Protecting",border:"#1A4F7A",bg:"#EEF6FF",text:"#0C447C",numBg:"#1A4F7A",headline:"Legal minimum is the operative floor",rule:"Legal min ≥ Maslow basket",meaning:"The law already mandates more than bare needs require.",action:"Ensure legal minimum is actually enforced and paid.",example:"Plantations · Himachal Pradesh"},
-              {num:3,short:"Basket Minimum",border:"#C47E17",bg:"#FFF8EC",text:"#8A5600",numBg:"#C47E17",headline:"Maslow basket is the operative floor",rule:"Maslow basket > Prevailing wage",meaning:"Market wages fall below the dignity basket.",action:"Advocate for wages at or above the DWI basket.",example:"Textiles · Madhya Pradesh"},
-              {num:4,short:"Dignity Crisis",border:"#B33A2A",bg:"#FEF2F0",text:"#B33A2A",numBg:"#B33A2A",headline:"Both basket and legal min are unmet",rule:"Prevailing < basket AND < legal min",meaning:"The most critical outcome. Enforcement failure and wage inadequacy coexist.",action:"Urgent: legal enforcement AND wage reform needed.",example:"Agriculture · Uttar Pradesh"},
+              {num:1,border:"#0E7C69",bg:"#F0F9F6",text:"#0A5C4D",numBg:"#0E7C69",
+                short:   lang==="hi"?"गरिमा प्राप्त":"Dignity Met",
+                headline:lang==="hi"?"मास्लो टोकरी प्रभावी न्यूनतम है":"Maslow basket is the operative floor",
+                rule:    lang==="hi"?"प्रचलित वेतन ≥ DWI टोकरी":"Prevailing wage ≥ DWI basket",
+                meaning: lang==="hi"?"नियोक्ता गरिमा मानक पर या उससे ऊपर भुगतान कर रहे हैं।":"Employers are paying at or above the dignity standard.",
+                action:  lang==="hi"?"कोई हस्तक्षेप आवश्यक नहीं। परिवर्तन पर नज़र रखें।":"No intervention required. Monitor for drift.",
+                example: lang==="hi"?"IT / सॉफ्टवेयर · बेंगलुरु":"IT / Software · Bangalore"},
+              {num:2,border:"#1A4F7A",bg:"#EEF6FF",text:"#0C447C",numBg:"#1A4F7A",
+                short:   lang==="hi"?"कानून सुरक्षित":"Law Protecting",
+                headline:lang==="hi"?"कानूनी न्यूनतम प्रभावी न्यूनतम है":"Legal minimum is the operative floor",
+                rule:    lang==="hi"?"कानूनी न्यूनतम ≥ मास्लो टोकरी":"Legal min ≥ Maslow basket",
+                meaning: lang==="hi"?"कानून पहले से ही बुनियादी जरूरतों से ज्यादा की मांग करता है।":"The law already mandates more than bare needs require.",
+                action:  lang==="hi"?"सुनिश्चित करें कि कानूनी न्यूनतम वास्तव में लागू और भुगतान किया जा रहा है।":"Ensure legal minimum is actually enforced and paid.",
+                example: lang==="hi"?"बागान · हिमाचल प्रदेश":"Plantations · Himachal Pradesh"},
+              {num:3,border:"#C47E17",bg:"#FFF8EC",text:"#8A5600",numBg:"#C47E17",
+                short:   lang==="hi"?"टोकरी न्यूनतम":"Basket Minimum",
+                headline:lang==="hi"?"मास्लो टोकरी प्रभावी न्यूनतम है":"Maslow basket is the operative floor",
+                rule:    lang==="hi"?"मास्लो टोकरी > प्रचलित वेतन":"Maslow basket > Prevailing wage",
+                meaning: lang==="hi"?"बाजार वेतन गरिमा टोकरी से नीचे है।":"Market wages fall below the dignity basket.",
+                action:  lang==="hi"?"DWI टोकरी पर या उससे ऊपर वेतन के लिए वकालत करें।":"Advocate for wages at or above the DWI basket.",
+                example: lang==="hi"?"वस्त्र · मध्य प्रदेश":"Textiles · Madhya Pradesh"},
+              {num:4,border:"#B33A2A",bg:"#FEF2F0",text:"#B33A2A",numBg:"#B33A2A",
+                short:   lang==="hi"?"गरिमा संकट":"Dignity Crisis",
+                headline:lang==="hi"?"टोकरी और कानूनी न्यूनतम — दोनों अपूर्ण":"Both basket and legal min are unmet",
+                rule:    lang==="hi"?"प्रचलित < टोकरी और < कानूनी न्यूनतम":"Prevailing < basket AND < legal min",
+                meaning: lang==="hi"?"सबसे गंभीर स्थिति। कानूनी उल्लंघन और वेतन अपर्याप्तता — दोनों मौजूद।":"The most critical outcome. Enforcement failure and wage inadequacy coexist.",
+                action:  lang==="hi"?"अत्यावश्यक: कानूनी प्रवर्तन और वेतन सुधार दोनों आवश्यक।":"Urgent: legal enforcement AND wage reform needed.",
+                example: lang==="hi"?"कृषि · उत्तर प्रदेश":"Agriculture · Uttar Pradesh"},
             ].map((tier,idx)=>(
               <div key={tier.num} style={{borderTop:`3px solid ${tier.border}`,borderRight:idx<3?"1px solid rgba(15,35,54,0.08)":"none",padding:"18px 16px",background:tier.bg}}>
                 <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}>
@@ -460,8 +553,12 @@ export default function Home() {
             ))}
           </div>
           <div style={{padding:"14px 22px",borderTop:"1px solid rgba(15,35,54,0.08)",background:"#F7F9FB",display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
-            <span style={{fontSize:11,color:"#6B7F90"}}>DWI priority order:</span>
-            {[{label:"Maslow basket",color:"#0E7C69"},{label:"Legal minimum",color:"#1A4F7A"},{label:"Prevailing wage",color:"#6B7F90"}].map((item,i)=>(
+            <span style={{fontSize:11,color:"#6B7F90"}}>{lang==="hi"?"DWI प्राथमिकता क्रम:":"DWI priority order:"}</span>
+            {[
+              {label:lang==="hi"?"मास्लो टोकरी":"Maslow basket",color:"#0E7C69"},
+              {label:lang==="hi"?"कानूनी न्यूनतम":"Legal minimum",color:"#1A4F7A"},
+              {label:lang==="hi"?"प्रचलित वेतन":"Prevailing wage",color:"#6B7F90"},
+            ].map((item,i)=>(
               <div key={i} style={{display:"flex",alignItems:"center",gap:4}}>
                 {i>0&&<span style={{color:"#9BA8B5",fontSize:12}}>›</span>}
                 <span style={{fontSize:11,fontWeight:500,color:item.color,padding:"2px 8px",background:`${item.color}15`,borderRadius:10,border:`1px solid ${item.color}30`}}>{item.label}</span>
@@ -475,7 +572,9 @@ export default function Home() {
       <div style={{background:"#F7F9FB",borderTop:"1px solid rgba(15,35,54,0.08)",padding:"16px 0"}}>
         <div className="container">
           <div style={{fontSize:11,color:"#6B7F90",lineHeight:1.8,textAlign:"center",maxWidth:760,margin:"0 auto"}}>
-            <strong style={{color:"#4A6178"}}>Legal Disclaimer.</strong> The Dignity Index (DWI) is the output of an independent scientific model. It does not constitute legal advice, a government-approved wage recommendation, or a statutory minimum wage notification. Results are for reference and research purposes only.
+            {lang==="hi"
+              ? <><strong style={{color:"#4A6178"}}>कानूनी अस्वीकरण।</strong> गरिमा वेतन सूचकांक (DWI) एक स्वतंत्र वैज्ञानिक मॉडल का परिणाम है। यह कानूनी सलाह, सरकार द्वारा अनुमोदित वेतन सिफारिश, या वैधानिक न्यूनतम वेतन अधिसूचना नहीं है। परिणाम केवल संदर्भ और शोध उद्देश्यों के लिए हैं।</>
+              : <><strong style={{color:"#4A6178"}}>Legal Disclaimer.</strong> The Dignity Index (DWI) is the output of an independent scientific model. It does not constitute legal advice, a government-approved wage recommendation, or a statutory minimum wage notification. Results are for reference and research purposes only.</>}
           </div>
         </div>
       </div>
