@@ -435,15 +435,19 @@ export default function Home() {
       <div style={{background:"#0F2336",color:"#fff",padding:"36px 0 32px"}}>
         <div className="container">
           <h1 style={{fontFamily:"'DM Serif Display',serif",fontSize:"clamp(22px,5vw,40px)",lineHeight:1.2,marginBottom:12,fontWeight:400}}>
-            What does it cost to live <em style={{color:"#5BB8A0"}}>with dignity?</em>
+            {lang==="hi"
+              ? <>{`गरिमा के साथ जीने में `}<em style={{color:"#5BB8A0"}}>कितना खर्च होता है?</em></>
+              : <>{"What does it cost to live "}<em style={{color:"#5BB8A0"}}>with dignity?</em></>}
           </h1>
           <p style={{fontSize:14,color:"#A8C4D8",lineHeight:1.7,maxWidth:520}}>
-            Dignity Index estimates what a dignified life actually costs — broken down by Maslow's hierarchy of needs, grounded in real cost-of-living data across India. Then it shows you how wages compare.
+            {lang==="hi"
+              ? "गरिमा सूचकांक यह अनुमान लगाता है कि एक गरिमापूर्ण जीवन में वास्तव में कितना खर्च होता है — मास्लो की आवश्यकताओं के पदानुक्रम के अनुसार, भारत के वास्तविक जीवन-यापन डेटा पर आधारित। फिर यह दिखाता है कि वेतन इसके मुकाबले कहाँ खड़ा है।"
+              : "Dignity Index estimates what a dignified life actually costs — broken down by Maslow's hierarchy of needs, grounded in real cost-of-living data across India. Then it shows you how wages compare."}
           </p>
           <div style={{marginTop:12,display:"flex",alignItems:"center",gap:8}}>
-            <span style={{fontSize:12,color:"#5BB8A0",fontWeight:500}}>🇮🇳 India</span>
+            <span style={{fontSize:12,color:"#5BB8A0",fontWeight:500}}>🇮🇳 {lang==="hi"?"भारत":"India"}</span>
             <span style={{fontSize:12,color:"rgba(168,196,216,0.5)"}}>·</span>
-            <span style={{fontSize:12,color:"#A8C4D8"}}>Minimum wages updated April 2026</span>
+            <span style={{fontSize:12,color:"#A8C4D8"}}>{lang==="hi"?"न्यूनतम वेतन अप्रैल 2026 को अपडेट किया गया":"Minimum wages updated April 2026"}</span>
           </div>
         </div>
       </div>
@@ -547,8 +551,8 @@ export default function Home() {
                 <div style={{fontSize:12,fontWeight:500,color:tier.text,marginBottom:6}}>{tier.headline}</div>
                 <div style={{fontSize:11,color:tier.text,background:`${tier.border}18`,borderRadius:6,padding:"4px 8px",marginBottom:10,fontFamily:"monospace"}}>{tier.rule}</div>
                 <div style={{fontSize:12,color:"#4A6178",lineHeight:1.6,marginBottom:8}}>{tier.meaning}</div>
-                <div style={{fontSize:11,color:"#6B7F90",marginBottom:8}}><strong style={{color:"#0F2336"}}>Action:</strong> {tier.action}</div>
-                <div style={{fontSize:11,color:"#6B7F90"}}><strong style={{color:"#0F2336"}}>Example:</strong> {tier.example}</div>
+                <div style={{fontSize:11,color:"#6B7F90",marginBottom:8}}><strong style={{color:"#0F2336"}}>{lang==="hi"?"क्या करें:":"Action:"}</strong> {tier.action}</div>
+                <div style={{fontSize:11,color:"#6B7F90"}}><strong style={{color:"#0F2336"}}>{lang==="hi"?"उदाहरण:":"Example:"}</strong> {tier.example}</div>
               </div>
             ))}
           </div>
@@ -583,7 +587,7 @@ export default function Home() {
       <div style={{borderTop:"1px solid rgba(15,35,54,0.1)",background:"#fff",padding:"16px 0"}}>
         <div className="container" style={{display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:8}}>
           <div style={{fontSize:11,color:"#6B7F90"}}>{lang==="hi"?"गरिमा सूचकांक · निर्मित: प्रियंक मोहन · पेटेंट लंबित":"Dignity Index · Built by Priyank Mohan · Patent Pending"}</div>
-          <div style={{fontSize:11,color:"#9BA8B5"}}>🇮🇳 India · Minimum wages April 2026</div>
+          <div style={{fontSize:11,color:"#9BA8B5"}}>🇮🇳 {lang==="hi"?"भारत · न्यूनतम वेतन अप्रैल 2026":"India · Minimum wages April 2026"}</div>
         </div>
       </div>
 
