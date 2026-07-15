@@ -396,7 +396,7 @@ function FeedbackPanel({ result, lang, sessionId }) {
 
   const s = {
     heading:     hi ? "क्या ये संख्याएं सही लगती हैं?" : "Do these numbers seem right to you?",
-    subtext:     hi ? "आपकी प्रतिक्रिया मॉडल को बेहतर बनाने में मदद करती है।" : "Your feedback helps improve the model.",
+    subtext:     hi ? "आपकी प्रतिक्रिया हमारे समाधान को बेहतर बनाने में मदद करती है।" : "Your feedback helps improve our solution.",
     placeholder: hi ? "वैकल्पिक: अपनी राय लिखें — जो गलत लगा, या जो सही था…" : "Optional: share what seemed off, or what rang true…",
     submit:      hi ? "प्रतिक्रिया भेजें" : "Submit feedback",
     clear:       hi ? "साफ करें" : "Clear",
