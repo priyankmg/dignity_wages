@@ -219,6 +219,10 @@ export default function DisclaimerGate({ children }) {
     writeAck("accepted");
     setStatus("accepted");
     await logAck("accepted", lang);
+    // Always land on home after acknowledgement (not About/Contact/etc.)
+    if (router.pathname !== "/") {
+      router.replace("/");
+    }
   };
 
   const handleDeny = async () => {
