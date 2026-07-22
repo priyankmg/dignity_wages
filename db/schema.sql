@@ -242,7 +242,7 @@ CREATE INDEX idx_feedback_created ON dwi_feedback (created_at DESC);
 CREATE INDEX idx_feedback_thumbs  ON dwi_feedback (thumbs);
 CREATE INDEX idx_feedback_geo     ON dwi_feedback (ip_country, ip_region);
 
--- ── 8. Contact form messages ───────────────────────────────────────────────────
+-- ── 9. Contact form messages ───────────────────────────────────────────────────
 -- Always written by /api/contact. Outbound email is best-effort when
 -- RESEND_API_KEY is set in the environment.
 
