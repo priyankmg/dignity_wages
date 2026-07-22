@@ -19,8 +19,8 @@ export default function About() {
       <Head>
         <title>{hi ? "परिचय — गरिमा सूचकांक" : "About — Dignity Index"}</title>
         <meta name="description" content={hi
-          ? "गरिमा सूचकांक प्रियंक मोहन की सोच का परिणाम है — तकनीक को सही दिशा में लगाकर जटिल समस्याओं को सुलझाने का प्रयास।"
-          : "Dignity Index is the brainchild of Priyank Mohan — a technologist using technology to make the cost of a dignified life visible."} />
+          ? "गरिमा सूचकांक प्रियंक मोहन द्वारा बनाया गया है — तकनीक को सही दिशा में लगाकर जटिल समस्याओं को सुलझाने का प्रयास।"
+          : "Dignity Index was created by Priyank Mohan — a technologist using technology to make the cost of a dignified life visible."} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
       <style>{GLOBAL_STYLE}</style>
