@@ -56,14 +56,6 @@ export default function DisclaimerPage() {
       <div style={{ background: "#fff", padding: "40px 0 72px" }}>
         <div className="container">
           <div style={{ maxWidth: 720, margin: "0 auto" }}>
-            <div style={{
-              background: "#F0F4F8", borderRadius: 10, padding: "12px 16px",
-              fontSize: 13, color: "#4A6178", lineHeight: 1.6, marginBottom: 28,
-            }}>
-              {hi
-                ? <>पढ़ने के बाद, स्वीकृति देने के लिए <a href="/" style={{ color: "#1A4F7A", fontWeight: 600 }}>होम</a> पर वापस जाएँ और «मैं समझता/समझती हूँ» चुनें।</>
-                : <>When you finish reading, return to the <a href="/" style={{ color: "#1A4F7A", fontWeight: 600 }}>home page</a> and select &ldquo;I Understand&rdquo;.</>}
-            </div>
             {copy.sections.map((s) => (
               <section key={s.h} style={{ marginBottom: 28 }}>
                 <h2 style={{
