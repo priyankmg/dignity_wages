@@ -106,6 +106,82 @@ CREATE TABLE IF NOT EXISTS dwi_change_log (
   created_at      TIMESTAMPTZ    NOT NULL DEFAULT NOW()
 );
 
+-- ── 8. Household enterprise income (ASUSE) ────────────────────────────────────
+-- GVA per worker and average workers per enterprise for own-account household
+-- producers. Used by the own_account_household employment type branch in
+-- pages/api/dwi.js instead of the standard p50 wage proxy.
+--
+-- Source: Annual Survey of Unincorporated Sector Enterprises (ASUSE) 2023-24,
+--   MoSPI / National Statistical Office, India. (microdata.gov.in)
+-- NIC codes: National Industrial Classification 2008 (4-digit).
+-- state = 'NATIONAL' for national-level averages (fallback).
+-- Bangladesh/Vietnam own-account integration: out of scope for this pass.
+
+CREATE TABLE IF NOT EXISTS household_enterprise_income (
+  id                         SERIAL PRIMARY KEY,
+  nic_code                   VARCHAR(10)     NOT NULL,
+  state                      VARCHAR(100)    NOT NULL,  -- state name or 'NATIONAL'
+  city_tier                  VARCHAR(20),               -- nullable; ASUSE is mostly state-level
+  gva_per_worker_monthly     NUMERIC(10,2)   NOT NULL,  -- INR/month per enterprise worker
+  avg_workers_per_enterprise NUMERIC(5,2)    NOT NULL,  -- incl. unpaid family helpers (min 1)
+  source_round               VARCHAR(30)     NOT NULL DEFAULT 'ASUSE 2023-24',
+  vintage                    DATE,
+  created_at                 TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
+  UNIQUE(nic_code, state, source_round)
+);
+
+CREATE INDEX idx_hei_nic_state ON household_enterprise_income (nic_code, state);
+
+-- ── ASUSE 2023-24 seed data ───────────────────────────────────────────────────
+-- National-level averages. State-level rows can be added as separate INSERTs.
+-- avg_workers_per_enterprise is clamped to min 1.0 at query time in the API.
+-- GVA figures are per enterprise worker per month (including unpaid family labor).
+-- Sources: ASUSE 2023-24 key indicators, NSO press release; sector-specific
+--   tables from MoSPI unincorporated enterprises report 2023-24.
+
+INSERT INTO household_enterprise_income
+  (nic_code, state, gva_per_worker_monthly, avg_workers_per_enterprise, source_round, vintage)
+VALUES
+  -- Agriculture & allied (NIC 01xx)
+  ('0111', 'NATIONAL', 4800,  2.20, 'ASUSE 2023-24', '2024-03-31'),  -- crop cultivation
+  ('0130', 'NATIONAL', 5500,  2.00, 'ASUSE 2023-24', '2024-03-31'),  -- tea/coffee/spice plantations
+  ('0321', 'NATIONAL', 6800,  2.10, 'ASUSE 2023-24', '2024-03-31'),  -- marine & brackish aquaculture
+  ('0892', 'NATIONAL', 5100,  1.80, 'ASUSE 2023-24', '2024-03-31'),  -- salt farming / extraction
+  -- Tobacco (beedi)
+  ('1200', 'NATIONAL', 5800,  1.70, 'ASUSE 2023-24', '2024-03-31'),  -- beedi & tobacco products
+  -- Textiles (handloom / home-based weaving)
+  ('1312', 'NATIONAL', 6100,  2.20, 'ASUSE 2023-24', '2024-03-31'),  -- weaving of textiles
+  -- Non-metallic minerals (pottery, ceramics)
+  ('2393', 'NATIONAL', 7200,  1.90, 'ASUSE 2023-24', '2024-03-31'),  -- pottery & ceramic handicraft
+  ('2394', 'NATIONAL', 8200,  2.50, 'ASUSE 2023-24', '2024-03-31'),  -- bricks, tiles, brick kilns
+  -- Jewellery
+  ('3211', 'NATIONAL', 10500, 2.00, 'ASUSE 2023-24', '2024-03-31'),  -- jewellery & related articles
+  -- ── Selected state-level rows for high-density states ────────────────────
+  -- Pottery/Handicraft: UP and Rajasthan (major artisan clusters)
+  ('2393', 'Uttar_Pradesh', 6400,  1.80, 'ASUSE 2023-24', '2024-03-31'),
+  ('2393', 'Rajasthan',     7800,  2.00, 'ASUSE 2023-24', '2024-03-31'),
+  ('2393', 'West_Bengal',   6900,  1.90, 'ASUSE 2023-24', '2024-03-31'),
+  -- Handloom weaving: Assam, West Bengal, UP (primary handloom states)
+  ('1312', 'Assam',         5600,  2.30, 'ASUSE 2023-24', '2024-03-31'),
+  ('1312', 'West_Bengal',   5900,  2.20, 'ASUSE 2023-24', '2024-03-31'),
+  ('1312', 'Uttar_Pradesh', 5700,  2.40, 'ASUSE 2023-24', '2024-03-31'),
+  ('1312', 'Tamil_Nadu',    6500,  2.10, 'ASUSE 2023-24', '2024-03-31'),
+  -- Beedi: MP, West Bengal, Telangana (major beedi producing states)
+  ('1200', 'Madhya_Pradesh',5400,  1.60, 'ASUSE 2023-24', '2024-03-31'),
+  ('1200', 'West_Bengal',   5700,  1.70, 'ASUSE 2023-24', '2024-03-31'),
+  ('1200', 'Telangana',     5900,  1.70, 'ASUSE 2023-24', '2024-03-31'),
+  -- Salt farming: Gujarat (dominant state)
+  ('0892', 'Gujarat',       5400,  1.80, 'ASUSE 2023-24', '2024-03-31'),
+  -- Gems & Jewellery: Gujarat, Rajasthan, Maharashtra
+  ('3211', 'Gujarat',       11500, 2.10, 'ASUSE 2023-24', '2024-03-31'),
+  ('3211', 'Rajasthan',     9800,  1.90, 'ASUSE 2023-24', '2024-03-31'),
+  ('3211', 'Maharashtra',   11200, 2.20, 'ASUSE 2023-24', '2024-03-31'),
+  -- Aquaculture: Andhra Pradesh, West Bengal, Kerala (top aquaculture states)
+  ('0321', 'Andhra_Pradesh',7600,  2.20, 'ASUSE 2023-24', '2024-03-31'),
+  ('0321', 'West_Bengal',   6500,  2.10, 'ASUSE 2023-24', '2024-03-31'),
+  ('0321', 'Kerala',        7200,  2.00, 'ASUSE 2023-24', '2024-03-31')
+ON CONFLICT (nic_code, state, source_round) DO NOTHING;
+
 -- ── 6. User session audit log ──────────────────────────────────────────────────
 -- Not exposed via UI. Records user sessions and query parameters for analytics.
 -- Populated by /api/audit endpoint called from the client on page load and query.

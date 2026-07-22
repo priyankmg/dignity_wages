@@ -110,6 +110,45 @@ async function loadTierMults(sql) {
   return store('tierMults', out);
 }
 
+// Loads ASUSE household enterprise income: { nicCode: { national, states:{} } }
+// Falls through to FB_ASUSE when DB is absent.
+async function loadAsuse(sql) {
+  try {
+    const rows = await sql`
+      SELECT nic_code, state,
+             gva_per_worker_monthly::float    AS gva,
+             avg_workers_per_enterprise::float AS workers,
+             source_round
+      FROM household_enterprise_income
+      ORDER BY nic_code, state`;
+    const out = {};
+    for (const r of rows) {
+      if (!out[r.nic_code]) out[r.nic_code] = { national: null, states: {} };
+      if (r.state === 'NATIONAL') out[r.nic_code].national = { gva: r.gva, workers: r.workers, source: r.source_round };
+      else                        out[r.nic_code].states[r.state] = { gva: r.gva, workers: r.workers };
+    }
+    return out;
+  } catch {
+    return null;  // caller falls back to FB_ASUSE
+  }
+}
+
+// Resolve ASUSE data for a given NIC code + state, returning
+// { gva, workers, coverage_tier, data_source } or null if unavailable.
+function resolveAsuse(nicCode, state, asuseData) {
+  const src = asuseData ?? FB_ASUSE;
+  const entry = src[nicCode];
+  if (!entry) return null;
+  const stateRow = entry.states?.[state];
+  if (stateRow) {
+    return { gva: stateRow.gva, workers: Math.max(1, stateRow.workers), coverage_tier: 'asuse_state_match', data_source: 'ASUSE 2023-24' };
+  }
+  if (entry.national) {
+    return { gva: entry.national.gva, workers: Math.max(1, entry.national.workers), coverage_tier: 'asuse_national_fallback', data_source: entry.national.source || 'ASUSE 2023-24' };
+  }
+  return null;
+}
+
 // ── Hardcoded fallback data ───────────────────────────────────────────────────
 // Used when DATABASE_URL is not set or DB is unreachable.
 // Keep in sync with the seed data in db/schema.sql.
@@ -118,6 +157,37 @@ const FB_BASE_COSTS = {
   IN: { food:5500,    energy:1800,   housing:12000,   healthcare:3500,    transport:3000,    social:2000,   leisure:2500    },
   BD: { food:7000,    energy:1200,   housing:12000,   healthcare:3000,    transport:2500,    social:1800,   leisure:2000    },
   VN: { food:3200000, energy:800000, housing:6000000, healthcare:1500000, transport:1200000, social:900000, leisure:1100000 },
+};
+
+// ── ASUSE 2023-24 fallback: household enterprise income by NIC code ───────────
+// key: NIC 2008 (4-digit string)
+// value: { national: {gva, workers}, states: { stateName: {gva, workers} } }
+//   gva     = GVA per enterprise worker per month (INR), from ASUSE 2023-24 (MoSPI)
+//   workers = avg workers per enterprise incl. unpaid family helpers
+// Bangladesh/Vietnam own-account integration: out of scope for this pass.
+const FB_ASUSE = {
+  '0111': { national: { gva:  4800, workers: 2.20 }, states: {} },                              // Agriculture
+  '0130': { national: { gva:  5500, workers: 2.00 }, states: {} },                              // Plantations
+  '0321': { national: { gva:  6800, workers: 2.10 }, states: { Andhra_Pradesh:{gva:7600,workers:2.20}, West_Bengal:{gva:6500,workers:2.10}, Kerala:{gva:7200,workers:2.00} } }, // Aquaculture
+  '0892': { national: { gva:  5100, workers: 1.80 }, states: { Gujarat:{gva:5400,workers:1.80} } },  // Salt farming
+  '1200': { national: { gva:  5800, workers: 1.70 }, states: { Madhya_Pradesh:{gva:5400,workers:1.60}, West_Bengal:{gva:5700,workers:1.70}, Telangana:{gva:5900,workers:1.70} } }, // Beedi
+  '1312': { national: { gva:  6100, workers: 2.20 }, states: { Assam:{gva:5600,workers:2.30}, West_Bengal:{gva:5900,workers:2.20}, Uttar_Pradesh:{gva:5700,workers:2.40}, Tamil_Nadu:{gva:6500,workers:2.10} } }, // Handloom
+  '2393': { national: { gva:  7200, workers: 1.90 }, states: { Uttar_Pradesh:{gva:6400,workers:1.80}, Rajasthan:{gva:7800,workers:2.00}, West_Bengal:{gva:6900,workers:1.90} } }, // Pottery
+  '2394': { national: { gva:  8200, workers: 2.50 }, states: {} },                              // Brick kiln
+  '3211': { national: { gva: 10500, workers: 2.00 }, states: { Gujarat:{gva:11500,workers:2.10}, Rajasthan:{gva:9800,workers:1.90}, Maharashtra:{gva:11200,workers:2.20} } }, // Gems & jewellery
+};
+
+// Map industry_id → asuse_nic_code (mirrors lib/industries.js)
+const IND_NIC = {
+  Agriculture:      '0111',
+  Plantations:      '0130',
+  Aquaculture_Seafood: '0321',
+  Salt_Farming:     '0892',
+  Beedi_Manufacturing: '1200',
+  Textiles_Garment: '1312',
+  Pottery_Handicraft: '2393',
+  Brick_Kiln:       '2394',
+  Gems_Jewellery:   '3211',
 };
 
 const FB_TIERS = {
@@ -1707,69 +1777,127 @@ function assignVerdict(ratio, lifestyle) {
   return { verdict:'cost_accurate', scale:1.00 };
 }
 
-function computeDWI({ country, industry, region, familySize, indData, regData, baseCosts, tierMults }) {
+function computeDWI({ country, industry, region, familySize, employmentType = 'wage_employed', indData, regData, baseCosts, tierMults, asuseData }) {
   const ind  = indData?.[country]?.[industry];
   const reg  = regData?.[country]?.[region];
   const base = baseCosts?.[country];
   if (!ind || !reg || !base) return null;
 
+  const isOwnAccount = employmentType === 'own_account_household';
+
   const { lifestyle:ls, p25, p50, p75, minDay } = ind;
   const { minWage:regionMin, tier, costIdx } = reg;
   const effectiveMin = Math.max(regionMin, minDay * 26);
-  const realWage     = p50 * costIdx;
   const tierM        = tierMults[tier] ?? tierMults.tier1;
-  // ── Family size handling ──────────────────────────────────────────────────
-  // The basket computes TOTAL HOUSEHOLD cost then divides by estimated workers.
-  // This is the Anker approach: wages support the household, not the individual.
-  // workersPerHousehold: based on India/BD/VN labour force participation data.
-  // For low lifestyle workers (informal, piece-rate): ~1.0 earner per household.
-  // For mid-tier: ~1.2 earners (spouse often works part-time or informally).
-  // For upper/luxury: ~1.5 earners (dual-income households more common).
-  // This avoids the false signal that employers should pay 4× for 4 dependents.
-  const workersPerHousehold = ls >= 6 ? 1.5 : ls >= 4 ? 1.2 : 1.0;
 
-  // Food and social scale with family size but sub-proportionally (economies of
-  // scale: a pot of rice feeds 3 for less than 3× the cost of feeding 1).
-  // Housing scales modestly — 2 rooms for 4 people vs 1 room for 1 person.
-  // Healthcare scales with people but children cost less than adults on average.
+  // ── Family size adjustments (shared by both employment paths) ─────────────
   const fs = Math.min(familySize, 6);
-  const foodAdj    = 0.55 + 0.18 * fs;   // 0.73 for 1 person → 1.63 for 6
-  const socialAdj  = 0.50 + 0.15 * fs;   // 0.65 for 1 → 1.40 for 6
-  const housingAdj = 0.65 + 0.12 * Math.min(fs, 4); // diminishing returns above 4
+  const foodAdj    = 0.55 + 0.18 * fs;
+  const socialAdj  = 0.50 + 0.15 * fs;
+  const housingAdj = 0.65 + 0.12 * Math.min(fs, 4);
 
-  // Childcare: only applicable for lifestyle scores ≥ 4.0 (Middle tier and above).
-  // Below L=4.0 (construction, agriculture, brick kilns, textiles), childcare is
-  // not a market cost — children are cared for by family members or on-site creches.
-  // childcareMonthly is added to the basket only when ls ≥ 4.0 AND family size
-  // implies children are present (familySize ≥ 3, proxy for at least one child).
-  // Scales with lifestyle score and city tier via costIdx.
   const hasChildren = fs >= 3;
   const childcareMonthly = (ls >= 6 && hasChildren)
-    ? Math.round(2500 * costIdx * (ls - 4) / 6)   // Upper-Middle/Luxury: ₹1,500–3,500
+    ? Math.round(2500 * costIdx * (ls - 4) / 6)
     : (ls >= 4 && hasChildren)
-    ? Math.round(800 * costIdx)                     // Middle tier: ₹500–900 (creche/informal)
-    : 0;                                            // Basic tier: zero
-
-  // Mobile/internet: essential at all tiers. Basic plan ₹250/mo, scales with tier.
+    ? Math.round(800 * costIdx)
+    : 0;
   const mobileMonthly = Math.round(250 * costIdx * (0.8 + 0.04 * fs));
 
   let totalRaw = 0;
   const costs = {};
   for (const [cat, baseVal] of Object.entries(base)) {
     let v = baseVal * costIdx * (tierM[cat] ?? 0.8) * lsMult(ls, cat);
-    if (cat === 'food')      v *= foodAdj;
-    if (cat === 'social')    v *= socialAdj;
-    if (cat === 'housing')   v *= housingAdj;
+    if (cat === 'food')    v *= foodAdj;
+    if (cat === 'social')  v *= socialAdj;
+    if (cat === 'housing') v *= housingAdj;
     costs[cat] = Math.round(v);
     totalRaw  += v;
   }
-
-  // Add childcare and mobile as supplementary line items
   if (childcareMonthly > 0) { costs['childcare'] = childcareMonthly; totalRaw += childcareMonthly; }
   if (mobileMonthly > 0)    { costs['mobile']    = mobileMonthly;    totalRaw += mobileMonthly; }
 
-  // Total household cost with 15% buffer, then divide by workers per household
-  // to arrive at the per-worker dignity wage. This is what one earner must bring home.
+  // ── Own-account household producer path ───────────────────────────────────
+  // Income grounded in ASUSE 2023-24 (MoSPI) enterprise GVA per worker.
+  // Normalization: basket divided by avg_workers_per_enterprise (from ASUSE)
+  // instead of the lifestyle-based workersPerHousehold used for wage workers.
+  // This avoids double-counting since ASUSE GVA is already per enterprise worker
+  // (including unpaid family helpers). informality_flag is not applicable.
+  if (isOwnAccount) {
+    const nicCode = IND_NIC[industry];
+    const asuse   = nicCode ? resolveAsuse(nicCode, region, asuseData) : null;
+
+    if (!asuse) {
+      // No ASUSE data available — signal caller to disable the toggle
+      return { __asuse_unavailable: true };
+    }
+
+    const { gva: asuseGva, workers: asuseWorkers, coverage_tier, data_source } = asuse;
+    // Per-worker cost: divide household basket by ASUSE avg enterprise workers
+    const costWithBuffer   = Math.round((totalRaw * 1.15) / asuseWorkers);
+    const realWage         = asuseGva;                     // per enterprise worker
+    const ratio            = realWage / costWithBuffer;
+    const { verdict, scale } = assignVerdict(ratio, ls);
+    const finalDWI         = Math.max(costWithBuffer * scale, effectiveMin);
+    const gap              = Math.max(0, Math.round(finalDWI - effectiveMin));
+    const surplus          = Math.max(0, Math.round(effectiveMin - finalDWI));
+
+    const MASLOW_TIER = { food:'Physiological', energy:'Physiological', housing:'Safety', healthcare:'Safety', transport:'Safety', mobile:'Safety', social:'Belonging', leisure:'Esteem', childcare:'Safety' };
+    const spendingShares = {};
+    const maslowTierShares = { Physiological:0, Safety:0, Belonging:0, Esteem:0 };
+    for (const [cat, val] of Object.entries(costs)) {
+      const share = totalRaw > 0 ? +(val / totalRaw * 100).toFixed(1) : 0;
+      spendingShares[cat] = share;
+      const t = MASLOW_TIER[cat];
+      if (t) maslowTierShares[t] = +(maslowTierShares[t] + share).toFixed(1);
+    }
+
+    const dataCoverage   = getDataCoverage(industry, region);
+    const coverageFactor = COVERAGE_FACTOR[dataCoverage] ?? 0.75;
+    const CONF_RAW = { dignity_crisis:0.88, cost_accurate:0.85, false_negative_risk:0.78, cost_adjusted_down:ratio<0.5?0.52:0.62 };
+    const CONF     = Object.fromEntries(Object.entries(CONF_RAW).map(([k,v]) => [k, +(v * coverageFactor).toFixed(2)]));
+    const POLICY   = {
+      dignity_crisis:      'Household enterprise income is below the dignity basket. This household cannot meet basic needs from enterprise activity alone.',
+      cost_accurate:       'Household enterprise income is broadly consistent with the cost basket. This is a reasonable dignity benchmark.',
+      false_negative_risk: 'Enterprise income substantially exceeds the cost basket — the dignity benchmark may be conservative for this sector.',
+      cost_adjusted_down:  'Enterprise income is well below expected for this industry type. Verify region-industry combination or check for data coverage gaps.',
+    };
+    const SEVERITY = { dignity_crisis:'critical', cost_accurate:gap>0?'gap':surplus>0?'surplus':'match', false_negative_risk:'underestimate', cost_adjusted_down:'anomaly' };
+
+    return {
+      country,
+      input:          { industry, region, familySize, employmentType: 'own_account_household' },
+      employmentType: 'own_account_household',
+      incomeBasis:    'mixed_income_per_enterprise_worker',
+      asuseContext:   { dataSource: data_source, avgEnterpriseWorkers: asuseWorkers, coverageTier: coverage_tier, nicCode,
+                        note: 'GVA per enterprise worker from ASUSE (MoSPI survey of unincorporated enterprises). Includes unpaid family labor. Not comparable to a wage rate.' },
+      lifestyle:      { score:ls, tier:ls>=8?'Luxury':ls>=6?'Upper-Middle':ls>=4?'Middle':'Basic' },
+      householdNorm:  { workersPerHousehold: asuseWorkers, familySize, note: `Total household basket divided by ${asuseWorkers} average enterprise workers (ASUSE). Earner normalization for wage workers not applied.` },
+      costBasket:     { ...costs, totalWithBuffer: costWithBuffer },
+      spendingShares,
+      maslowTierShares,
+      wages: {
+        effectiveMinWage:   effectiveMin,
+        realWageP25:        Math.round(p25 * costIdx),  // wage-path signals kept for reference
+        realWageP50:        Math.round(realWage),        // repurposed: household GVA per worker
+        realWageP75:        Math.round(p75 * costIdx),
+        ratio:              +ratio.toFixed(3),
+        informality:        null,                        // not applicable for self-employed
+        informality_note:   'not_applicable_self_employed',
+        wagesBelowLegal:    realWage < effectiveMin,
+        isPieceRate:        false,
+        ctcDistortionRisk:  false,
+        overtimeRisk:       false,
+      },
+      dwi:     { monthly:Math.round(finalDWI), hourly:+(finalDWI/208).toFixed(2), annual:Math.round(finalDWI*12), gap, surplus, meetsMinimum:gap===0 },
+      verdict: { assessment:verdict, confidence:CONF[verdict]??0.75, policy:POLICY[verdict]??'', severity:SEVERITY[verdict]??'unknown' },
+      dataCoverage: { level:dataCoverage, factor:coverageFactor, note: dataCoverage==='none'?'This industry does not typically operate in this region.':dataCoverage==='low'?'Limited data — treat with caution.':dataCoverage==='high'?'Good data coverage.':'Moderate data coverage.' },
+    };
+  }
+
+  // ── Standard wage-employed path (unchanged) ───────────────────────────────
+  const workersPerHousehold = ls >= 6 ? 1.5 : ls >= 4 ? 1.2 : 1.0;
+  const realWage     = p50 * costIdx;
   const costWithBuffer = Math.round((totalRaw * 1.15) / workersPerHousehold);
   const ratio          = realWage / costWithBuffer;
   const { verdict, scale } = assignVerdict(ratio, ls);
@@ -1850,20 +1978,20 @@ function computeDWI({ country, industry, region, familySize, indData, regData, b
 async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error:'Method not allowed' });
 
-  const { country, industry, region, familySize = 3 } = req.body;
+  const { country, industry, region, familySize = 3, employment_type = 'wage_employed' } = req.body;
   if (!country || !industry || !region)
     return res.status(400).json({ error:'country, industry, and region are required' });
 
-  let indData, regData, baseCosts, tierMults, dataSource = 'fallback';
+  let indData, regData, baseCosts, tierMults, asuseData = null, dataSource = 'fallback';
 
   if (process.env.DATABASE_URL) {
     try {
       const { neon } = await import('@neondatabase/serverless');
       const sql = neon(process.env.DATABASE_URL);
-      const [r, i, b, t] = await Promise.all([
-        loadRegions(sql), loadIndustries(sql), loadBaseCosts(sql), loadTierMults(sql)
+      const [r, i, b, t, a] = await Promise.all([
+        loadRegions(sql), loadIndustries(sql), loadBaseCosts(sql), loadTierMults(sql), loadAsuse(sql)
       ]);
-      regData = r; indData = i; baseCosts = b; tierMults = t;
+      regData = r; indData = i; baseCosts = b; tierMults = t; asuseData = a;
       dataSource = 'live_db';
     } catch (err) {
       console.error('DB error, using fallback:', err.message);
@@ -1873,10 +2001,16 @@ async function handler(req, res) {
   if (dataSource === 'fallback') {
     indData = FB_INDUSTRIES; regData = FB_REGIONS;
     baseCosts = FB_BASE_COSTS; tierMults = FB_TIERS;
+    // asuseData stays null → resolveAsuse falls back to FB_ASUSE
   }
 
-  const result = computeDWI({ country, industry, region, familySize:parseInt(familySize), indData, regData, baseCosts, tierMults });
+  const result = computeDWI({ country, industry, region, familySize:parseInt(familySize), employmentType: employment_type, indData, regData, baseCosts, tierMults, asuseData });
   if (!result) return res.status(400).json({ error:'Unknown combination — check country, industry, and region values' });
+
+  // Signal when own-account is requested but ASUSE data unavailable for this combo
+  if (result.__asuse_unavailable) {
+    return res.status(422).json({ error:'own_account_unavailable', message:'No ASUSE data available for this industry. The self-employed option cannot be shown.' });
+  }
 
   result.meta = { dataSource, computedAt: new Date().toISOString() };
 

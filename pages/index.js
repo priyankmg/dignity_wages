@@ -156,6 +156,7 @@ function WageComparison({ wages, dwi, toUnit, unitLabel }) {
 function ResultPanel({ result, lang }) {
   const [unit, setUnit] = useState("monthly");
   const hi = lang === "hi";
+  const isOA = result.employmentType === 'own_account_household';
   const tier = getHierarchyTier(result);
   const htBase = HIERARCHY_TIER[tier] || HIERARCHY_TIER[3];
   const htL = htBase[hi ? "hi" : "en"];
@@ -177,7 +178,7 @@ function ResultPanel({ result, lang }) {
     dwiSub:            hi ? "मासिक · प्रति कमाने वाला · कर के बाद" : "Monthly · per earner · after tax",
     legalMinLabel:     hi ? "कानूनी न्यूनतम वेतन" : "Legal Minimum Wage",
     legalMinSub:       hi ? "वैधानिक न्यूनतम — राज्य या केंद्र" : "Statutory floor — state or central",
-    prevWage:          hi ? "प्रचलित वेतन (P50)" : "Prevailing Wage (P50)",
+    prevWage:          hi ? (isOA?"घरेलू उद्यम आय (प्रति कामगार)":"प्रचलित वेतन (P50)") : (isOA?"Household Enterprise Income / Worker":"Prevailing Wage (P50)"),
     priorityTier:      hi ? "प्राथमिकता स्तर" : "Priority Tier",
     opFloor:           tier===2 ? (hi?"प्रभावी न्यूनतम: कानूनी न्यूनतम":"Operative floor: Legal minimum") : tier===4 ? (hi?"टोकरी और कानूनी न्यूनतम — दोनों अपूर्ण":"Both basket & legal min unmet") : (hi?"प्रभावी न्यूनतम: मास्लो टोकरी":"Operative floor: Maslow basket"),
     informality:       hi ? "⚠ अनौपचारिकता पाई गई — प्रचलित वेतन कानूनी न्यूनतम से कम" : "⚠ Informality detected — prevailing wages appear below the legal minimum",
@@ -235,7 +236,9 @@ function ResultPanel({ result, lang }) {
             </div>
             <p style={{fontSize:13,color:ht.text,lineHeight:1.7,marginBottom:6}}>{ht.description}</p>
             <p style={{fontSize:12,color:"#6B7F90",lineHeight:1.6}}>{result.verdict.policy}</p>
-            {result.wages.informality&&<p style={{fontSize:13,color:"#B33A2A",marginTop:8,fontWeight:500}}>{s.informality}</p>}
+            {result.wages.informality === null
+              ? <p style={{fontSize:12,color:"#6B7F90",marginTop:6,fontStyle:"italic"}}>{hi?"अनौपचारिकता संकेतक: स्व-नियोजित पर लागू नहीं।":"Informality flag: not applicable for self-employed."}</p>
+              : result.wages.informality&&<p style={{fontSize:13,color:"#B33A2A",marginTop:8,fontWeight:500}}>{s.informality}</p>}
           </div>
           <div style={{textAlign:"right",flexShrink:0}}>
             <div style={{fontSize:11,color:"#6B7F90",marginBottom:2}}>{s.modelConf}</div>
@@ -258,6 +261,23 @@ function ResultPanel({ result, lang }) {
         </div>
       </div>
 
+      {/* ASUSE context banner — own-account only */}
+      {isOA && result.asuseContext && (
+        <div style={{marginBottom:16,padding:"12px 16px",background:"#EEF6FF",border:"1px solid #B5D4F4",borderRadius:10,display:"flex",gap:10,alignItems:"flex-start"}}>
+          <span style={{fontSize:16,flexShrink:0}}>🏺</span>
+          <div>
+            <div style={{fontSize:12,fontWeight:600,color:"#0C447C",marginBottom:3}}>
+              {hi?"घरेलू उद्यम आय पथ — ASUSE 2023-24":"Household enterprise income path — ASUSE 2023-24"}
+            </div>
+            <div style={{fontSize:11,color:"#185FA5",lineHeight:1.6}}>
+              {hi
+                ? `आय अनुमान MoSPI के असंगठित उद्यम सर्वेक्षण (ASUSE) पर आधारित है। प्रति कामगार GVA में अवैतनिक पारिवारिक श्रम शामिल है। औसत ${result.asuseContext.avgEnterpriseWorkers} कामगार/उद्यम · ${result.asuseContext.coverageTier === 'asuse_state_match' ? 'राज्य स्तर डेटा' : 'राष्ट्रीय औसत (राज्य डेटा अनुपलब्ध)'}`
+                : `Income estimated from MoSPI's survey of unincorporated enterprises. GVA per worker includes unpaid family labour. Avg ${result.asuseContext.avgEnterpriseWorkers} workers/enterprise · ${result.asuseContext.coverageTier === 'asuse_state_match' ? 'state-level data' : 'national average (state data unavailable)'}`}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Unit toggle */}
       <div style={{display:"flex",gap:6,marginBottom:20}}>
         {[["hourly",s.hourly],["monthly",s.monthly],["annually",s.annually]].map(([u,lbl])=>(
@@ -271,7 +291,11 @@ function ResultPanel({ result, lang }) {
       <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(175px,1fr))",gap:14,marginBottom:24}}>
         <StatCard label={s.dwiLabel} value={dwiVal} sub={s.dwiSub} accent="#0F2336"/>
         <StatCard label={s.legalMinLabel} value={uf(result.wages.effectiveMinWage)} sub={s.legalMinSub} accent="#1A4F7A"/>
-        <StatCard label={s.prevWage} value={uf(result.wages.realWageP50)} sub={`${hi?"रेंज":"Range"} ${SYM}${fmt(toUnit(result.wages.realWageP25))} – ${SYM}${fmt(toUnit(result.wages.realWageP75))}${ul}`} accent="#0E7C69"/>
+        <StatCard label={s.prevWage} value={uf(result.wages.realWageP50)}
+          sub={isOA
+            ? (hi?`ASUSE 2023-24 · ${result.asuseContext?.coverageTier==='asuse_state_match'?'राज्य स्तर':'राष्ट्रीय औसत'}  · ${result.asuseContext?.avgEnterpriseWorkers} कामगार/उद्यम`:`ASUSE 2023-24 · ${result.asuseContext?.coverageTier==='asuse_state_match'?'state match':'national avg'} · ${result.asuseContext?.avgEnterpriseWorkers} workers/enterprise`)
+            : `${hi?"रेंज":"Range"} ${SYM}${fmt(toUnit(result.wages.realWageP25))} – ${SYM}${fmt(toUnit(result.wages.realWageP75))}${ul}`}
+          accent="#0E7C69"/>
         <div style={{background:"#fff",border:`2px solid ${ht.border}`,borderRadius:14,padding:"16px 18px"}}>
           <div style={{fontSize:11,color:"#6B7F90",marginBottom:6,textTransform:"uppercase",letterSpacing:"0.06em"}}>{s.priorityTier}</div>
           <div style={{fontSize:22,fontWeight:700,color:ht.text,marginBottom:4}}>{hi?"स्तर":"Tier"} {tier}</div>
@@ -472,13 +496,14 @@ function FeedbackPanel({ result, lang, sessionId }) {
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
 export default function Home() {
-  const [lang,     setLang]     = useState("en");
-  const [industry, setIndustry] = useState("");
-  const [region,   setRegion]   = useState("");
-  const [family,   setFamily]   = useState("3");
-  const [loading,  setLoading]  = useState(false);
-  const [result,   setResult]   = useState(null);
-  const [error,    setError]    = useState("");
+  const [lang,           setLang]           = useState("en");
+  const [industry,       setIndustry]       = useState("");
+  const [region,         setRegion]         = useState("");
+  const [family,         setFamily]         = useState("3");
+  const [employmentType, setEmploymentType] = useState(null); // null = not yet chosen (for eligible industries)
+  const [loading,        setLoading]        = useState(false);
+  const [result,         setResult]         = useState(null);
+  const [error,          setError]          = useState("");
   const sessionRef   = useRef(null);
   const sessionStart = useRef(null);
 
@@ -519,19 +544,31 @@ export default function Home() {
     return Object.entries(groups).map(([tier,items])=>({label:grpMap[tier]||tier,items}));
   }, [lang]);
 
+  const selectedIndustryMeta = useMemo(() => INDUSTRIES.find(i => i.value === industry), [industry]);
+  const showEmpToggle = selectedIndustryMeta?.allows_own_account === true;
+  // Reset employment type when industry changes (especially when switching to a non-eligible one)
+  useEffect(() => {
+    setEmploymentType(null);
+    setResult(null);
+    setError("");
+  }, [industry]);
+
+  const resolvedEmpType = showEmpToggle ? (employmentType ?? 'wage_employed') : 'wage_employed';
+
   const handleSubmit = useCallback(async (e) => {
     if (e?.preventDefault) e.preventDefault();
     if (!industry || !region) { setError(lang==="hi"?"कृपया एक उद्योग और एक क्षेत्र दोनों चुनें।":"Please select both an industry and a region."); return; }
+    if (showEmpToggle && employmentType === null) { setError(lang==="hi"?"कृपया रोजगार प्रकार चुनें।":"Please select an employment type."); return; }
     setError(""); setLoading(true); setResult(null);
     try {
-      const res = await fetch("/api/dwi", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({country:COUNTRY,industry,region,familySize:parseInt(family)}) });
+      const res = await fetch("/api/dwi", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({country:COUNTRY,industry,region,familySize:parseInt(family),employment_type:resolvedEmpType}) });
       const text = await res.text();
       let data; try { data=JSON.parse(text); } catch { throw new Error(`Server returned an unexpected response (status ${res.status}).`); }
       if (!res.ok) throw new Error(data.error||"Server error");
       setResult(data);
       if (sessionRef.current) sendAudit({session_id:sessionRef.current,event_type:"query",industry,region,family_size:parseInt(family),session_started_at:sessionStart.current});
     } catch(err) { setError(err.message); } finally { setLoading(false); }
-  }, [industry, region, family, lang]);
+  }, [industry, region, family, lang, resolvedEmpType, showEmpToggle, employmentType]);
 
   useEffect(() => { if (result && industry && region) handleSubmit(null); }, [family]); // eslint-disable-line
 
@@ -591,6 +628,44 @@ export default function Home() {
               </select>
             </div>
           </div>
+
+          {/* Employment type toggle — only for own-account eligible industries */}
+          {showEmpToggle && (
+            <div style={{marginBottom:16,padding:"14px 16px",background:"#F7F9FB",borderRadius:10,border:"1px solid rgba(15,35,54,0.1)"}}>
+              <div style={{fontSize:11,fontWeight:600,color:"#4A6178",letterSpacing:"0.06em",textTransform:"uppercase",marginBottom:10}}>
+                {lang==="hi"?"रोजगार प्रकार":"Employment Type"}
+                <span style={{marginLeft:6,fontSize:10,fontWeight:400,textTransform:"none",letterSpacing:0,color:"#9BA8B5"}}>
+                  {lang==="hi"?"— उद्योग के लिए लागू":"— applies to this industry"}
+                </span>
+              </div>
+              <div style={{display:"flex",flexDirection:"column",gap:8}}>
+                {[
+                  { val:"wage_employed",
+                    label:      lang==="hi"?"नियोजित (वेतन या तनख्वाह)":"Employed (wage or salary)",
+                    sub:        lang==="hi"?"कारखाने, दुकान, या नियोक्ता के लिए काम करता है":"Works for a factory, shop, or employer" },
+                  { val:"own_account_household",
+                    label:      lang==="hi"?"स्व-नियोजित / पारिवारिक उद्यम":"Self-employed / family workshop",
+                    sub:        lang==="hi"?"जैसे: कारीगर, हस्तशिल्पकार, परिवार-आधारित उत्पादन। इसमें अवैतनिक पारिवारिक सहायक भी शामिल हैं।":"e.g. artisan, craft producer, family-based production. Includes unpaid family members contributing labour.",
+                    asuse:      lang==="hi"?"आय अनुमान: ASUSE 2023-24 (MoSPI — असंगठित उद्यम सर्वेक्षण)":"Income estimated from ASUSE 2023-24 (MoSPI survey of unincorporated enterprises)" },
+                ].map(opt => {
+                  const selected = employmentType === opt.val;
+                  return (
+                    <div key={opt.val} onClick={() => setEmploymentType(opt.val)}
+                      style={{display:"flex",alignItems:"flex-start",gap:12,padding:"12px 14px",borderRadius:8,border:`1.5px solid ${selected?"#0F2336":"rgba(15,35,54,0.15)"}`,background:selected?"#0F2336":"#fff",cursor:"pointer",transition:"all 0.2s"}}>
+                      <div style={{width:18,height:18,borderRadius:"50%",border:`2px solid ${selected?"#fff":"#9BA8B5"}`,background:selected?"#fff":"transparent",flexShrink:0,marginTop:1,display:"flex",alignItems:"center",justifyContent:"center"}}>
+                        {selected&&<div style={{width:8,height:8,borderRadius:"50%",background:"#0F2336"}}/>}
+                      </div>
+                      <div>
+                        <div style={{fontSize:13,fontWeight:600,color:selected?"#fff":"#0F2336",marginBottom:2}}>{opt.label}</div>
+                        <div style={{fontSize:11,color:selected?"rgba(255,255,255,0.75)":"#6B7F90",lineHeight:1.5}}>{opt.sub}</div>
+                        {opt.asuse && <div style={{fontSize:10,color:selected?"rgba(255,255,255,0.55)":"#9BA8B5",marginTop:4}}>ⓘ {opt.asuse}</div>}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           <div className="form-row" style={{display:"grid",gridTemplateColumns:"1fr",gap:12}}>
             <div>
