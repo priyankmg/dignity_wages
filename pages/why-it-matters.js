@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Head from "next/head";
 import SiteNav from "../components/SiteNav";
+import SiteFooter from "../components/SiteFooter";
 
 const GLOBAL_STYLE = `
   * { box-sizing: border-box; }
@@ -163,15 +164,7 @@ export default function WhyItMatters() {
         </div>
       </div>
 
-      {/* Footer */}
-      <div style={{ borderTop:"1px solid rgba(15,35,54,0.1)", background:"#fff", padding:"16px 0" }}>
-        <div className="container" style={{ display:"flex", justifyContent:"space-between", alignItems:"center", flexWrap:"wrap", gap:8 }}>
-          <div style={{ fontSize:11, color:"#6B7F90" }}>
-            {hi ? "गरिमा सूचकांक · निर्मित: प्रियंक मोहन · पेटेंट लंबित" : "Dignity Index · Built by Priyank Mohan · Patent Pending"}
-          </div>
-          <div style={{ fontSize:11, color:"#9BA8B5" }}>🇮🇳 India</div>
-        </div>
-      </div>
+      <SiteFooter lang={lang} />
     </>
   );
 }

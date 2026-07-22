@@ -3,6 +3,7 @@ import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import Head from "next/head";
 import { INDUSTRIES, REGIONS_BY_COUNTRY } from "../lib/industries";
 import SiteNav from "../components/SiteNav";
+import SiteFooter from "../components/SiteFooter";
 
 const COUNTRY = "IN";
 const SYM = "₹";
@@ -785,19 +786,15 @@ export default function Home() {
         <div className="container">
           <div style={{fontSize:11,color:"#6B7F90",lineHeight:1.8,textAlign:"center",maxWidth:760,margin:"0 auto"}}>
             {lang==="hi"
-              ? <><strong style={{color:"#4A6178"}}>कानूनी अस्वीकरण।</strong> गरिमा वेतन सूचकांक (DWI) एक स्वतंत्र वैज्ञानिक मॉडल का परिणाम है। यह कानूनी सलाह, सरकार द्वारा अनुमोदित वेतन सिफारिश, या वैधानिक न्यूनतम वेतन अधिसूचना नहीं है। परिणाम केवल संदर्भ और शोध उद्देश्यों के लिए हैं।</>
-              : <><strong style={{color:"#4A6178"}}>Legal Disclaimer.</strong> The Dignity Index (DWI) is the output of an independent scientific model. It does not constitute legal advice, a government-approved wage recommendation, or a statutory minimum wage notification. Results are for reference and research purposes only.</>}
+              ? <><strong style={{color:"#4A6178"}}>कानूनी अस्वीकरण।</strong> गरिमा सूचकांक (DI) एक स्वतंत्र वैज्ञानिक मॉडल का परिणाम है। यह कानूनी सलाह, सरकार द्वारा अनुमोदित वेतन सिफारिश, या वैधानिक न्यूनतम वेतन अधिसूचना नहीं है। परिणाम केवल संदर्भ और शोध उद्देश्यों के लिए हैं।{" "}
+                  <a href="/disclaimer" style={{color:"#1A4F7A",fontWeight:600}}>पूर्ण अस्वीकरण →</a></>
+              : <><strong style={{color:"#4A6178"}}>Legal Disclaimer.</strong> The Dignity Index (DI) is the output of an independent scientific model. It does not constitute legal advice, a government-approved wage recommendation, or a statutory minimum wage notification. Results are for reference and research purposes only.{" "}
+                  <a href="/disclaimer" style={{color:"#1A4F7A",fontWeight:600}}>Full disclaimer →</a></>}
           </div>
         </div>
       </div>
 
-      {/* Footer */}
-      <div style={{borderTop:"1px solid rgba(15,35,54,0.1)",background:"#fff",padding:"16px 0"}}>
-        <div className="container" style={{display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:8}}>
-          <div style={{fontSize:11,color:"#6B7F90"}}>{lang==="hi"?"गरिमा सूचकांक · निर्मित: प्रियंक मोहन · पेटेंट लंबित":"Dignity Index · Built by Priyank Mohan · Patent Pending"}</div>
-          <div style={{fontSize:11,color:"#9BA8B5"}}>🇮🇳 {lang==="hi"?"भारत · न्यूनतम वेतन अप्रैल 2026":"India · Minimum wages April 2026"}</div>
-        </div>
-      </div>
+      <SiteFooter lang={lang} />
 
       <style>{`
         * { box-sizing: border-box; }
