@@ -612,14 +612,54 @@ export default function Home() {
           <h2 style={{fontFamily:"'DM Serif Display',serif",fontSize:18,color:"#0F2336",marginBottom:4}}>{lang==="hi"?"गणना करें":"Calculate"}</h2>
           <p style={{fontSize:12,color:"#6B7F90",marginBottom:20}}>{lang==="hi"?"उद्योग और राज्य चुनें · गरिमापूर्ण जीवन की लागत जानें":"Select an industry and state to estimate the cost of a dignified life"}</p>
 
-          <div className="form-row" style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginBottom:16}}>
-            <div>
-              <label style={{display:"block",fontSize:11,fontWeight:600,color:"#4A6178",letterSpacing:"0.06em",textTransform:"uppercase",marginBottom:8}}>{lang==="hi"?"उद्योग":"Industry"}</label>
-              <select value={industry} onChange={e=>setIndustry(e.target.value)} style={{width:"100%",padding:"10px 12px",borderRadius:10,border:"1px solid rgba(15,35,54,0.2)",fontSize:13,color:industry?"#0F2336":"#9BA8B5",background:"#fff",fontFamily:"inherit",appearance:"none",cursor:"pointer",outline:"none"}}>
-                <option value="">{lang==="hi"?"उद्योग चुनें…":"Select industry…"}</option>
-                {industryGroups.map(g=><optgroup key={g.label} label={g.label}>{g.items.map(i=><option key={i.value} value={i.value}>{lang==="hi"?(IND_HI[i.value]||i.label):i.label}</option>)}</optgroup>)}
-              </select>
+          <div style={{marginBottom:16}}>
+            <label style={{display:"block",fontSize:11,fontWeight:600,color:"#4A6178",letterSpacing:"0.06em",textTransform:"uppercase",marginBottom:8}}>{lang==="hi"?"उद्योग":"Industry"}</label>
+            <select value={industry} onChange={e=>setIndustry(e.target.value)} style={{width:"100%",padding:"10px 12px",borderRadius:10,border:"1px solid rgba(15,35,54,0.2)",fontSize:13,color:industry?"#0F2336":"#9BA8B5",background:"#fff",fontFamily:"inherit",appearance:"none",cursor:"pointer",outline:"none"}}>
+              <option value="">{lang==="hi"?"उद्योग चुनें…":"Select industry…"}</option>
+              {industryGroups.map(g=><optgroup key={g.label} label={g.label}>{g.items.map(i=><option key={i.value} value={i.value}>{lang==="hi"?(IND_HI[i.value]||i.label):i.label}</option>)}</optgroup>)}
+            </select>
+          </div>
+
+          {/* Employment type toggle — appears right after industry, only for own-account eligible industries */}
+          {showEmpToggle && (
+            <div style={{marginBottom:16}}>
+              <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:8}}>
+                <span style={{fontSize:11,fontWeight:600,color:"#4A6178",letterSpacing:"0.06em",textTransform:"uppercase"}}>
+                  {lang==="hi"?"रोजगार प्रकार":"Employment Type"}
+                </span>
+                <span title={lang==="hi"?"यह उद्योग में स्व-नियोजित (कारीगर, पारिवारिक उद्यम) और वेतनभोगी कामगार दोनों होते हैं। सही परिणाम के लिए एक चुनें।":"This industry has both wage-employed and self-employed household producers. Select the one that applies. Income for self-employed is estimated from ASUSE 2023-24 (MoSPI survey of unincorporated enterprises), which measures GVA per worker including unpaid family labour."}
+                  style={{width:16,height:16,borderRadius:"50%",background:"#EEF3F8",border:"1px solid rgba(15,35,54,0.15)",fontSize:10,fontWeight:600,color:"#6B7F90",display:"inline-flex",alignItems:"center",justifyContent:"center",cursor:"help",flexShrink:0}}>
+                  ⓘ
+                </span>
+              </div>
+              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}} className="form-row">
+                {[
+                  { val:"wage_employed",
+                    icon:"🏭",
+                    label: lang==="hi"?"नियोजित (वेतन या तनख्वाह)":"Employed (wage or salary)",
+                    sub:   lang==="hi"?"नियोक्ता के लिए काम करता है":"Works for an employer" },
+                  { val:"own_account_household",
+                    icon:"🏺",
+                    label: lang==="hi"?"स्व-नियोजित / पारिवारिक उद्यम":"Self-employed / family workshop",
+                    sub:   lang==="hi"?"इसमें अवैतनिक पारिवारिक सहायक भी शामिल हैं।":"Includes unpaid family members contributing labour." },
+                ].map(opt => {
+                  const selected = employmentType === opt.val;
+                  return (
+                    <button key={opt.val} type="button" onClick={() => setEmploymentType(opt.val)}
+                      style={{display:"flex",alignItems:"flex-start",gap:10,padding:"12px 14px",borderRadius:10,border:`2px solid ${selected?"#0F2336":"rgba(15,35,54,0.15)"}`,background:selected?"#0F2336":"#fff",cursor:"pointer",textAlign:"left",fontFamily:"inherit",transition:"all 0.15s",width:"100%"}}>
+                      <span style={{fontSize:20,lineHeight:1,marginTop:1,flexShrink:0}}>{opt.icon}</span>
+                      <div>
+                        <div style={{fontSize:13,fontWeight:600,color:selected?"#fff":"#0F2336",marginBottom:3,lineHeight:1.3}}>{opt.label}</div>
+                        <div style={{fontSize:11,color:selected?"rgba(255,255,255,0.7)":"#6B7F90",lineHeight:1.4}}>{opt.sub}</div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
+          )}
+
+          <div className="form-row" style={{display:"grid",gridTemplateColumns:"1fr",gap:12,marginBottom:16}}>
             <div>
               <label style={{display:"block",fontSize:11,fontWeight:600,color:"#4A6178",letterSpacing:"0.06em",textTransform:"uppercase",marginBottom:8}}>{lang==="hi"?"राज्य":"State"}</label>
               <select value={region} onChange={e=>setRegion(e.target.value)} style={{width:"100%",padding:"10px 12px",borderRadius:10,border:"1px solid rgba(15,35,54,0.2)",fontSize:13,color:region?"#0F2336":"#9BA8B5",background:"#fff",fontFamily:"inherit",appearance:"none",cursor:"pointer",outline:"none"}}>
@@ -628,44 +668,6 @@ export default function Home() {
               </select>
             </div>
           </div>
-
-          {/* Employment type toggle — only for own-account eligible industries */}
-          {showEmpToggle && (
-            <div style={{marginBottom:16,padding:"14px 16px",background:"#F7F9FB",borderRadius:10,border:"1px solid rgba(15,35,54,0.1)"}}>
-              <div style={{fontSize:11,fontWeight:600,color:"#4A6178",letterSpacing:"0.06em",textTransform:"uppercase",marginBottom:10}}>
-                {lang==="hi"?"रोजगार प्रकार":"Employment Type"}
-                <span style={{marginLeft:6,fontSize:10,fontWeight:400,textTransform:"none",letterSpacing:0,color:"#9BA8B5"}}>
-                  {lang==="hi"?"— उद्योग के लिए लागू":"— applies to this industry"}
-                </span>
-              </div>
-              <div style={{display:"flex",flexDirection:"column",gap:8}}>
-                {[
-                  { val:"wage_employed",
-                    label:      lang==="hi"?"नियोजित (वेतन या तनख्वाह)":"Employed (wage or salary)",
-                    sub:        lang==="hi"?"कारखाने, दुकान, या नियोक्ता के लिए काम करता है":"Works for a factory, shop, or employer" },
-                  { val:"own_account_household",
-                    label:      lang==="hi"?"स्व-नियोजित / पारिवारिक उद्यम":"Self-employed / family workshop",
-                    sub:        lang==="hi"?"जैसे: कारीगर, हस्तशिल्पकार, परिवार-आधारित उत्पादन। इसमें अवैतनिक पारिवारिक सहायक भी शामिल हैं।":"e.g. artisan, craft producer, family-based production. Includes unpaid family members contributing labour.",
-                    asuse:      lang==="hi"?"आय अनुमान: ASUSE 2023-24 (MoSPI — असंगठित उद्यम सर्वेक्षण)":"Income estimated from ASUSE 2023-24 (MoSPI survey of unincorporated enterprises)" },
-                ].map(opt => {
-                  const selected = employmentType === opt.val;
-                  return (
-                    <div key={opt.val} onClick={() => setEmploymentType(opt.val)}
-                      style={{display:"flex",alignItems:"flex-start",gap:12,padding:"12px 14px",borderRadius:8,border:`1.5px solid ${selected?"#0F2336":"rgba(15,35,54,0.15)"}`,background:selected?"#0F2336":"#fff",cursor:"pointer",transition:"all 0.2s"}}>
-                      <div style={{width:18,height:18,borderRadius:"50%",border:`2px solid ${selected?"#fff":"#9BA8B5"}`,background:selected?"#fff":"transparent",flexShrink:0,marginTop:1,display:"flex",alignItems:"center",justifyContent:"center"}}>
-                        {selected&&<div style={{width:8,height:8,borderRadius:"50%",background:"#0F2336"}}/>}
-                      </div>
-                      <div>
-                        <div style={{fontSize:13,fontWeight:600,color:selected?"#fff":"#0F2336",marginBottom:2}}>{opt.label}</div>
-                        <div style={{fontSize:11,color:selected?"rgba(255,255,255,0.75)":"#6B7F90",lineHeight:1.5}}>{opt.sub}</div>
-                        {opt.asuse && <div style={{fontSize:10,color:selected?"rgba(255,255,255,0.55)":"#9BA8B5",marginTop:4}}>ⓘ {opt.asuse}</div>}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
 
           <div className="form-row" style={{display:"grid",gridTemplateColumns:"1fr",gap:12}}>
             <div>
