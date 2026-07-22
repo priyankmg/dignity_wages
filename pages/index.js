@@ -526,7 +526,22 @@ export default function Home() {
   const t = T[lang];
 
   const IND_HI = { IT_Software:"आईटी / सॉफ्टवेयर",Finance_Banking:"वित्त और बैंकिंग",Legal_Consulting:"कानूनी और परामर्श",Ecommerce:"ई-कॉमर्स",Media_Entertainment:"मीडिया और मनोरंजन",Pharmaceuticals:"फार्मास्यूटिकल्स",Healthcare_Private:"स्वास्थ्य सेवा (निजी)",Government_PSU:"सरकार / सार्वजनिक क्षेत्र",Education_Private:"शिक्षा (निजी)",Manufacturing_Heavy:"विनिर्माण (भारी)",Mining:"खनन",Retail_Trade:"खुदरा और व्यापार",Transport_Logistics:"परिवहन और लॉजिस्टिक्स",Hospitality:"आतिथ्य और खाद्य सेवाएं",Manufacturing_Light:"विनिर्माण (हल्का)",Construction:"निर्माण",Textiles_Garment:"वस्त्र और परिधान",Pottery_Handicraft:"मिट्टी के बर्तन और हस्तशिल्प",Aquaculture_Seafood:"जलकृषि और समुद्री भोजन",Domestic_Workers:"घरेलू कामगार",Brick_Kiln:"ईंट भट्ठा",Salt_Farming:"नमक खेती",Beedi_Manufacturing:"बीड़ी निर्माण",Gems_Jewellery:"रत्न और आभूषण",Security_Services:"सुरक्षा सेवाएं",Auto_Components:"ऑटो कंपोनेंट्स",Agriculture:"कृषि और खेती",Plantations:"बागान (चाय/कॉफी)" };
-  const REG_HI = { Delhi:"दिल्ली",Maharashtra:"महाराष्ट्र",Karnataka:"कर्नाटक",Tamil_Nadu:"तमिल नाडु",Telangana:"तेलंगाना",Gujarat:"गुजरात",Haryana:"हरियाणा",Punjab:"पंजाब",Kerala:"केरल",Andhra_Pradesh:"आंध्र प्रदेश",West_Bengal:"पश्चिम बंगाल",Rajasthan:"राजस्थान",Uttar_Pradesh:"उत्तर प्रदेश",Madhya_Pradesh:"मध्य प्रदेश",Bihar:"बिहार",Odisha:"ओडिशा",Assam:"असम",Jharkhand:"झारखंड",Chhattisgarh:"छत्तीसगढ़",Uttarakhand:"उत्तराखंड",Goa:"गोवा",Himachal_Pradesh:"हिमाचल प्रदेश",Jammu_Kashmir:"जम्मू और कश्मीर",Ladakh:"लद्दाख",Puducherry:"पुडुचेरी",Chandigarh:"चंडीगढ़",Andaman_Nicobar:"अंडमान और निकोबार",Rural_UP:"ग्रामीण उत्तर प्रदेश",Rural_Bihar:"ग्रामीण बिहार",Rural_Rajasthan:"ग्रामीण राजस्थान",Rural_Gujarat:"ग्रामीण गुजरात",Rural_MP:"ग्रामीण मध्य प्रदेश",Rural_Odisha:"ग्रामीण ओडिशा",Rural_Assam:"ग्रामीण असम",Rural_WB:"ग्रामीण पश्चिम बंगाल",Rural_Maharashtra:"ग्रामीण महाराष्ट्र",Rural_Karnataka:"ग्रामीण कर्नाटक",Rural_TN:"ग्रामीण तमिल नाडु",Rural_AP:"ग्रामीण आंध्र प्रदेश",Rural_Jharkhand:"ग्रामीण झारखंड" };
+  const REG_HI = {
+    Delhi:"दिल्ली", Maharashtra:"महाराष्ट्र", Karnataka:"कर्नाटक", Tamil_Nadu:"तमिल नाडु", Telangana:"तेलंगाना",
+    Gujarat:"गुजरात", Haryana:"हरियाणा", Punjab:"पंजाब", Kerala:"केरल", Andhra_Pradesh:"आंध्र प्रदेश",
+    West_Bengal:"पश्चिम बंगाल", Rajasthan:"राजस्थान", Uttar_Pradesh:"उत्तर प्रदेश", Madhya_Pradesh:"मध्य प्रदेश",
+    Bihar:"बिहार", Odisha:"ओडिशा", Assam:"असम", Jharkhand:"झारखंड", Chhattisgarh:"छत्तीसगढ़",
+    Uttarakhand:"उत्तराखंड", Goa:"गोवा", Himachal_Pradesh:"हिमाचल प्रदेश",
+    Tripura:"त्रिपुरा", Meghalaya:"मेघालय", Manipur:"मणिपुर", Nagaland:"नागालैंड",
+    Mizoram:"मिज़ोरम", Arunachal_Pradesh:"अरुणाचल प्रदेश", Sikkim:"सिक्किम",
+    Jammu_Kashmir:"जम्मू और कश्मीर", Ladakh:"लद्दाख", Puducherry:"पुडुचेरी",
+    Chandigarh:"चंडीगढ़", Andaman_Nicobar:"अंडमान और निकोबार",
+    Rural_UP:"ग्रामीण उत्तर प्रदेश", Rural_Bihar:"ग्रामीण बिहार", Rural_Rajasthan:"ग्रामीण राजस्थान",
+    Rural_Gujarat:"ग्रामीण गुजरात", Rural_MP:"ग्रामीण मध्य प्रदेश", Rural_Odisha:"ग्रामीण ओडिशा",
+    Rural_Assam:"ग्रामीण असम", Rural_WB:"ग्रामीण पश्चिम बंगाल", Rural_Maharashtra:"ग्रामीण महाराष्ट्र",
+    Rural_Karnataka:"ग्रामीण कर्नाटक", Rural_TN:"ग्रामीण तमिल नाडु", Rural_AP:"ग्रामीण आंध्र प्रदेश",
+    Rural_Jharkhand:"ग्रामीण झारखंड",
+  };
 
   const regions = REGIONS_BY_COUNTRY[COUNTRY] || [];
   const availableIndustries = INDUSTRIES.filter(i => i.available.includes(COUNTRY));
