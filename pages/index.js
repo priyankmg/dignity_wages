@@ -3,6 +3,7 @@ import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import Head from "next/head";
 import { INDUSTRIES, REGIONS_BY_COUNTRY } from "../lib/industries";
 import SiteNav from "../components/SiteNav";
+import { useLanguage } from "../components/LanguageProvider";
 import SiteFooter from "../components/SiteFooter";
 
 const COUNTRY = "IN";
@@ -497,7 +498,7 @@ function FeedbackPanel({ result, lang, sessionId }) {
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
 export default function Home() {
-  const [lang,           setLang]           = useState("en");
+  const { lang, setLang } = useLanguage();
   const [industry,       setIndustry]       = useState("");
   const [region,         setRegion]         = useState("");
   const [family,         setFamily]         = useState("3");
@@ -597,7 +598,7 @@ export default function Home() {
         <link rel="icon" href="/favicon.ico" />
       </Head>
 
-      <SiteNav lang={lang} setLang={setLang} />
+      <SiteNav />
 
       {/* Hero */}
       <div style={{background:"#0F2336",color:"#fff",padding:"36px 0 32px"}}>

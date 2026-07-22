@@ -14,6 +14,7 @@ import {
   DISCLAIMER_VERSION,
   DISCLAIMER_LS_KEY,
 } from "../lib/disclaimer";
+import { useLanguage } from "./LanguageProvider";
 
 function readAck() {
   if (typeof window === "undefined") return null;
@@ -244,9 +245,9 @@ function DisclaimerModal({ lang, setLang, onAccept, onDeny }) {
 
 export default function DisclaimerGate({ children }) {
   const router = useRouter();
+  const { lang, setLang } = useLanguage();
   const [ready, setReady] = useState(false);
   const [status, setStatus] = useState(null); // null | 'accepted' | 'denied'
-  const [lang, setLang] = useState("en");
 
   useEffect(() => {
     const ack = readAck();

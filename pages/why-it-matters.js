@@ -1,7 +1,7 @@
 // pages/why-it-matters.js
-import { useState } from "react";
 import Head from "next/head";
 import SiteNav from "../components/SiteNav";
+import { useLanguage } from "../components/LanguageProvider";
 import SiteFooter from "../components/SiteFooter";
 
 const GLOBAL_STYLE = `
@@ -13,7 +13,7 @@ const GLOBAL_STYLE = `
 `;
 
 export default function WhyItMatters() {
-  const [lang, setLang] = useState("en");
+  const { lang, setLang } = useLanguage();
   const hi = lang === "hi";
 
   return (
@@ -27,7 +27,7 @@ export default function WhyItMatters() {
       </Head>
       <style>{GLOBAL_STYLE}</style>
 
-      <SiteNav lang={lang} setLang={setLang} />
+      <SiteNav />
 
       {/* Hero */}
       <div style={{ background:"#0A3D2E", color:"#fff", padding:"36px 0 32px" }}>

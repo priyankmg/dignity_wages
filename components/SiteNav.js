@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
+import { useLanguage } from "./LanguageProvider";
 
 export function BurgerDrawer({ open, onClose, lang, setLang }) {
   const router = useRouter();
@@ -97,7 +98,8 @@ export function BurgerDrawer({ open, onClose, lang, setLang }) {
   );
 }
 
-export default function SiteNav({ lang, setLang }) {
+export default function SiteNav() {
+  const { lang, setLang } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {

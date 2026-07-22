@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Head from "next/head";
 import SiteNav from "../components/SiteNav";
+import { useLanguage } from "../components/LanguageProvider";
 import SiteFooter from "../components/SiteFooter";
 
 const GLOBAL_STYLE = `
@@ -33,7 +34,7 @@ const labelStyle = {
 };
 
 export default function Contact() {
-  const [lang, setLang] = useState("en");
+  const { lang, setLang } = useLanguage();
   const hi = lang === "hi";
 
   const [name, setName] = useState("");
@@ -84,7 +85,7 @@ export default function Contact() {
       </Head>
       <style>{GLOBAL_STYLE}</style>
 
-      <SiteNav lang={lang} setLang={setLang} />
+      <SiteNav />
 
       <div style={{ background:"#0F2336", color:"#fff", padding:"36px 0 32px" }}>
         <div className="container">
