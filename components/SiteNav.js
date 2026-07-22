@@ -18,6 +18,7 @@ export function BurgerDrawer({ open, onClose, lang, setLang }) {
     { icon: "💡", en: "Why It Matters",   hi: "यह क्यों मायने रखता है",          href: "/why-it-matters" },
     { icon: "👤", en: "About",            hi: "परिचय",                          href: "/about" },
     { icon: "✉️", en: "Contact Us",       hi: "संपर्क करें",                      href: "/contact" },
+    { icon: "⚖️", en: "Legal Disclaimer", hi: "कानूनी अस्वीकरण",                 href: "/disclaimer" },
   ];
 
   return (
