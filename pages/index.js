@@ -714,7 +714,6 @@ export default function Home() {
 
         {loading&&<div style={{textAlign:"center",padding:"60px 0"}}><div style={{width:44,height:44,border:"3px solid #EEF3F8",borderTopColor:"#0F2336",borderRadius:"50%",animation:"spin 0.8s linear infinite",margin:"0 auto 16px"}}/><div style={{fontSize:15,color:"#0F2336"}}>Calculating…</div></div>}
         {result&&<ResultPanel result={result} lang={lang}/>}
-        {result&&<FeedbackPanel result={result} lang={lang} sessionId={sessionRef.current}/>}
 
         {/* Priority Tier Guide */}
         <div style={{marginTop:40,background:"#fff",border:"1px solid rgba(15,35,54,0.1)",borderRadius:14,overflow:"hidden"}}>
@@ -780,6 +779,8 @@ export default function Home() {
             ))}
           </div>
         </div>
+
+        {result&&<FeedbackPanel result={result} lang={lang} sessionId={sessionRef.current}/>}
       </div>
 
       <SiteFooter lang={lang} />

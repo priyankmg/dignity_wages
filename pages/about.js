@@ -54,11 +54,11 @@ export default function About() {
                     style={{ color:"#1A4F7A", textDecoration:"underline", textUnderlineOffset:3 }}>
                     प्रियंक मोहन
                   </a>
-                  {" "}की सोच का परिणाम है। प्रियंक एक प्रौद्योगिकीविद् हैं और दृढ़ता से मानते हैं कि तकनीक, जब सही दिशा में लगाई जाए, उन समस्याओं को भी सुलझा सकती है जो सतह पर अत्यधिक जटिल लगती हैं।
+                  {" "}द्वारा बनाया गया है। प्रियंक एक प्रौद्योगिकीविद् हैं और दृढ़ता से मानते हैं कि तकनीक, जब सही दिशा में लगाई जाए, उन समस्याओं को भी सुलझा सकती है जो सतह पर अत्यधिक जटिल लगती हैं।
                 </>
               ) : (
                 <>
-                  Dignity Index is the brainchild of{" "}
+                  Dignity Index was created by{" "}
                   <a href="https://www.linkedin.com/in/priyankmohan/" target="_blank" rel="noopener noreferrer"
                     style={{ color:"#1A4F7A", textDecoration:"underline", textUnderlineOffset:3 }}>
                     Priyank Mohan
