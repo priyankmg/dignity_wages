@@ -1,345 +1,330 @@
-# Dignity Wage Index (DWI) — India
+# Dignity Index — India
 
-> **A three-stage Random Forest pipeline that estimates the minimum hourly, monthly, and annual wage a worker needs to live a dignified life — grounded in location costs, industry lifestyle norms, and real prevailing wages.**
+> **An interactive web tool and API that estimates the monthly cost of a dignified life for any industry and state across India — grounded in Maslow's hierarchy of human needs, calibrated against official wage data, and updated biannually following Central Government VDA revision cycles.**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://python.org)
 [![Next.js](https://img.shields.io/badge/Next.js-14-black.svg)](https://nextjs.org)
 [![Vercel](https://img.shields.io/badge/Deploy-Vercel-black.svg)](https://vercel.com)
+[![Patent Pending](https://img.shields.io/badge/Patent-Pending-blue.svg)]()
+
+**Live site:** https://dignity-wages.vercel.app
 
 ---
 
-## What problem does this solve?
+## What it does
 
-India's minimum wage system is fragmented across 20+ states, 100+ scheduled employment categories, and four skill tiers. The national floor is ₹178/day — but a pottery worker in Bihar and a software engineer in Bangalore face entirely different cost realities. Existing tools either report the legal minimum (which may not cover basic needs) or compute a national average (which masks extreme variation).
+India's minimum wage system is fragmented across 36 states/UTs, 400+ scheduled employment categories, and four skill tiers. Existing tools report the legal floor — which may not cover basic needs — or compute national averages that mask extreme variation.
 
-The Dignity Wage Index answers a different question: **given where a worker lives and what industry they work in, what does it actually cost to live with dignity — and does their wage meet that bar?**
+Dignity Index answers a different question: **given where a worker lives, what industry they work in, and how they earn their income, what does it actually cost to live with dignity — and does their wage meet that bar?**
+
+Key outputs per query:
+- **Dignified Cost of Living** (per earner, monthly, after-tax) — the Maslow basket
+- **Legal Minimum Wage** — effective floor (max of state and central sphere)
+- **Prevailing market wage** — P25 / P50 / P75 signal
+- **Priority Tier** — 4-level classification (Tier 1: Dignity Met → Tier 4: Dignity Crisis)
+- **Verdict & confidence** — model grounding assessment with data coverage score
 
 ---
 
-## Architecture Overview
-
-The system chains three Random Forest models. Each model's output feeds into the next.
+## Architecture
 
 ```
-INPUT: (industry, location, family_size)
-        │
-        ▼
-┌─────────────────────────────────────────┐
-│  MODEL A — Lifestyle Classifier          │
-│  Industry → Lifestyle Score (1–10)       │
-│  Features: industry_enc, isic_enc,       │
-│            p50_wage_proxy,               │
-│            effective_min_wage            │
-└─────────────────────────────────────────┘
-        │  lifestyle_score
-        ▼
-┌─────────────────────────────────────────┐
-│  MODEL B — Cost Basket Estimator         │
-│  Location + Lifestyle → Maslow Costs     │
-│  Features: state_enc, tier_enc,          │
-│            cost_index, lifestyle_score,  │
-│            lifestyle × cost_index        │
-│  Outputs: 7 cost components + total      │
-└─────────────────────────────────────────┘
-        │  cost_with_buffer
-        ▼
-┌─────────────────────────────────────────┐
-│  MODEL C — Grounding & Verdict Engine    │
-│  (Cost + Wage Signals) → Final DWI      │
-│  Features: cost_with_buffer,             │
-│            real_wage_signal,             │
-│            effective_min_wage,           │
-│            ratio_real_to_cost,           │
-│            lifestyle_score,              │
-│            informality_flag,             │
-│            crisis_signal                 │
-│  Outputs: DWI (₹/month) + verdict       │
-└─────────────────────────────────────────┘
-        │
-        ▼
-OUTPUT: DWI hourly / monthly / annual
+INPUT: industry, state, family_size, employment_type
+         │
+         ▼
+┌────────────────────────────────────────────┐
+│  STEP 1 — Lifestyle Classification         │
+│  Industry → Lifestyle Score (1–10)         │
+│  Determines which Maslow tier basket       │
+│  to compute (Basic / Middle /              │
+│  Upper-Middle / Luxury)                    │
+└────────────────────────────────────────────┘
+         │  lifestyle_score
+         ▼
+┌────────────────────────────────────────────┐
+│  STEP 2 — Maslow Cost Basket               │
+│  State × Lifestyle → 9 cost components    │
+│  food, energy, housing, healthcare,        │
+│  transport, mobile, childcare*, social,    │
+│  leisure (*lifestyle-gated)                │
+│  Household basket ÷ earners/household      │
+└────────────────────────────────────────────┘
+         │  cost_with_buffer (per earner)
+         ▼
+┌────────────────────────────────────────────┐
+│  STEP 3 — Grounding & Verdict              │
+│  Compare basket against:                   │
+│    wage_employed  → P50 wage × cost_idx    │
+│    own_account    → ASUSE GVA/worker       │
+│  Produces: DWI, dignity gap, verdict,      │
+│  confidence, priority tier (1–4)           │
+└────────────────────────────────────────────┘
+         │
+         ▼
+OUTPUT: DWI (hourly / monthly / annual)
         + dignity gap or surplus
-        + verdict + policy implication
+        + verdict + priority tier
+        + ASUSE context (if own-account)
 ```
 
 ---
 
-## Model A — Industry Lifestyle Classifier
+## Priority Tier System
 
-### Purpose
-Assigns a **lifestyle score (1.0–10.0)** to a worker based on their industry. This score represents the typical spending power and living standard of a median worker in that sector — not what they *earn*, but what standard of living the industry structurally supports.
-
-### Why this matters
-A software engineer in Bangalore and a pottery worker in Bihar might both live in the same city, but their food basket, housing expectations, leisure spend, and transport patterns differ dramatically. The lifestyle score is the bridge that tells Model B how to amplify or dial down each cost category.
-
-### Features
-
-| Feature | Source | Rationale |
-|---|---|---|
-| `industry_enc` | Label-encoded industry name | Primary industry identity signal |
-| `isic_enc` | ISIC Rev. 4 code | Groups structurally similar industries |
-| `p50_wage_proxy` | Market P50 salary × location cost index | Captures actual market wage signal |
-| `effective_min_wage` | max(state_min, central_min) | Legal floor; strongly correlated with industry formality |
-
-### Training data
-- 8,000 synthetic records calibrated from public sources:
-  - India Labour Bureau Central Sphere Minimum Wages (2024)
-  - Average salary by sector (multiple aggregated sources, 2024)
-  - ISIC Rev. 4 industry taxonomy
-- 20 industries × 20 states × 20 samples per combination
-
-### Key result
-**Test MAE: 0.24** on a 1–10 scale. The dominant feature (70% importance) is `effective_min_wage` — industries with higher minimum wage floors are structurally higher-lifestyle. This is expected: formality, unionisation, and wage enforcement co-vary with lifestyle quality.
-
-### Sample lifestyle scores
-
-| Industry | Score | Tier |
-|---|---|---|
-| IT / Software | 9.2 | Luxury |
-| Finance & Banking | 8.8 | Luxury |
-| Healthcare (Private) | 7.8 | Upper-middle |
-| Manufacturing (Heavy) | 5.2 | Middle |
-| Construction | 3.5 | Basic |
-| Textiles / Garments | 3.8 | Basic |
-| Pottery / Handicraft | 2.5 | Basic |
-| Agriculture | 2.0 | Basic |
+| Tier | Condition | Operative Floor | Meaning |
+|---|---|---|---|
+| **1 — Dignity Met** | Prevailing wage ≥ DWI basket | Maslow basket | Workers earn at or above the dignity standard |
+| **2 — Law Protecting** | Legal min ≥ Maslow basket | Legal minimum | Law mandates more than bare needs; enforcement is the issue |
+| **3 — Basket Minimum** | Prevailing < basket | Maslow basket | Market wages fall below what basic dignity requires |
+| **4 — Dignity Crisis** | Prevailing < basket AND < legal min | Both unmet | Enforcement failure + wage inadequacy coexist |
 
 ---
 
-## Model B — Maslow Cost Basket Estimator
+## Employment Type: Own-Account Household Producers
 
-### Purpose
-Given a state, city tier, and the lifestyle score from Model A, produce a **monthly cost estimate (INR) for each of the seven Maslow-aligned spending categories**, plus the total with a 15% savings buffer.
+Per PLFS/ASUSE, 86.5% of India's ~7.7 crore unincorporated enterprises are run by working owners with unpaid family helpers. These workers earn **mixed income** — not a wage — so the standard P50 wage proxy misrepresents their reality.
 
-### Maslow alignment
+For industries flagged `allows_own_account: true`, a second employment type is available:
 
-| Maslow Tier | Cost Category | What it covers |
+| Parameter | `wage_employed` | `own_account_household` |
 |---|---|---|
-| Physiological | Food & Water | Dal, rice, vegetables, fruit, protein, cooking fuel |
-| Physiological | Energy | LPG cylinder, residential electricity |
-| Safety | Housing | Market-rate rent for family-appropriate unit |
-| Safety | Healthcare | OPD visits, basic medications, partial insurance |
-| Safety | Transport | Monthly transit pass or vehicle operating cost |
-| Love/Belonging | Social & Family | Mobile plan, children's school contribution, family activities |
-| Esteem | Leisure | Dining out 2×/month, personal care, entertainment |
+| Income signal | P50 market wage × location index | ASUSE GVA per enterprise worker |
+| Basket normalization | ÷ workersPerHousehold (1.0–1.5) | ÷ avg_workers_per_enterprise (ASUSE) |
+| Informality flag | Fires when wage < 75% of legal min | Not applicable (null) |
+| Data source | Labour Bureau / ASI / salary surveys | ASUSE 2023-24 (MoSPI) |
 
-### Features
-
-| Feature | Rationale |
-|---|---|
-| `state_enc` | State-level cost baseline (Delhi metro vs Bihar tier-3) |
-| `tier_enc` | City tier: metro / tier1 / tier2 / tier3 |
-| `cost_index` | Scalar cost multiplier relative to Delhi baseline (0.35–1.00) |
-| `lifestyle_score` | Amplifies high-esteem categories for high-lifestyle workers |
-| `lifestyle × cost_index` | Key interaction: "luxury worker in cheap city" vs "basic worker in expensive city" |
-
-### The lifestyle amplification function
-
-Each cost category is amplified (or dialled down) by a category-specific function of the lifestyle score. The design principle: **physiological needs scale modestly** (everyone needs to eat), **safety needs scale moderately**, **esteem needs scale sharply**.
-
-```
-food:       0.70 + 0.55 × norm   → range 0.70× – 1.25×
-energy:     0.80 + 0.30 × norm   → range 0.80× – 1.10×
-housing:    0.60 + 0.90 × norm   → range 0.60× – 1.50×
-healthcare: 0.65 + 0.70 × norm   → range 0.65× – 1.35×
-transport:  0.60 + 0.80 × norm   → range 0.60× – 1.40×
-social:     0.50 + 1.00 × norm   → range 0.50× – 1.50×
-leisure:    0.30 + 1.80 × norm   → range 0.30× – 2.10×
-
-where norm = (lifestyle_score − 1) / 9
-```
-
-### Cost index baseline (Delhi metro = 1.00)
-
-| City tier | Housing | Food | Healthcare | Leisure |
-|---|---|---|---|---|
-| Metro (Delhi, Mumbai, Bangalore) | 1.00 | 1.00 | 1.00 | 1.00 |
-| Tier 1 (Gujarat, Punjab, WB) | 0.65 | 0.82 | 0.80 | 0.75 |
-| Tier 2 (UP, Odisha, Jharkhand) | 0.48 | 0.68 | 0.65 | 0.55 |
-| Tier 3 (Bihar) | 0.35 | 0.55 | 0.52 | 0.38 |
-
-### Family size adjustment
-The model is trained on a family of 3 (1 earner, 2 dependents) as baseline. For other family sizes:
-- **Food and Social**: scaled by `0.6 + 0.25 × min(family_size, 5)`
-- **Housing**: scaled by `0.7 + 0.15 × min(family_size, 3)`
-- Other categories: unchanged
-
-### Training MAE
-
-| Category | MAE (₹/month) |
-|---|---|
-| Food | 222 |
-| Energy | 79 |
-| Housing | 462 |
-| Healthcare | 147 |
-| Transport | 132 |
-| Social | 81 |
-| Leisure | 118 |
-| **Total with buffer** | **671** |
-
----
-
-## Model C — Grounding & Verdict Engine
-
-### Purpose
-Model C is the most philosophically important component. It takes the cost basket from Model B, compares it against the real prevailing wage signal and the legal minimum wage, and makes two determinations:
-
-1. **How much is the final DWI?** (regression)
-2. **What does the gap between real wages and cost basket mean?** (classification)
-
-### The core insight: low real wages ≠ inflated cost basket
-
-The key design decision that separates this from a naive formula: **low real wages in an informal sector are a crisis signal, not a calibration error**.
-
-Previous approach (v1 — incorrect):
-```
-if real_wage < 0.85 × cost → dial back cost (treat as overestimation)
-```
-
-This wrongly flagged agriculture workers in UP as a modelling artifact.
-
-Corrected approach (v2):
-```
-if real_wage < 0.85 × cost:
-    if lifestyle_score < 4.0 → DIGNITY_CRISIS (preserve cost, flag enforcement failure)
-    if lifestyle_score ≥ 6.0 → COST_ADJUSTED_DOWN (anomalous, low confidence)
-    else                     → COST_ACCURATE (mid-tier wage pressure, preserve)
-```
-
-### Verdict taxonomy
-
-| Verdict | Condition | DWI action | Confidence | Policy implication |
-|---|---|---|---|---|
-| `dignity_crisis` | Real wages << cost AND low-lifestyle industry | Preserve cost at 100% | 0.80–0.92 | ⚠ Critical: enforcement and wage reform needed |
-| `cost_accurate` | Real wages within 0.85–1.5× cost | Use cost as-is | 0.90 | ✓ Model well-grounded |
-| `false_negative_risk` | Real wages >> cost AND high-lifestyle | Nudge cost up 10% | 0.82 | ↑ Basket too conservative for this worker profile |
-| `cost_adjusted_down` | Real wages << cost AND high-lifestyle | Dial cost back 10% | 0.55–0.65 | ? Anomalous pairing — verify data |
-
-### Informality flag
-Fires independently when `real_wage < 0.75 × effective_min_wage`. This is a harder enforcement signal: it means the legal minimum exists but workers are paid below it. Reported separately from the DWI gap because it's a compliance issue, not a wage-setting issue.
-
-### Features
-
-| Feature | Importance | Rationale |
-|---|---|---|
-| `cost_with_buffer` | 0.934 | Primary DWI signal — the cost basket drives the answer |
-| `effective_min_wage` | 0.038 | Legal floor — DWI cannot go below this |
-| `real_wage_signal` | 0.016 | Market grounding |
-| `lifestyle_score` | < 0.01 | Used by classifier for crisis vs anomaly discrimination |
-| `informality_flag` | < 0.01 | Binary enforcement signal |
-| `crisis_signal` | < 0.01 | Interaction: `(1 − ratio) × (1 − lifestyle/10)` |
-
-### Final DWI formula
-```
-final_dwi = MAX(model_c_regression_output, effective_min_wage)
-hourly_dwi = final_dwi / (26 working_days × 8 hours)
-annual_dwi = final_dwi × 12
-```
+**Industries with own-account support:**
+Pottery & Handicraft, Textiles & Garments (handloom), Agriculture, Plantations, Aquaculture & Seafood, Beedi Manufacturing, Salt Farming, Gems & Jewellery, Brick Kiln.
 
 ---
 
 ## Data Sources
 
-| Source | Used for | Coverage | Cost |
-|---|---|---|---|
-| India Labour Bureau — Central Sphere Minimum Wages 2024 | Minimum wage floor by skill tier | Central sphere + states | Free |
-| State Government wage notifications 2024 | State minimum wages | 20 major states | Free |
-| Labour Bureau Wage Rate Index (WRI) | Industry wage benchmarks | 37 industries | Free |
-| Annual Survey of Industries (ASI) 2022-23 | State-wise wage and salary data | All states | Free (data.gov.in) |
-| Multiple aggregated salary surveys 2024 | P25/P50/P75 by sector | India-wide | Public sources |
+### Minimum wages (updated April 2026)
 
-**On synthetic data:** The training dataset is synthetic but calibrated to match the statistical distributions, ranges, and relationships observed in the above public sources. All cost baselines, wage percentiles, state minimum wages, and city tier multipliers are derived from real data. When real scraped data (AmbitionBox, Glassdoor India, Naukri salary reports) is integrated, the models should be retrained — the pipeline structure does not change.
+| Source | Used for |
+|---|---|
+| CLC Central Sphere VDA Order April 2026 | Central sphere daily minimum by skill tier |
+| State Labour Dept notifications 2025–26 | State-level monthly minimum (unskilled, Zone A) |
+| National Floor Level Minimum Wage | ₹178/day floor (revised April 2025) |
 
----
+**Current central sphere rates (Area A, April 2026):**
+- Unskilled: ₹821/day · Semi-skilled: ₹918/day · Skilled: ₹1,008/day · Highly-skilled: ₹1,094/day
 
-## Running Locally
+**Key state minimum wages (unskilled, Zone A, latest notification):**
+- Karnataka: ₹23,376/mo (May 2026) — highest in India
+- Delhi: ₹19,846/mo (Oct 2025)
+- Telangana: ₹16,000/mo (Jun 2026)
+- Bihar: ₹11,336/mo (Apr 2026)
 
-### Prerequisites
-- Python 3.10+
-- Node.js 18+
+### Household enterprise income (ASUSE 2023-24)
 
-### Backend (model training + API)
-```bash
-pip install scikit-learn pandas numpy flask
-python dwi_pipeline_v2.py        # trains models and runs inference examples
-python api/server.py             # starts Flask API on :5000
-```
+| Source | Used for |
+|---|---|
+| ASUSE 2023-24 (MoSPI / NSO) | GVA per worker + avg workers/enterprise for own-account path |
 
-### Frontend
-```bash
-npm install
-npm run dev                      # Next.js dev server on :3000
-```
+ASUSE = Annual Survey of Unincorporated Sector Enterprises. Seeded for 9 NIC codes with national averages + key state-level data (26 rows). Stored in `household_enterprise_income` DB table.
 
-### Environment variables
-Create `.env.local`:
-```
-NEXT_PUBLIC_API_URL=http://localhost:5000
-# For production on Vercel, set to your deployed API URL
-```
+### Industry wage benchmarks
+
+- Annual Survey of Industries (ASI) 2022-23
+- Labour Bureau Wage Rate Index (WRI)
+- Aggregated salary surveys (AmbitionBox / Glassdoor public data)
 
 ---
 
 ## Project Structure
 
 ```
-dwi-india/
+dignity-wages/
 ├── README.md
-├── dwi_pipeline_v2.py          # Full ML pipeline (train + inference)
-├── training_data_v2.csv        # Calibrated training dataset (8,000 records)
-├── inference_results_v2.json   # Sample inference outputs
-├── api/
-│   └── server.py               # Flask REST API wrapping the pipeline
+├── package.json
+├── next.config.js
+├── vercel.json
+│
 ├── pages/
-│   ├── index.js                # Main UI — location + industry input
+│   ├── index.js              # Main calculator UI (React, bilingual EN/हिं)
+│   ├── methodology.js        # Methodology article page (/methodology)
+│   ├── why-it-matters.js     # Editorial article (/why-it-matters)
+│   ├── _app.js
 │   └── api/
-│       └── dwi.js              # Next.js API route (proxy to Python backend)
+│       ├── dwi.js            # Core DWI computation API (/api/dwi)
+│       ├── feedback.js       # User feedback endpoint (/api/feedback)
+│       └── audit.js          # Session audit trail (/api/audit)
+│
 ├── components/
-│   ├── QueryForm.jsx            # Location + industry input form
-│   ├── ResultCard.jsx           # DWI output display
-│   └── CostBreakdown.jsx        # Maslow basket visualisation
+│   └── SiteNav.js            # Shared nav bar + burger drawer (all pages)
+│
 ├── lib/
-│   └── industries.js            # Industry list + ISIC codes
+│   └── industries.js         # Industry list, NIC codes, own-account flags,
+│                             #   state regions with latest min wages
+│
+├── model/
+│   ├── dwi_pipeline_v1.py    # Original 3-stage Random Forest pipeline
+│   ├── dwi_pipeline_v2.py    # v2: corrected dignity crisis detection
+│   ├── training_data_v2.csv  # Calibrated synthetic training dataset
+│   └── inference_results_v2.json
+│
+├── db/
+│   └── schema.sql            # Neon Postgres schema + seed data
+│                             #   (run once in Neon SQL editor)
+│
 └── styles/
     └── globals.css
 ```
 
 ---
 
-## Deployment (Vercel)
+## API Reference
 
-The UI deploys directly to Vercel as a Next.js app. The Python ML backend needs a separate host (Railway, Render, or AWS Lambda with a scikit-learn layer).
+### `POST /api/dwi`
 
-```bash
-# Deploy frontend
-vercel --prod
+Compute a DWI estimate.
 
-# Set environment variable in Vercel dashboard:
-# NEXT_PUBLIC_API_URL = https://your-python-api.railway.app
+**Request body:**
+```json
+{
+  "country":         "IN",
+  "industry":        "Pottery_Handicraft",
+  "region":          "Uttar_Pradesh",
+  "familySize":      3,
+  "employment_type": "wage_employed"
+}
 ```
 
-For a fully serverless approach, the pipeline can be ported to a Vercel serverless function using `sklearn` via a Docker-based function — see `api/` directory.
+`employment_type` values: `"wage_employed"` (default) | `"own_account_household"` (only for eligible industries).
+
+**Response (wage_employed):**
+```json
+{
+  "lifestyle":   { "score": 2.5, "tier": "Basic" },
+  "costBasket":  { "food": 2200, "housing": 2800, ..., "totalWithBuffer": 9500 },
+  "wages":       { "effectiveMinWage": 21346, "realWageP50": 7150, "ratio": 0.752, "informality": true },
+  "dwi":         { "monthly": 21346, "hourly": 102.6, "gap": 0, "meetsMinimum": true },
+  "verdict":     { "assessment": "dignity_crisis", "confidence": 0.65, "severity": "critical" },
+  "dataCoverage":{ "level": "high" }
+}
+```
+
+**Response additions for `own_account_household`:**
+```json
+{
+  "employmentType": "own_account_household",
+  "incomeBasis":    "mixed_income_per_enterprise_worker",
+  "asuseContext": {
+    "dataSource":           "ASUSE 2023-24",
+    "avgEnterpriseWorkers": 1.8,
+    "coverageTier":         "asuse_state_match",
+    "nicCode":              "2393"
+  },
+  "wages": { "informality": null, "informality_note": "not_applicable_self_employed" }
+}
+```
+
+Returns `422` with `error: "own_account_unavailable"` if no ASUSE data exists for the industry.
 
 ---
 
-## Extending to Other Countries
+### `POST /api/feedback`
 
-The three-model structure is country-agnostic. To extend:
-1. Replace `STATES` dict with target country's administrative divisions + cost data
-2. Replace `INDUSTRIES` wage benchmarks with local sources (ILO ILOSTAT, national surveys)
-3. Retrain — the model architecture and verdict logic remain unchanged
-4. Set `DIGNITY_CRISIS_LIFESTYLE_THRESHOLD` to match local informal sector boundary
+Store user feedback on a DWI result.
+
+```json
+{
+  "session_id":  "uuid",
+  "thumbs":      "up",
+  "comment":     "Numbers look right for our district",
+  "industry":    "Agriculture",
+  "region":      "Rajasthan",
+  "family_size": 4,
+  "dwi_monthly": 19500
+}
+```
+
+---
+
+### `POST /api/audit`
+
+Internal session audit (called automatically by the UI). Logs session start/end and query events with IP geolocation.
+
+---
+
+## Running Locally
+
+### Prerequisites
+- Node.js 18+
+
+### Setup
+```bash
+git clone https://github.com/priyankmg/dignity_wages.git
+cd dignity_wages
+npm install
+npm run dev           # http://localhost:3000
+```
+
+The app runs fully without a database — all wage data, cost baskets, and ASUSE figures are embedded as hardcoded fallback constants in `pages/api/dwi.js`. The database is optional and used only for live updates without redeployment.
+
+### Environment variables (optional — for live database)
+Create `.env.local`:
+```
+DATABASE_URL=postgresql://...  # Neon connection string
+```
+
+When `DATABASE_URL` is absent, the app uses the hardcoded fallback data silently.
+
+---
+
+## Database Setup (Neon Postgres)
+
+The application uses **Neon Postgres** via Vercel's marketplace integration. The database is optional for local development but required if you want:
+- Live minimum wage updates without redeployment
+- User session audit logs
+- User feedback storage
+- ASUSE household enterprise data loaded from DB
+
+See the **Neon Setup Guide** section below for step-by-step instructions.
+
+### Tables
+
+| Table | Purpose |
+|---|---|
+| `dwi_regions` | State-level min wages + cost index (versioned by `effective_date`) |
+| `dwi_industries` | Industry wage benchmarks + min_day_wage |
+| `dwi_base_costs` | Delhi metro baseline cost basket |
+| `dwi_tier_multipliers` | City tier cost multipliers |
+| `dwi_change_log` | Data change audit trail |
+| `dwi_audit_log` | User session events (IP, geolocation, query params) |
+| `dwi_feedback` | Thumbs up/down + text feedback per result |
+| `household_enterprise_income` | ASUSE 2023-24 GVA/worker for own-account path |
+
+---
+
+## Deployment (Vercel)
+
+```bash
+# Deploy
+vercel --prod
+
+# Required env vars in Vercel dashboard:
+# DATABASE_URL   ← auto-injected by Vercel Neon integration
+```
+
+The app is a pure Next.js serverless deployment — no separate Python backend required. All computation happens in `pages/api/dwi.js`.
+
+---
+
+## Bilingual Support
+
+The UI is fully bilingual (English / हिंदी). Language toggle is in the burger menu and persists per page. All result labels, tier descriptions, Maslow category names, verdict text, and legal disclaimers are translated.
 
 ---
 
 ## Limitations & Known Issues
 
-- **Synthetic training data**: Models are calibrated, not trained on scraped actuals. Real-world MAE will be higher until real salary data is integrated.
-- **Informality undercount**: Real wages in informal sectors are self-reported and likely underestimated. The informality flag is conservative.
-- **State-level aggregation**: Within-state variation (e.g. Mumbai vs Nashik, both Maharashtra) is approximated by city tier multipliers, not granular pincode data.
-- **Single earner assumption**: Model trained on one earning adult. Dual-income households reduce the per-person DWI burden — not yet modelled.
-- **VDA not live**: Variable Dearness Allowance is revised bi-annually by the Labour Bureau. The model uses static 2024 values. Production deployment should auto-refresh these.
+- **Synthetic training data**: Wage P25/P50/P75 benchmarks are calibrated from public surveys, not scraped actuals. Real-world accuracy improves when live salary data (AmbitionBox, Glassdoor India) is integrated.
+- **ASUSE coverage**: Only 9 NIC codes have ASUSE data seeded. The own-account toggle is disabled for all other industries.
+- **State-level aggregation**: Within-state variation (Mumbai vs Nashik, both Maharashtra) is approximated by city tier multipliers, not granular district data.
+- **VDA is semi-static**: Central sphere VDA is updated biannually. The DB schema supports live updates via `effective_date`; the fallback constants require a redeployment.
+- **Bangladesh / Vietnam own-account**: Out of scope for this release. Architecture supports it — just needs ASUSE-equivalent data.
 
 ---
 
@@ -351,9 +336,9 @@ MIT — see [LICENSE](LICENSE)
 
 ## Citation
 
-If using DWI data or methodology in research:
 ```
-Dignity Wage Index — India (2026)
-Three-stage Random Forest pipeline for living wage estimation
-Calibrated from: India Labour Bureau, ASI 2022-23, State Minimum Wage Notifications 2024
+Dignity Index — India (2026)
+Maslow-grounded dignified living cost estimator
+Minimum wages: CLC VDA Order April 2026; state Labour Dept notifications 2025–26
+Household enterprise income: ASUSE 2023-24 (MoSPI / NSO)
 ```
