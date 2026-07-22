@@ -1,6 +1,7 @@
 // pages/disclaimer.js
 import { useState } from "react";
 import Head from "next/head";
+import Link from "next/link";
 import SiteNav from "../components/SiteNav";
 import SiteFooter from "../components/SiteFooter";
 import { DISCLAIMER } from "../lib/disclaimer";
@@ -10,6 +11,43 @@ const GLOBAL_STYLE = `
   body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
   .container { max-width: 960px; margin: 0 auto; padding: 0 16px; }
 `;
+
+function SectionBody({ section, hi }) {
+  // Section 10: turn Contact Us reference into an in-page link
+  if (section.h.startsWith("10.")) {
+    return (
+      <p style={{ fontSize: 15, color: "#1A3A5C", lineHeight: 1.9, margin: 0 }}>
+        {hi ? (
+          <>
+            इस अस्वीकरण से संबंधित प्रश्नों के लिए कृपया{" "}
+            <Link href="/contact" style={{ color: "#1A4F7A", fontWeight: 600, textDecoration: "underline", textUnderlineOffset: 2 }}>
+              संपर्क करें
+            </Link>{" "}
+            पृष्ठ का उपयोग करें (साइट मेनू से उपलब्ध)।
+          </>
+        ) : (
+          <>
+            For questions regarding this disclaimer, please use the{" "}
+            <Link href="/contact" style={{ color: "#1A4F7A", fontWeight: 600, textDecoration: "underline", textUnderlineOffset: 2 }}>
+              Contact Us
+            </Link>{" "}
+            page (available from the site menu).
+          </>
+        )}
+        <br /><br />
+        {hi
+          ? "गरिमा सूचकांक वेतन पर्याप्तता पर बातचीत को प्रोत्साहित करने के लिए बनाया गया एक स्वतंत्र अनुसंधान और वकालत उपकरण है। यह कोई प्रमाणित आर्थिक उपकरण नहीं है, और इसके आउटपुट को जांच की शुरुआत माना जाना चाहिए — अंतिम शब्द नहीं।"
+          : "The Dignity Index is an independent research and advocacy tool built to spark conversation about wage adequacy. It is not a certified economic instrument, and its outputs should be treated as a starting point for inquiry — not a final word."}
+      </p>
+    );
+  }
+
+  return (
+    <p style={{ fontSize: 15, color: "#1A3A5C", lineHeight: 1.9, margin: 0, whiteSpace: "pre-line" }}>
+      {section.p}
+    </p>
+  );
+}
 
 export default function DisclaimerPage() {
   const [lang, setLang] = useState("en");
@@ -64,9 +102,7 @@ export default function DisclaimerPage() {
                 }}>
                   {s.h}
                 </h2>
-                <p style={{ fontSize: 15, color: "#1A3A5C", lineHeight: 1.9, margin: 0, whiteSpace: "pre-line" }}>
-                  {s.p}
-                </p>
+                <SectionBody section={s} hi={hi} />
               </section>
             ))}
           </div>
