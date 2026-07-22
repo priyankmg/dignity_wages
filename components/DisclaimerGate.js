@@ -1,13 +1,14 @@
 // components/DisclaimerGate.js
 // Site-wide gate: mandatory scroll-and-acknowledge disclaimer modal.
+// - Shows once per browser session (sessionStorage — not long-lived cache)
+// - Full disclaimer text scrolls inside the modal
+// - "I Understand" enables only after scrolling to the bottom
 // - Cannot dismiss by clicking outside
-// - Agree → localStorage + DB log → unlock site
-// - Deny → blocked screen ("You are not authorized…") + DB log
-// - /disclaimer is always readable (linked from the modal)
+// - Agree → sessionStorage + DB log → home
+// - Deny → blocked screen + DB log
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
-import Link from "next/link";
 import {
   DISCLAIMER,
   DISCLAIMER_VERSION,
@@ -17,7 +18,10 @@ import {
 function readAck() {
   if (typeof window === "undefined") return null;
   try {
-    const raw = localStorage.getItem(DISCLAIMER_LS_KEY);
+    // Migrate away from old persistent localStorage acks
+    try { localStorage.removeItem(DISCLAIMER_LS_KEY); } catch {}
+
+    const raw = sessionStorage.getItem(DISCLAIMER_LS_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (!parsed?.status || parsed.version !== DISCLAIMER_VERSION) return null;
@@ -33,8 +37,13 @@ function writeAck(status) {
     version: DISCLAIMER_VERSION,
     at: new Date().toISOString(),
   };
-  localStorage.setItem(DISCLAIMER_LS_KEY, JSON.stringify(payload));
+  sessionStorage.setItem(DISCLAIMER_LS_KEY, JSON.stringify(payload));
   return payload;
+}
+
+function clearAck() {
+  try { sessionStorage.removeItem(DISCLAIMER_LS_KEY); } catch {}
+  try { localStorage.removeItem(DISCLAIMER_LS_KEY); } catch {}
 }
 
 function getSessionId() {
@@ -108,6 +117,23 @@ function BlockedScreen({ copy, onReconsider }) {
 
 function DisclaimerModal({ lang, setLang, onAccept, onDeny }) {
   const copy = DISCLAIMER[lang] || DISCLAIMER.en;
+  const scrollRef = useRef(null);
+  const [scrolledToEnd, setScrolledToEnd] = useState(false);
+
+  const checkScroll = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const atEnd = el.scrollTop + el.clientHeight >= el.scrollHeight - 24;
+    if (atEnd) setScrolledToEnd(true);
+  };
+
+  useEffect(() => {
+    setScrolledToEnd(false);
+    requestAnimationFrame(() => {
+      const el = scrollRef.current;
+      if (el && el.scrollHeight <= el.clientHeight + 8) setScrolledToEnd(true);
+    });
+  }, [lang]);
 
   return (
     <div
@@ -121,18 +147,17 @@ function DisclaimerModal({ lang, setLang, onAccept, onDeny }) {
         padding: 16,
         fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
       }}
-      // Intentionally no onClick on backdrop — cannot dismiss by clicking outside
     >
       <div
         style={{
-          width: "100%", maxWidth: 520,
+          width: "100%", maxWidth: 560, maxHeight: "min(90vh, 720px)",
           background: "#fff", borderRadius: 14, display: "flex", flexDirection: "column",
           boxShadow: "0 24px 60px rgba(0,0,0,0.4)", overflow: "hidden",
         }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div style={{ padding: "22px 22px 8px" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 12 }}>
+        <div style={{ padding: "18px 22px 12px", borderBottom: "1px solid rgba(15,35,54,0.08)" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 10 }}>
             <h2 id="disclaimer-title" style={{
               fontFamily: "'DM Serif Display', Georgia, serif", fontSize: 22, color: "#0F2336",
               fontWeight: 400, margin: 0,
@@ -159,26 +184,41 @@ function DisclaimerModal({ lang, setLang, onAccept, onDeny }) {
               ))}
             </div>
           </div>
-          <p style={{ fontSize: 14, color: "#4A6178", lineHeight: 1.7, margin: "0 0 14px", whiteSpace: "pre-line" }}>
+          <p style={{ fontSize: 13, color: "#4A6178", lineHeight: 1.65, margin: 0, whiteSpace: "pre-line" }}>
             {copy.modalIntro}
           </p>
-          <p style={{ fontSize: 13, color: "#6B7F90", lineHeight: 1.6, margin: "0 0 8px" }}>
-            {copy.readFullThenReturn}
-          </p>
-          <Link href="/disclaimer" style={{ fontSize: 14, color: "#1A4F7A", fontWeight: 600 }}>
-            {copy.fullLink}
-          </Link>
         </div>
 
-        <div style={{ padding: "18px 22px 20px", marginTop: 8, borderTop: "1px solid rgba(15,35,54,0.08)" }}>
+        <div
+          ref={scrollRef}
+          onScroll={checkScroll}
+          style={{
+            flex: 1, overflowY: "auto", padding: "16px 22px",
+            background: "#F7F9FB", minHeight: 200,
+          }}
+        >
+          {copy.sections.map((s) => (
+            <div key={s.h} style={{ marginBottom: 16 }}>
+              <h3 style={{ fontSize: 13, fontWeight: 700, color: "#0F2336", margin: "0 0 6px" }}>{s.h}</h3>
+              <p style={{ fontSize: 12.5, color: "#4A6178", lineHeight: 1.7, margin: 0, whiteSpace: "pre-line" }}>{s.p}</p>
+            </div>
+          ))}
+        </div>
+
+        <div style={{ padding: "14px 22px 18px", borderTop: "1px solid rgba(15,35,54,0.08)", background: "#fff" }}>
+          {!scrolledToEnd && (
+            <div style={{ fontSize: 12, color: "#8A5600", marginBottom: 10 }}>{copy.scrollHint}</div>
+          )}
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             <button
               type="button"
+              disabled={!scrolledToEnd}
               onClick={onAccept}
               style={{
                 flex: 1, minWidth: 140, padding: "12px 16px", borderRadius: 8, border: "none",
-                background: "#0F2336", color: "#fff", fontSize: 14, fontWeight: 600,
-                cursor: "pointer", fontFamily: "inherit",
+                background: scrolledToEnd ? "#0F2336" : "#A8B4C0",
+                color: "#fff", fontSize: 14, fontWeight: 600,
+                cursor: scrolledToEnd ? "pointer" : "not-allowed", fontFamily: "inherit",
               }}
             >
               {copy.agree}
@@ -207,7 +247,6 @@ export default function DisclaimerGate({ children }) {
   const [ready, setReady] = useState(false);
   const [status, setStatus] = useState(null); // null | 'accepted' | 'denied'
   const [lang, setLang] = useState("en");
-  const isDisclaimerPage = router.pathname === "/disclaimer";
 
   useEffect(() => {
     const ack = readAck();
@@ -219,7 +258,6 @@ export default function DisclaimerGate({ children }) {
     writeAck("accepted");
     setStatus("accepted");
     await logAck("accepted", lang);
-    // Always land on home after acknowledgement (not About/Contact/etc.)
     if (router.pathname !== "/") {
       router.replace("/");
     }
@@ -232,18 +270,12 @@ export default function DisclaimerGate({ children }) {
   };
 
   const handleReconsider = () => {
-    try { localStorage.removeItem(DISCLAIMER_LS_KEY); } catch {}
+    clearAck();
     setStatus(null);
   };
 
-  // Avoid flash before localStorage is read
   if (!ready) {
     return <div style={{ minHeight: "100vh", background: "#0F2336" }} />;
-  }
-
-  // Full disclaimer page is always accessible (linked from modal)
-  if (isDisclaimerPage) {
-    return <>{children}</>;
   }
 
   if (status === "denied") {
@@ -259,7 +291,6 @@ export default function DisclaimerGate({ children }) {
     return <>{children}</>;
   }
 
-  // Not yet decided — show modal over a locked shell (no site content)
   return (
     <>
       <div style={{ minHeight: "100vh", background: "#0F2336" }} aria-hidden="true" />
