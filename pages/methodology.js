@@ -1,7 +1,7 @@
 // pages/methodology.js
-import { useState } from "react";
 import Head from "next/head";
 import SiteNav from "../components/SiteNav";
+import { useLanguage } from "../components/LanguageProvider";
 import SiteFooter from "../components/SiteFooter";
 
 const GLOBAL_STYLE = `
@@ -13,7 +13,7 @@ const GLOBAL_STYLE = `
 `;
 
 export default function Methodology() {
-  const [lang, setLang] = useState("en");
+  const { lang, setLang } = useLanguage();
 
   return (
     <>
@@ -24,7 +24,7 @@ export default function Methodology() {
       </Head>
       <style>{GLOBAL_STYLE}</style>
 
-      <SiteNav lang={lang} setLang={setLang} />
+      <SiteNav />
 
       {/* Hero */}
       <div style={{ background:"#0F2336", color:"#fff", padding:"36px 0 32px" }}>

@@ -1,7 +1,7 @@
 // pages/about.js
-import { useState } from "react";
 import Head from "next/head";
 import SiteNav from "../components/SiteNav";
+import { useLanguage } from "../components/LanguageProvider";
 import SiteFooter from "../components/SiteFooter";
 
 const GLOBAL_STYLE = `
@@ -11,7 +11,7 @@ const GLOBAL_STYLE = `
 `;
 
 export default function About() {
-  const [lang, setLang] = useState("en");
+  const { lang, setLang } = useLanguage();
   const hi = lang === "hi";
 
   return (
@@ -25,7 +25,7 @@ export default function About() {
       </Head>
       <style>{GLOBAL_STYLE}</style>
 
-      <SiteNav lang={lang} setLang={setLang} />
+      <SiteNav />
 
       <div style={{ background:"#1A3A5C", color:"#fff", padding:"36px 0 32px" }}>
         <div className="container">

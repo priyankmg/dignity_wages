@@ -1,8 +1,8 @@
 // pages/disclaimer.js
-import { useState } from "react";
 import Head from "next/head";
 import Link from "next/link";
 import SiteNav from "../components/SiteNav";
+import { useLanguage } from "../components/LanguageProvider";
 import SiteFooter from "../components/SiteFooter";
 import { DISCLAIMER } from "../lib/disclaimer";
 
@@ -50,7 +50,7 @@ function SectionBody({ section, hi }) {
 }
 
 export default function DisclaimerPage() {
-  const [lang, setLang] = useState("en");
+  const { lang, setLang } = useLanguage();
   const hi = lang === "hi";
   const copy = DISCLAIMER[hi ? "hi" : "en"];
 
@@ -68,7 +68,7 @@ export default function DisclaimerPage() {
       </Head>
       <style>{GLOBAL_STYLE}</style>
 
-      <SiteNav lang={lang} setLang={setLang} />
+      <SiteNav />
 
       <div style={{ background: "#2A1F14", color: "#fff", padding: "36px 0 32px" }}>
         <div className="container">
