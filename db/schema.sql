@@ -224,11 +224,19 @@ CREATE TABLE IF NOT EXISTS dwi_feedback (
   region      VARCHAR(50),
   family_size SMALLINT,
   dwi_monthly INTEGER,                           -- the DWI estimate they rated
+  -- Coarse location from client IP (ip-api.com). City/region is approximate —
+  -- mobile carrier NATs often resolve to a regional gateway, not GPS precision.
+  ip_address  TEXT,
+  ip_country  VARCHAR(100),
+  ip_region   VARCHAR(100),
+  ip_city     VARCHAR(100),
+  user_agent  TEXT,                              -- helps distinguish mobile vs desktop
   created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE INDEX idx_feedback_created ON dwi_feedback (created_at DESC);
 CREATE INDEX idx_feedback_thumbs  ON dwi_feedback (thumbs);
+CREATE INDEX idx_feedback_geo     ON dwi_feedback (ip_country, ip_region);
 
 -- ============================================================
 -- SEED DATA — Initial values (mirrors current hardcoded data)
