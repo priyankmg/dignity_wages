@@ -19,8 +19,8 @@ export default function About() {
       <Head>
         <title>{hi ? "परिचय — गरिमा सूचकांक" : "About — Dignity Index"}</title>
         <meta name="description" content={hi
-          ? "गरिमा सूचकांक प्रियंक मोहन की सोच का परिणाम है — तकनीक को सही दिशा में लगाकर जटिल समस्याओं को सुलझाने का प्रयास।"
-          : "Dignity Index is the brainchild of Priyank Mohan — a technologist using technology to make the cost of a dignified life visible."} />
+          ? "गरिमा सूचकांक प्रियंक मोहन द्वारा बनाया गया है — तकनीक को सही दिशा में लगाकर जटिल समस्याओं को सुलझाने का प्रयास।"
+          : "Dignity Index was created by Priyank Mohan — a technologist using technology to make the cost of a dignified life visible."} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
       <style>{GLOBAL_STYLE}</style>
@@ -54,11 +54,11 @@ export default function About() {
                     style={{ color:"#1A4F7A", textDecoration:"underline", textUnderlineOffset:3 }}>
                     प्रियंक मोहन
                   </a>
-                  {" "}की सोच का परिणाम है। प्रियंक एक प्रौद्योगिकीविद् हैं और दृढ़ता से मानते हैं कि तकनीक, जब सही दिशा में लगाई जाए, उन समस्याओं को भी सुलझा सकती है जो सतह पर अत्यधिक जटिल लगती हैं।
+                  {" "}द्वारा बनाया गया है। प्रियंक एक प्रौद्योगिकीविद् हैं और दृढ़ता से मानते हैं कि तकनीक, जब सही दिशा में लगाई जाए, उन समस्याओं को भी सुलझा सकती है जो सतह पर अत्यधिक जटिल लगती हैं।
                 </>
               ) : (
                 <>
-                  Dignity Index is the brainchild of{" "}
+                  Dignity Index was created by{" "}
                   <a href="https://www.linkedin.com/in/priyankmohan/" target="_blank" rel="noopener noreferrer"
                     style={{ color:"#1A4F7A", textDecoration:"underline", textUnderlineOffset:3 }}>
                     Priyank Mohan
