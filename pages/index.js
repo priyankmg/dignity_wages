@@ -781,19 +781,6 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Legal disclaimer */}
-      <div style={{background:"#F7F9FB",borderTop:"1px solid rgba(15,35,54,0.08)",padding:"16px 0"}}>
-        <div className="container">
-          <div style={{fontSize:11,color:"#6B7F90",lineHeight:1.8,textAlign:"center",maxWidth:760,margin:"0 auto"}}>
-            {lang==="hi"
-              ? <><strong style={{color:"#4A6178"}}>कानूनी अस्वीकरण।</strong> गरिमा सूचकांक (DI) एक स्वतंत्र वैज्ञानिक मॉडल का परिणाम है। यह कानूनी सलाह, सरकार द्वारा अनुमोदित वेतन सिफारिश, या वैधानिक न्यूनतम वेतन अधिसूचना नहीं है। परिणाम केवल संदर्भ और शोध उद्देश्यों के लिए हैं।{" "}
-                  <a href="/disclaimer" style={{color:"#1A4F7A",fontWeight:600}}>पूर्ण अस्वीकरण →</a></>
-              : <><strong style={{color:"#4A6178"}}>Legal Disclaimer.</strong> The Dignity Index (DI) is the output of an independent scientific model. It does not constitute legal advice, a government-approved wage recommendation, or a statutory minimum wage notification. Results are for reference and research purposes only.{" "}
-                  <a href="/disclaimer" style={{color:"#1A4F7A",fontWeight:600}}>Full disclaimer →</a></>}
-          </div>
-        </div>
-      </div>
-
       <SiteFooter lang={lang} />
 
       <style>{`
