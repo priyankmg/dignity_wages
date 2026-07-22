@@ -46,9 +46,25 @@ export default function About() {
         <div className="container">
           <div style={{ maxWidth:720, margin:"0 auto" }}>
             <p style={{ fontSize:17, color:"#0F2336", lineHeight:1.95, marginBottom:24 }}>
-              {hi
-                ? "गरिमा सूचकांक (DI) प्रियंक मोहन की सोच का परिणाम है। प्रियंक एक प्रौद्योगिकीविद् हैं और दृढ़ता से मानते हैं कि तकनीक, जब सही दिशा में लगाई जाए, उन समस्याओं को भी सुलझा सकती है जो सतह पर अत्यधिक जटिल लगती हैं।"
-                : "Dignity Index is the brainchild of Priyank Mohan. Priyank is a technologist and a firm believer that technology, when put to the right use, can help solve problems that seem impossibly complex."}
+              {hi ? (
+                <>
+                  गरिमा सूचकांक (DI){" "}
+                  <a href="https://www.linkedin.com/in/priyankmohan/" target="_blank" rel="noopener noreferrer"
+                    style={{ color:"#1A4F7A", textDecoration:"underline", textUnderlineOffset:3 }}>
+                    प्रियंक मोहन
+                  </a>
+                  {" "}की सोच का परिणाम है। प्रियंक एक प्रौद्योगिकीविद् हैं और दृढ़ता से मानते हैं कि तकनीक, जब सही दिशा में लगाई जाए, उन समस्याओं को भी सुलझा सकती है जो सतह पर अत्यधिक जटिल लगती हैं।
+                </>
+              ) : (
+                <>
+                  Dignity Index is the brainchild of{" "}
+                  <a href="https://www.linkedin.com/in/priyankmohan/" target="_blank" rel="noopener noreferrer"
+                    style={{ color:"#1A4F7A", textDecoration:"underline", textUnderlineOffset:3 }}>
+                    Priyank Mohan
+                  </a>
+                  . Priyank is a technologist and a firm believer that technology, when put to the right use, can help solve problems that seem impossibly complex.
+                </>
+              )}
             </p>
 
             <p style={{ fontSize:15, color:"#1A3A5C", lineHeight:1.95, marginBottom:24 }}>
@@ -59,8 +75,8 @@ export default function About() {
 
             <p style={{ fontSize:15, color:"#1A3A5C", lineHeight:1.95, marginBottom:0 }}>
               {hi
-                ? "प्रियंक ने DI का विचार वेतन तक सीमित न रहकर जीवन की लागत को देखने के एक वैकल्पिक दृष्टिकोण के रूप में रखा — ताकि यह आंकड़ा उन लोगों तक पहुंचे जिन्हें इसकी सबसे अधिक आवश्यकता है।"
-                : "Priyank conceived DI as an alternate lens for evaluating the cost of living — not wages alone — so that the number becomes visible to the people who need it most."}
+                ? "प्रियंक ने DI का विचार वेतन तक सीमित न रहकर जीवन की लागत को देखने के एक वैकल्पिक दृष्टिकोण के रूप में रखा — ताकि यह आंकड़ा उन लोगों तक पहुंचे जिन्हें इसकी सबसे अधिक आवश्यकता है। यह कोई लाभ-कमाई वाली पहल नहीं है — यह एक सार्वजनिक उपकरण है, जिसका उद्देश्य उन लोगों की मदद करना है जिन्हें इसकी ज़रूरत है।"
+                : "Priyank conceived DI as an alternate lens for evaluating the cost of living — not wages alone — so that the number becomes visible to the people who need it most. This is not a profit-making initiative; it is a public tool intended to help those who need it."}
             </p>
           </div>
         </div>
