@@ -91,12 +91,17 @@ export default function Methodology() {
             </p>
 
             <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))", gap:12, marginBottom:32 }}>
-              {[
+              {(lang==="hi" ? [
+                { tier:"स्तर 1", label:"गरिमा प्राप्त",    color:"#0E7C69", bg:"#F0F9F6", body:"प्रचलित वेतन DI के बराबर या उससे अधिक है।" },
+                { tier:"स्तर 2", label:"कानून सुरक्षित", color:"#1A4F7A", bg:"#EEF6FF", body:"कानूनी न्यूनतम पहले से ही मास्लो टोकरी से अधिक है।" },
+                { tier:"स्तर 3", label:"टोकरी न्यूनतम",  color:"#8A5600", bg:"#FFF8EC", body:"प्रचलित वेतन DI टोकरी से नीचे है।" },
+                { tier:"स्तर 4", label:"गरिमा संकट",     color:"#B33A2A", bg:"#FEF2F0", body:"प्रचलित वेतन DI और कानूनी न्यूनतम दोनों से नीचे है।" },
+              ] : [
                 { tier:"Tier 1", label:"Dignity Met",    color:"#0E7C69", bg:"#F0F9F6", body:"Prevailing wages meet or exceed the DI." },
                 { tier:"Tier 2", label:"Law Protecting", color:"#1A4F7A", bg:"#EEF6FF", body:"The legal minimum already exceeds the Maslow basket." },
                 { tier:"Tier 3", label:"Basket Minimum", color:"#8A5600", bg:"#FFF8EC", body:"Prevailing wages fall below the DI basket." },
                 { tier:"Tier 4", label:"Dignity Crisis", color:"#B33A2A", bg:"#FEF2F0", body:"Prevailing wages fall below both the DI and the legal minimum." },
-              ].map(t => (
+              ]).map(t => (
                 <div key={t.tier} style={{ background:t.bg, borderRadius:10, padding:"14px 14px", borderLeft:`3px solid ${t.color}` }}>
                   <div style={{ fontSize:11, fontWeight:700, color:t.color, letterSpacing:"0.06em", marginBottom:4 }}>{t.tier} — {t.label}</div>
                   <div style={{ fontSize:12, color:"#4A6178", lineHeight:1.6 }}>{t.body}</div>
@@ -105,7 +110,15 @@ export default function Methodology() {
             </div>
 
             <div style={{ fontSize:13, color:"#6B7F90", lineHeight:1.7, padding:"14px 18px", background:"#F7F9FB", borderRadius:8, marginBottom:48 }}>
-              <strong style={{ color:"#4A6178" }}>Important:</strong> The Dignified Cost of Living is a per-earner, post-tax monthly figure — what one earning member must actually receive to cover the household's needs at their lifestyle level. It is not a gross CTC. Employers should add ~24% for employer-side PF (12%) and ESIC (3.25%) plus applicable income tax to arrive at the gross CTC.
+              {lang==="hi" ? (
+                <>
+                  <strong style={{ color:"#4A6178" }}>महत्वपूर्ण:</strong> गरिमापूर्ण जीवन की लागत एक प्रति-कमाने वाले, कर-पश्चात मासिक आंकड़ा है — परिवार की जरूरतों को उनकी जीवनशैली के स्तर पर पूरा करने के लिए एक कमाने वाले सदस्य को वास्तव में कितना प्राप्त होना चाहिए। यह सकल CTC नहीं है। नियोक्ताओं को सकल CTC निकालने के लिए नियोक्ता-पक्ष PF (12%) और ESIC (3.25%) हेतु लगभग 24% तथा लागू आयकर जोड़ना चाहिए।
+                </>
+              ) : (
+                <>
+                  <strong style={{ color:"#4A6178" }}>Important:</strong> The Dignified Cost of Living is a per-earner, post-tax monthly figure — what one earning member must actually receive to cover the household&apos;s needs at their lifestyle level. It is not a gross CTC. Employers should add ~24% for employer-side PF (12%) and ESIC (3.25%) plus applicable income tax to arrive at the gross CTC.
+                </>
+              )}
             </div>
 
             {/* Data sources */}
