@@ -26,6 +26,9 @@ const store = (k, data) => { _cache[k] = { data, expiry: Date.now() + CACHE_TTL 
 
 // ── DB loaders ────────────────────────────────────────────────────────────────
 
+// CHAR(n) columns are space-padded by Postgres; always trim keys before use.
+const trim = (v) => (typeof v === 'string' ? v.trim() : v);
+
 async function loadRegions(sql) {
   if (fresh('regions')) return _cache.regions.data;
   const rows = await sql`
@@ -39,8 +42,10 @@ async function loadRegions(sql) {
     ORDER BY country, region_id, effective_date DESC`;
   const out = {};
   for (const r of rows) {
-    (out[r.country] ??= {})[r.region_id] = {
-      minWage: r.min_wage, tier: r.tier, costIdx: r.cost_idx, currency: r.currency
+    const c = trim(r.country);
+    const id = trim(r.region_id);
+    (out[c] ??= {})[id] = {
+      minWage: r.min_wage, tier: trim(r.tier), costIdx: r.cost_idx, currency: trim(r.currency)
     };
   }
   return store('regions', out);
@@ -61,7 +66,9 @@ async function loadIndustries(sql) {
     ORDER BY country, industry_id, effective_date DESC`;
   const out = {};
   for (const r of rows) {
-    (out[r.country] ??= {})[r.industry_id] = {
+    const c = trim(r.country);
+    const id = trim(r.industry_id);
+    (out[c] ??= {})[id] = {
       lifestyle: r.lifestyle, p25: r.p25, p50: r.p50, p75: r.p75, minDay: r.min_day
     };
   }
@@ -80,7 +87,8 @@ async function loadBaseCosts(sql) {
     ORDER BY country, effective_date DESC`;
   const out = {};
   for (const r of rows) {
-    out[r.country] = {
+    // Critical: dwi_base_costs.country was historically CHAR(3), so 'IN' → 'IN '.
+    out[trim(r.country)] = {
       food: r.food, energy: r.energy, housing: r.housing,
       healthcare: r.healthcare, transport: r.transport,
       social: r.social, leisure: r.leisure
@@ -101,7 +109,7 @@ async function loadTierMults(sql) {
     ORDER BY tier, effective_date DESC`;
   const out = {};
   for (const r of rows) {
-    out[r.tier] = {
+    out[trim(r.tier)] = {
       food: r.food, energy: r.energy, housing: r.housing,
       healthcare: r.healthcare, transport: r.transport,
       social: r.social, leisure: r.leisure
@@ -123,9 +131,11 @@ async function loadAsuse(sql) {
       ORDER BY nic_code, state`;
     const out = {};
     for (const r of rows) {
-      if (!out[r.nic_code]) out[r.nic_code] = { national: null, states: {} };
-      if (r.state === 'NATIONAL') out[r.nic_code].national = { gva: r.gva, workers: r.workers, source: r.source_round };
-      else                        out[r.nic_code].states[r.state] = { gva: r.gva, workers: r.workers };
+      const nic = trim(r.nic_code);
+      const state = trim(r.state);
+      if (!out[nic]) out[nic] = { national: null, states: {} };
+      if (state === 'NATIONAL') out[nic].national = { gva: r.gva, workers: r.workers, source: r.source_round };
+      else                      out[nic].states[state] = { gva: r.gva, workers: r.workers };
     }
     return out;
   } catch {
@@ -1984,6 +1994,18 @@ async function handler(req, res) {
 
   let indData, regData, baseCosts, tierMults, asuseData = null, dataSource = 'fallback';
 
+  // Deep-merge country→id maps so DB rows win, but hardcoded fallbacks fill gaps
+  // (e.g. industries added to the UI before they were seeded into Neon).
+  const mergeMaps = (primary, fallback) => {
+    const out = {};
+    for (const src of [fallback, primary]) {
+      for (const [c, map] of Object.entries(src || {})) {
+        out[c] = { ...(out[c] || {}), ...(map || {}) };
+      }
+    }
+    return out;
+  };
+
   if (process.env.DATABASE_URL) {
     try {
       const { neon } = await import('@neondatabase/serverless');
@@ -1999,7 +2021,11 @@ async function handler(req, res) {
                      && Object.keys(b || {}).length > 0
                      && Object.keys(t || {}).length > 0;
       if (dbHasData) {
-        regData = r; indData = i; baseCosts = b; tierMults = t; asuseData = a;
+        regData    = mergeMaps(r, FB_REGIONS);
+        indData    = mergeMaps(i, FB_INDUSTRIES);
+        baseCosts  = { ...FB_BASE_COSTS, ...b };
+        tierMults  = { ...FB_TIERS, ...t };
+        asuseData  = a;
         dataSource = 'live_db';
       } else {
         console.warn('DB connected but tables appear empty — using hardcoded fallback data.');
@@ -2016,7 +2042,16 @@ async function handler(req, res) {
   }
 
   const result = computeDWI({ country, industry, region, familySize:parseInt(familySize), employmentType: employment_type, indData, regData, baseCosts, tierMults, asuseData });
-  if (!result) return res.status(400).json({ error:'Unknown combination — check country, industry, and region values' });
+  if (!result) {
+    return res.status(400).json({
+      error: 'Unknown combination — check country, industry, and region values',
+      detail: {
+        hasIndustry: Boolean(indData?.[country]?.[industry]),
+        hasRegion:   Boolean(regData?.[country]?.[region]),
+        hasBaseCost: Boolean(baseCosts?.[country]),
+      },
+    });
+  }
 
   // Signal when own-account is requested but ASUSE data unavailable for this combo
   if (result.__asuse_unavailable) {
