@@ -3,30 +3,7 @@
 // Logs: session start/end, query parameters, IP address + geolocation.
 // Client calls this from pages/index.js on mount and on each DWI query.
 
-const GEO_TIMEOUT_MS = 3000;
-
-async function getGeoFromIp(ip) {
-  if (!ip || ip === '::1' || ip === '127.0.0.1') return {};
-  try {
-    // ip-api.com: free, no key required, 1000 req/min limit
-    const res = await fetch(
-      `http://ip-api.com/json/${ip}?fields=status,country,regionName,city`,
-      { signal: AbortSignal.timeout(GEO_TIMEOUT_MS) }
-    );
-    if (!res.ok) return {};
-    const data = await res.json();
-    if (data.status !== 'success') return {};
-    return { ip_country: data.country, ip_region: data.regionName, ip_city: data.city };
-  } catch {
-    return {};
-  }
-}
-
-function getClientIp(req) {
-  const forwarded = req.headers['x-forwarded-for'];
-  if (forwarded) return forwarded.split(',')[0].trim();
-  return req.socket?.remoteAddress || req.connection?.remoteAddress || null;
-}
+import { getClientIp, getGeoFromIp } from '../../lib/geo';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
