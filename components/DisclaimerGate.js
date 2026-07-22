@@ -5,7 +5,7 @@
 // - Deny → blocked screen ("You are not authorized…") + DB log
 // - /disclaimer is always readable (linked from the modal)
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
 import {
@@ -108,24 +108,6 @@ function BlockedScreen({ copy, onReconsider }) {
 
 function DisclaimerModal({ lang, setLang, onAccept, onDeny }) {
   const copy = DISCLAIMER[lang] || DISCLAIMER.en;
-  const scrollRef = useRef(null);
-  const [scrolledToEnd, setScrolledToEnd] = useState(false);
-
-  const checkScroll = () => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const atEnd = el.scrollTop + el.clientHeight >= el.scrollHeight - 24;
-    if (atEnd) setScrolledToEnd(true);
-  };
-
-  useEffect(() => {
-    setScrolledToEnd(false);
-    // Short content / large screens: if already fully visible, unlock
-    requestAnimationFrame(() => {
-      const el = scrollRef.current;
-      if (el && el.scrollHeight <= el.clientHeight + 8) setScrolledToEnd(true);
-    });
-  }, [lang]);
 
   return (
     <div
@@ -143,15 +125,14 @@ function DisclaimerModal({ lang, setLang, onAccept, onDeny }) {
     >
       <div
         style={{
-          width: "100%", maxWidth: 560, maxHeight: "min(90vh, 720px)",
+          width: "100%", maxWidth: 520,
           background: "#fff", borderRadius: 14, display: "flex", flexDirection: "column",
           boxShadow: "0 24px 60px rgba(0,0,0,0.4)", overflow: "hidden",
         }}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
-        <div style={{ padding: "20px 22px 12px", borderBottom: "1px solid rgba(15,35,54,0.08)" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 10 }}>
+        <div style={{ padding: "22px 22px 8px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 12 }}>
             <h2 id="disclaimer-title" style={{
               fontFamily: "'DM Serif Display', Georgia, serif", fontSize: 22, color: "#0F2336",
               fontWeight: 400, margin: 0,
@@ -178,48 +159,26 @@ function DisclaimerModal({ lang, setLang, onAccept, onDeny }) {
               ))}
             </div>
           </div>
-          <p style={{ fontSize: 13, color: "#4A6178", lineHeight: 1.65, margin: 0, whiteSpace: "pre-line" }}>
+          <p style={{ fontSize: 14, color: "#4A6178", lineHeight: 1.7, margin: "0 0 14px", whiteSpace: "pre-line" }}>
             {copy.modalIntro}
           </p>
-          <div style={{ marginTop: 10 }}>
-            <Link href="/disclaimer" style={{ fontSize: 13, color: "#1A4F7A", fontWeight: 600 }}>
-              {copy.fullLink}
-            </Link>
-          </div>
+          <p style={{ fontSize: 13, color: "#6B7F90", lineHeight: 1.6, margin: "0 0 8px" }}>
+            {copy.readFullThenReturn}
+          </p>
+          <Link href="/disclaimer" style={{ fontSize: 14, color: "#1A4F7A", fontWeight: 600 }}>
+            {copy.fullLink}
+          </Link>
         </div>
 
-        {/* Scrollable full text */}
-        <div
-          ref={scrollRef}
-          onScroll={checkScroll}
-          style={{
-            flex: 1, overflowY: "auto", padding: "16px 22px",
-            background: "#F7F9FB", minHeight: 180,
-          }}
-        >
-          {copy.sections.map((s) => (
-            <div key={s.h} style={{ marginBottom: 16 }}>
-              <h3 style={{ fontSize: 13, fontWeight: 700, color: "#0F2336", margin: "0 0 6px" }}>{s.h}</h3>
-              <p style={{ fontSize: 12.5, color: "#4A6178", lineHeight: 1.7, margin: 0, whiteSpace: "pre-line" }}>{s.p}</p>
-            </div>
-          ))}
-        </div>
-
-        {/* Actions */}
-        <div style={{ padding: "14px 22px 18px", borderTop: "1px solid rgba(15,35,54,0.08)", background: "#fff" }}>
-          {!scrolledToEnd && (
-            <div style={{ fontSize: 12, color: "#8A5600", marginBottom: 10 }}>{copy.scrollHint}</div>
-          )}
+        <div style={{ padding: "18px 22px 20px", marginTop: 8, borderTop: "1px solid rgba(15,35,54,0.08)" }}>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             <button
               type="button"
-              disabled={!scrolledToEnd}
               onClick={onAccept}
               style={{
                 flex: 1, minWidth: 140, padding: "12px 16px", borderRadius: 8, border: "none",
-                background: scrolledToEnd ? "#0F2336" : "#A8B4C0",
-                color: "#fff", fontSize: 14, fontWeight: 600,
-                cursor: scrolledToEnd ? "pointer" : "not-allowed", fontFamily: "inherit",
+                background: "#0F2336", color: "#fff", fontSize: 14, fontWeight: 600,
+                cursor: "pointer", fontFamily: "inherit",
               }}
             >
               {copy.agree}
