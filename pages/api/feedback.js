@@ -1,10 +1,10 @@
 // pages/api/feedback.js
 // Stores user feedback (thumbs + optional comment) for a DWI result.
-// Also captures client IP + coarse geolocation (city/region/country) and
-// user-agent so mobile vs desktop origin can be distinguished later.
+// Also captures client IP + coarse geolocation (city/region/country),
+// raw user-agent, and a parsed browser name (Safari ≠ Mozilla).
 // Associated with the query that produced it (industry, region, family_size, dwi_monthly).
 
-import { getClientIp, resolveRequestGeo } from '../../lib/geo';
+import { getClientIp, resolveRequestGeo, parseBrowser, isMobileUserAgent } from '../../lib/geo';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
@@ -21,6 +21,8 @@ export default async function handler(req, res) {
 
   const ip = getClientIp(req);
   const user_agent = req.headers['user-agent'] || null;
+  const browser = parseBrowser(user_agent);
+  const is_mobile = isMobileUserAgent(user_agent);
 
   try {
     // Vercel geo headers first (reliable on mobile); ip-api.com as fallback
@@ -31,17 +33,17 @@ export default async function handler(req, res) {
     await sql`
       INSERT INTO dwi_feedback
         (session_id, thumbs, comment, industry, region, family_size, dwi_monthly,
-         ip_address, ip_country, ip_region, ip_city, user_agent)
+         ip_address, ip_country, ip_region, ip_city, user_agent, browser, is_mobile)
       VALUES
         (${session_id ?? null}, ${thumbs ?? null}, ${comment?.trim() ?? null},
          ${industry ?? null}, ${region ?? null},
          ${family_size ? parseInt(family_size) : null},
          ${dwi_monthly ? parseInt(dwi_monthly) : null},
          ${ip}, ${geo.ip_country ?? null}, ${geo.ip_region ?? null},
-         ${geo.ip_city ?? null}, ${user_agent})
+         ${geo.ip_city ?? null}, ${user_agent}, ${browser}, ${is_mobile})
     `;
 
-    return res.status(200).json({ ok: true });
+    return res.status(200).json({ ok: true, browser });
   } catch (err) {
     console.error('feedback error:', err.message);
     return res.status(500).json({ error: 'Could not save feedback.' });

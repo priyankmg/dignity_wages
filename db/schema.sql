@@ -204,6 +204,8 @@ CREATE TABLE IF NOT EXISTS dwi_audit_log (
   region          VARCHAR(50),                       -- query param
   family_size     SMALLINT,                          -- query param
   user_agent      TEXT,
+  browser         VARCHAR(40),                       -- parsed from user_agent (Safari ≠ Mozilla)
+  is_mobile       BOOLEAN,
   session_started_at TIMESTAMPTZ,                   -- passed from client for session_start
   created_at      TIMESTAMPTZ    NOT NULL DEFAULT NOW()
 );
@@ -230,7 +232,9 @@ CREATE TABLE IF NOT EXISTS dwi_feedback (
   ip_country  VARCHAR(100),
   ip_region   VARCHAR(100),
   ip_city     VARCHAR(100),
-  user_agent  TEXT,                              -- helps distinguish mobile vs desktop
+  user_agent  TEXT,                              -- raw UA (all browsers start with Mozilla/5.0)
+  browser     VARCHAR(40),                       -- parsed: Safari | Chrome | Firefox | Edge | …
+  is_mobile   BOOLEAN,                           -- true when UA looks like a phone/tablet
   created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
