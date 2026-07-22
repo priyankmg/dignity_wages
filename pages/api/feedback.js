@@ -4,7 +4,7 @@
 // user-agent so mobile vs desktop origin can be distinguished later.
 // Associated with the query that produced it (industry, region, family_size, dwi_monthly).
 
-import { getClientIp, getGeoFromIp } from '../../lib/geo';
+import { getClientIp, resolveRequestGeo } from '../../lib/geo';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
@@ -23,7 +23,8 @@ export default async function handler(req, res) {
   const user_agent = req.headers['user-agent'] || null;
 
   try {
-    const geo = await getGeoFromIp(ip);
+    // Vercel geo headers first (reliable on mobile); ip-api.com as fallback
+    const geo = await resolveRequestGeo(req);
     const { neon } = await import('@neondatabase/serverless');
     const sql = neon(process.env.DATABASE_URL);
 

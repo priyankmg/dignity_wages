@@ -3,7 +3,7 @@
 // Logs: session start/end, query parameters, IP address + geolocation.
 // Client calls this from pages/index.js on mount and on each DWI query.
 
-import { getClientIp, getGeoFromIp } from '../../lib/geo';
+import { getClientIp, resolveRequestGeo } from '../../lib/geo';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
@@ -21,7 +21,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const geo = await getGeoFromIp(ip);
+    const geo = await resolveRequestGeo(req);
 
     const { neon } = await import('@neondatabase/serverless');
     const sql = neon(process.env.DATABASE_URL);
