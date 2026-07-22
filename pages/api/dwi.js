@@ -1991,8 +1991,19 @@ async function handler(req, res) {
       const [r, i, b, t, a] = await Promise.all([
         loadRegions(sql), loadIndustries(sql), loadBaseCosts(sql), loadTierMults(sql), loadAsuse(sql)
       ]);
-      regData = r; indData = i; baseCosts = b; tierMults = t; asuseData = a;
-      dataSource = 'live_db';
+      // Only use DB data if the core tables are actually populated.
+      // If DB is connected but schema hasn't been run yet (empty tables),
+      // fall through to the hardcoded fallback constants below.
+      const dbHasData = Object.keys(r || {}).length > 0
+                     && Object.keys(i || {}).length > 0
+                     && Object.keys(b || {}).length > 0
+                     && Object.keys(t || {}).length > 0;
+      if (dbHasData) {
+        regData = r; indData = i; baseCosts = b; tierMults = t; asuseData = a;
+        dataSource = 'live_db';
+      } else {
+        console.warn('DB connected but tables appear empty — using hardcoded fallback data.');
+      }
     } catch (err) {
       console.error('DB error, using fallback:', err.message);
     }
