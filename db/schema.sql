@@ -2,6 +2,11 @@
 -- Dignity Wage Index — Database Schema
 -- Target: Neon Postgres (via Vercel Marketplace)
 -- Run this once in the Neon SQL editor after provisioning
+--
+-- If you already ran an older schema and the live API returns
+-- "Unknown combination" despite non-zero COUNT(*), also run:
+--   db/fix_char_padding.sql
+-- (CHAR(3) on dwi_base_costs.country padded 'IN' → 'IN '.)
 -- ============================================================
 
 -- ── 1. Region / location data ─────────────────────────────────────────────────
@@ -56,7 +61,8 @@ CREATE INDEX idx_industries_lookup
 
 CREATE TABLE IF NOT EXISTS dwi_base_costs (
   id              SERIAL PRIMARY KEY,
-  country         CHAR(3)        NOT NULL,
+  -- VARCHAR (not CHAR) — CHAR(3) padded 'IN' → 'IN ' and broke API country lookups
+  country         VARCHAR(2)     NOT NULL,
   food            NUMERIC(12,2)  NOT NULL,
   energy          NUMERIC(12,2)  NOT NULL,
   housing         NUMERIC(12,2)  NOT NULL,
@@ -324,7 +330,15 @@ INSERT INTO dwi_industries (country, industry_id, industry_label, lifestyle_scor
   ('IN','Textiles_Garment',    'Textiles & Garments',        3.8,  8000, 14000,  22000,  821, 'C', '2026-04-01', 'CLC VDA Order Apr 2026; Labour Bureau WRI 2024'),
   ('IN','Pottery_Handicraft',  'Pottery & Handicraft',       2.5,  6500, 11000,  16000,  821, 'C', '2026-04-01', 'CLC VDA Order Apr 2026; estimated from rural wage data'),
   ('IN','Plantations',         'Plantations (Tea/Coffee)',   2.2,  6000, 10000,  15000,  530, 'A', '2026-04-01', 'CLC VDA Order Apr 2026 Agriculture schedule; Labour Bureau plantation surveys'),
-  ('IN','Agriculture',         'Agriculture & Farming',      2.0,  5500,  9000,  14000,  530, 'A', '2026-04-01', 'CLC VDA Order Apr 2026 Agriculture schedule; Labour Bureau rural wages 2024');
+  ('IN','Agriculture',         'Agriculture & Farming',      2.0,  5500,  9000,  14000,  530, 'A', '2026-04-01', 'CLC VDA Order Apr 2026 Agriculture schedule; Labour Bureau rural wages 2024'),
+  ('IN','Aquaculture_Seafood', 'Aquaculture & Seafood',      2.1,  5500,  9500,  15000,  530, 'A', '2026-04-01', 'CLC VDA Order Apr 2026; estimated from rural wage data'),
+  ('IN','Brick_Kiln',          'Brick Kiln',                 1.8,  5000,  8000,  13000,  821, 'C', '2026-04-01', 'CLC VDA Order Apr 2026; estimated from informal sector surveys'),
+  ('IN','Domestic_Workers',    'Domestic Workers',           1.7,  4500,  7500,  12000,  821, 'T', '2026-04-01', 'CLC VDA Order Apr 2026; estimated from domestic worker surveys'),
+  ('IN','Security_Services',   'Security Services',          3.2,  8000, 13000,  20000, 1008, 'N', '2026-04-01', 'CLC VDA Order Apr 2026; estimated from private security wage data'),
+  ('IN','Auto_Components',     'Auto Components',            5.0, 13000, 22000,  38000,  918, 'C', '2026-04-01', 'CLC VDA Order Apr 2026; ASI auto components'),
+  ('IN','Gems_Jewellery',      'Gems & Jewellery',           3.0,  7000, 12000,  20000,  821, 'C', '2026-04-01', 'CLC VDA Order Apr 2026; estimated from artisan wage data'),
+  ('IN','Salt_Farming',        'Salt Farming',               1.6,  4000,  7000,  11000,  530, 'B', '2026-04-01', 'CLC VDA Order Apr 2026; estimated from salt worker surveys'),
+  ('IN','Beedi_Manufacturing', 'Beedi Manufacturing',        2.0,  5000,  8500,  13000,  530, 'C', '2026-04-01', 'CLC VDA Order Apr 2026; estimated from beedi worker surveys');
 
 -- ── Bangladesh industries ─────────────────────────────────────────────────────
 INSERT INTO dwi_industries (country, industry_id, industry_label, lifestyle_score, wage_p25, wage_p50, wage_p75, min_day_wage, isic_code, source) VALUES
