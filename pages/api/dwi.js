@@ -12,6 +12,9 @@
 // @neondatabase/serverless is loaded via dynamic import inside the handler.
 // This avoids any CJS/ESM conflict and works in all Next.js configurations.
 
+import { resolveWageFloor } from '../../lib/wageFloor';
+import { buildConfidence } from '../../lib/confidenceSummary';
+
 // ── In-memory cache ───────────────────────────────────────────────────────────
 // Reduces DB calls on warm serverless instances. TTL: 1 hour.
 const CACHE_TTL = 60 * 60 * 1000;
@@ -1795,9 +1798,16 @@ function computeDWI({ country, industry, region, familySize, employmentType = 'w
 
   const isOwnAccount = employmentType === 'own_account_household';
 
-  const { lifestyle:ls, p25, p50, p75, minDay } = ind;
+  const { lifestyle:ls, p25, p50, p75 } = ind;
   const { minWage:regionMin, tier, costIdx } = reg;
-  const effectiveMin = Math.max(regionMin, minDay * 26);
+  // Two-tier wage floor: only verified industry×region day-rates may raise
+  // the statutory floor. Unverified generic minDay must not override regionMin.
+  const {
+    verified,
+    wageFloorConfidence,
+    effectiveMin,
+    wageFloorSource,
+  } = resolveWageFloor({ country, industry, region, regionMin });
   const tierM        = tierMults[tier] ?? tierMults.tier1;
 
   // ── Family size adjustments (shared by both employment paths) ─────────────
@@ -1866,6 +1876,7 @@ function computeDWI({ country, industry, region, familySize, employmentType = 'w
     const coverageFactor = COVERAGE_FACTOR[dataCoverage] ?? 0.75;
     const CONF_RAW = { dignity_crisis:0.88, cost_accurate:0.85, false_negative_risk:0.78, cost_adjusted_down:ratio<0.5?0.52:0.62 };
     const CONF     = Object.fromEntries(Object.entries(CONF_RAW).map(([k,v]) => [k, +(v * coverageFactor).toFixed(2)]));
+    const verdictConfidence = CONF[verdict] ?? 0.75;
     const POLICY   = {
       dignity_crisis:      'Household enterprise income is below the dignity basket. This household cannot meet basic needs from enterprise activity alone.',
       cost_accurate:       'Household enterprise income is broadly consistent with the cost basket. This is a reasonable dignity benchmark.',
@@ -1898,10 +1909,19 @@ function computeDWI({ country, industry, region, familySize, employmentType = 'w
         isPieceRate:        false,
         ctcDistortionRisk:  false,
         overtimeRisk:       false,
+        wageFloorConfidence,
+        verifiedDayRate:    verified?.rate ?? null,
       },
       dwi:     { monthly:Math.round(finalDWI), hourly:+(finalDWI/208).toFixed(2), annual:Math.round(finalDWI*12), gap, surplus, meetsMinimum:gap===0 },
-      verdict: { assessment:verdict, confidence:CONF[verdict]??0.75, policy:POLICY[verdict]??'', severity:SEVERITY[verdict]??'unknown' },
+      verdict: { assessment:verdict, confidence:verdictConfidence, policy:POLICY[verdict]??'', severity:SEVERITY[verdict]??'unknown' },
       dataCoverage: { level:dataCoverage, factor:coverageFactor, note: dataCoverage==='none'?'This industry does not typically operate in this region.':dataCoverage==='low'?'Limited data — treat with caution.':dataCoverage==='high'?'Good data coverage.':'Moderate data coverage.' },
+      confidence: buildConfidence({
+        dataCoverageLevel: dataCoverage,
+        verdictConfidence,
+        wageFloorConfidence,
+        wageFloorSource,
+        verdict,
+      }),
     };
   }
 
@@ -1940,6 +1960,7 @@ function computeDWI({ country, industry, region, familySize, employmentType = 'w
   const coverageFactor = COVERAGE_FACTOR[dataCoverage] ?? 0.75;
   const CONF_RAW = { dignity_crisis:informality?0.80:0.92, cost_accurate:0.90, false_negative_risk:0.82, cost_adjusted_down:ratio<0.5?0.55:0.65 };
   const CONF = Object.fromEntries(Object.entries(CONF_RAW).map(([k,v]) => [k, +(v * coverageFactor).toFixed(2)]));
+  const verdictConfidence = CONF[verdict] ?? 0.75;
   const POLICY  = {
     dignity_crisis:      'Workers cannot meet their basic needs at prevailing wages. Structural wage reform and enforcement action are urgently required.',
     cost_accurate:       'The estimated dignity wage is well-grounded against local cost of living. This is a reliable benchmark.',
@@ -1968,6 +1989,8 @@ function computeDWI({ country, industry, region, familySize, employmentType = 'w
       isPieceRate:      PIECE_RATE_INDUSTRIES.has(industry),
       ctcDistortionRisk: CTC_DISTORTION_INDUSTRIES.has(industry),
       overtimeRisk:     OVERTIME_RISK_INDUSTRIES.has(industry),
+      wageFloorConfidence,
+      verifiedDayRate:    verified?.rate ?? null,
       // Effective statutory wage = realWageP50. For CTC-distortion industries,
       // actual take-home purchasing wage may be closer to 50-70% of this figure
       // if the employer structures compensation with high allowances.
@@ -1978,8 +2001,15 @@ function computeDWI({ country, industry, region, familySize, employmentType = 'w
         : null,
     },
     dwi: { monthly:Math.round(finalDWI), hourly:+(finalDWI/208).toFixed(2), annual:Math.round(finalDWI*12), gap, surplus, meetsMinimum:gap===0 },
-    verdict: { assessment:verdict, confidence:CONF[verdict]??0.75, policy:POLICY[verdict]??'', severity:SEVERITY[verdict]??'unknown' },
+    verdict: { assessment:verdict, confidence:verdictConfidence, policy:POLICY[verdict]??'', severity:SEVERITY[verdict]??'unknown' },
     dataCoverage: { level:dataCoverage, factor:coverageFactor, note: dataCoverage==='none' ? 'This industry does not typically operate in this region — results are estimates only.' : dataCoverage==='low' ? 'Limited data available for this industry-region combination — treat with caution.' : dataCoverage==='medium' ? 'Moderate data coverage — estimate derived from regional analogues.' : 'Good data coverage for this industry-region combination.' },
+    confidence: buildConfidence({
+      dataCoverageLevel: dataCoverage,
+      verdictConfidence,
+      wageFloorConfidence,
+      wageFloorSource,
+      verdict,
+    }),
   };
 }
 
