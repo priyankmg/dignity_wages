@@ -131,7 +131,6 @@ export default function SiteNav() {
               <div style={{ width:28, height:28, background:"#0F2336", borderRadius:7,
                 display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontSize:11, fontWeight:700 }}>DW</div>
               <span style={{ fontFamily:"'DM Serif Display',serif", fontSize:16, color:"#0F2336", whiteSpace:"nowrap" }}>Dignity Index</span>
-              <span style={{ fontSize:10, padding:"2px 6px", background:"#EEF3F8", color:"#4A6178", borderRadius:8, fontWeight:500 }}>v2</span>
             </Link>
           </div>
 

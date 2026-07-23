@@ -68,6 +68,7 @@ async function logAck(acknowledgement, lang) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
+        // API normalizes to Acknowledged | Disagreed
         acknowledgement,
         lang,
         session_id: getSessionId(),
@@ -258,7 +259,7 @@ export default function DisclaimerGate({ children }) {
   const handleAccept = async () => {
     writeAck("accepted");
     setStatus("accepted");
-    await logAck("accepted", lang);
+    await logAck("Acknowledged", lang);
     if (router.pathname !== "/") {
       router.replace("/");
     }
@@ -267,7 +268,7 @@ export default function DisclaimerGate({ children }) {
   const handleDeny = async () => {
     writeAck("denied");
     setStatus("denied");
-    await logAck("denied", lang);
+    await logAck("Disagreed", lang);
   };
 
   const handleReconsider = () => {

@@ -269,26 +269,32 @@ CREATE INDEX IF NOT EXISTS idx_contact_created ON dwi_contact_messages (created_
 CREATE INDEX IF NOT EXISTS idx_contact_email   ON dwi_contact_messages (email);
 
 -- ── 10. Legal disclaimer acknowledgements ─────────────────────────────────────
+-- One row per I Understand / I Do Not Agree click.
+-- acknowledgement: 'Acknowledged' | 'Disagreed'
+-- document: always 'Legal Disclaimer' for this flow
 CREATE TABLE IF NOT EXISTS dwi_disclaimer_ack (
-  id              SERIAL PRIMARY KEY,
-  session_id      VARCHAR(36),
-  acknowledgement VARCHAR(20)  NOT NULL,           -- 'accepted' | 'denied'
-  disclaimer_version VARCHAR(20) NOT NULL DEFAULT '1',
-  lang            VARCHAR(5),
-  ip_address      TEXT,
-  ip_country      VARCHAR(100),
-  ip_region       VARCHAR(100),
-  ip_city         VARCHAR(100),
-  user_agent      TEXT,
-  browser         VARCHAR(40),
-  is_mobile       BOOLEAN,
-  created_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+  id                 SERIAL PRIMARY KEY,
+  session_id         VARCHAR(36),
+  document           VARCHAR(40)  NOT NULL DEFAULT 'Legal Disclaimer',
+  acknowledgement    VARCHAR(40)  NOT NULL,
+  disclaimer_version VARCHAR(20)  NOT NULL DEFAULT '1',
+  lang               VARCHAR(5),
+  ip_address         TEXT,
+  ip_country         VARCHAR(100),
+  ip_region          VARCHAR(100),
+  ip_city            VARCHAR(100),
+  user_agent         TEXT,
+  browser            VARCHAR(40),
+  is_mobile          BOOLEAN,
+  created_at         TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
 
 CREATE INDEX IF NOT EXISTS idx_disclaimer_ack_created
   ON dwi_disclaimer_ack (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_disclaimer_ack_status
   ON dwi_disclaimer_ack (acknowledgement);
+CREATE INDEX IF NOT EXISTS idx_disclaimer_ack_document
+  ON dwi_disclaimer_ack (document);
 
 -- ============================================================
 -- SEED DATA — Initial values (mirrors current hardcoded data)
