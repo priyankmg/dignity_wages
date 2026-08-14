@@ -1,7 +1,7 @@
 // pages/index.js
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import Head from "next/head";
-import { INDUSTRIES, REGIONS_BY_COUNTRY } from "../lib/industries";
+import { INDUSTRIES, REGIONS_BY_COUNTRY, INDUSTRY_SESSION_KEY } from "../lib/industries";
 import SiteNav from "../components/SiteNav";
 import { useLanguage } from "../components/LanguageProvider";
 import SiteFooter from "../components/SiteFooter";
@@ -574,6 +574,12 @@ export default function Home() {
     setEmploymentType(null);
     setResult(null);
     setError("");
+  }, [industry]);
+
+  // Carry the selection to the Upskilling page so it can pre-populate.
+  useEffect(() => {
+    if (!industry) return;
+    try { sessionStorage.setItem(INDUSTRY_SESSION_KEY, industry); } catch {}
   }, [industry]);
 
   const resolvedEmpType = showEmpToggle ? (employmentType ?? 'wage_employed') : 'wage_employed';

@@ -15,6 +15,7 @@ export function BurgerDrawer({ open, onClose, lang, setLang }) {
 
   const items = [
     { icon: "🏠", en: "Home",             hi: "होम",                            href: "/" },
+    { icon: "🎓", en: "Upskilling",       hi: "कौशल उन्नयन",                     href: "/upskilling" },
     { icon: "📖", en: "Our Methodology",  hi: "हमारी पद्धति",                    href: "/methodology" },
     { icon: "💡", en: "Why It Matters",   hi: "यह क्यों मायने रखता है",          href: "/why-it-matters" },
     { icon: "👤", en: "About",            hi: "परिचय",                          href: "/about" },
