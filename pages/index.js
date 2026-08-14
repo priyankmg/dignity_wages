@@ -6,7 +6,7 @@ import SiteNav from "../components/SiteNav";
 import { useLanguage } from "../components/LanguageProvider";
 import SiteFooter from "../components/SiteFooter";
 import DwiSummary from "../components/DwiSummary";
-import MaslowCoverage from "../components/MaslowCoverage";
+import DebtAdjuster from "../components/DebtAdjuster";
 import {
   CATEGORY_TIER, CATEGORY_META, CATEGORY_ORDER,
   TIER_ORDER, TIER_LABEL_HI, TIER_COLOR,
@@ -47,8 +47,11 @@ const HIERARCHY_TIER = {
 function getHierarchyTier(result) {
   const { realWageP50: p, effectiveMinWage: m } = result.wages;
   const dwi = result.dwi.monthly, basket = result.costBasket.totalWithBuffer;
-  if (m >= basket && p >= m) return 2;
-  if (m >= basket && p < m)  return 4;
+  // When legal min exceeds the basket: law is the operative floor.
+  // Tier 2 = law is protective and prevailing is above the basket (informality flag handles p < m separately).
+  // Tier 4 = crisis: prevailing falls below the basket AND below the legal min.
+  if (m >= basket && p >= basket) return 2;
+  if (m >= basket && p < basket)  return 4;
   if (p >= dwi) return 1;
   if (p < basket && p < m) return 4;
   return 3;
@@ -333,7 +336,7 @@ function ResultPanel({ result, lang }) {
             <div style={{marginTop:20,paddingTop:18,borderTop:"1px solid rgba(15,35,54,0.1)"}}>
               <div style={{fontWeight:600,fontSize:14,color:"#0F2336",marginBottom:4}}>{hi?"प्रचलित वेतन पर क्या पूरा होता है":"What prevailing wages cover"}</div>
               <div style={{fontSize:12,color:"#6B7F90",marginBottom:16}}>{hi?"नीचे से ऊपर की ओर":"Walked from the base of the pyramid upward"}</div>
-              <MaslowCoverage coverage={result.maslowCoverage} fmt={fmt} sym={SYM} lang={hi?"hi":"en"}/>
+              <DebtAdjuster result={result} fmt={fmt} sym={SYM} lang={hi?"hi":"en"}/>
             </div>
           )}
           <div style={{marginTop:16,padding:"12px 16px",background:"#F7F9FB",borderRadius:10}}>
