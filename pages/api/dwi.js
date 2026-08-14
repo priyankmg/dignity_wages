@@ -14,6 +14,7 @@
 
 import { resolveWageFloor } from '../../lib/wageFloor';
 import { buildConfidence } from '../../lib/confidenceSummary';
+import { computeSpendingShares, computeTierCoverage } from '../../lib/maslowTiers';
 
 // ── In-memory cache ───────────────────────────────────────────────────────────
 // Reduces DB calls on warm serverless instances. TTL: 1 hour.
@@ -1862,15 +1863,17 @@ function computeDWI({ country, industry, region, familySize, employmentType = 'w
     const gap              = Math.max(0, Math.round(finalDWI - effectiveMin));
     const surplus          = Math.max(0, Math.round(effectiveMin - finalDWI));
 
-    const MASLOW_TIER = { food:'Physiological', energy:'Physiological', housing:'Safety', healthcare:'Safety', transport:'Safety', mobile:'Safety', social:'Belonging', leisure:'Esteem', childcare:'Safety' };
-    const spendingShares = {};
-    const maslowTierShares = { Physiological:0, Safety:0, Belonging:0, Esteem:0 };
-    for (const [cat, val] of Object.entries(costs)) {
-      const share = totalRaw > 0 ? +(val / totalRaw * 100).toFixed(1) : 0;
-      spendingShares[cat] = share;
-      const t = MASLOW_TIER[cat];
-      if (t) maslowTierShares[t] = +(maslowTierShares[t] + share).toFixed(1);
-    }
+    const { spendingShares, maslowTierShares } = computeSpendingShares(costs, totalRaw);
+
+    // Which tiers does actual enterprise income fund, walked bottom-up?
+    // Normalised by ASUSE enterprise workers, matching costWithBuffer above.
+    const maslowCoverage = computeTierCoverage({
+      costs,
+      totalRaw,
+      workersPerHousehold: asuseWorkers,
+      availableIncome: realWage,
+      deductions: 0, // TODO: monthly debt servicing once AIDIS rate tables are sourced
+    });
 
     const dataCoverage   = getDataCoverage(industry, region);
     const coverageFactor = COVERAGE_FACTOR[dataCoverage] ?? 0.75;
@@ -1897,6 +1900,7 @@ function computeDWI({ country, industry, region, familySize, employmentType = 'w
       costBasket:     { ...costs, totalWithBuffer: costWithBuffer },
       spendingShares,
       maslowTierShares,
+      maslowCoverage,
       wages: {
         effectiveMinWage:   effectiveMin,
         realWageP25:        Math.round(p25 * costIdx),  // wage-path signals kept for reference
@@ -1941,20 +1945,19 @@ function computeDWI({ country, industry, region, familySize, employmentType = 'w
   // Each value is the % of total basket (pre-buffer) spent on that category.
   // As lifestyle score rises: food share falls, leisure share rises —
   // the pyramid grows taller AND changes shape. This is a first-class output.
-  const MASLOW_TIER = {
-    food:'Physiological', energy:'Physiological',
-    housing:'Safety', healthcare:'Safety', transport:'Safety', mobile:'Safety',
-    social:'Belonging', leisure:'Esteem',
-    childcare:'Safety',  // childcare is a Safety-tier need when applicable
-  };
-  const spendingShares = {};
-  const maslowTierShares = { Physiological:0, Safety:0, Belonging:0, Esteem:0 };
-  for (const [cat, val] of Object.entries(costs)) {
-    const share = totalRaw > 0 ? +(val / totalRaw * 100).toFixed(1) : 0;
-    spendingShares[cat] = share;
-    const tier = MASLOW_TIER[cat];
-    if (tier) maslowTierShares[tier] = +(maslowTierShares[tier] + share).toFixed(1);
-  }
+  const { spendingShares, maslowTierShares } = computeSpendingShares(costs, totalRaw);
+
+  // ── Tier coverage: which tiers does the prevailing wage actually fund? ────
+  // Shares describe the shape of the basket; coverage describes what the
+  // worker can afford. Walked bottom-up against realWage (P50), normalised by
+  // earners per household so it is comparable to costWithBuffer.
+  const maslowCoverage = computeTierCoverage({
+    costs,
+    totalRaw,
+    workersPerHousehold,
+    availableIncome: realWage,
+    deductions: 0, // TODO: monthly debt servicing once AIDIS rate tables are sourced
+  });
 
   const dataCoverage = getDataCoverage(industry, region);
   const coverageFactor = COVERAGE_FACTOR[dataCoverage] ?? 0.75;
@@ -1977,6 +1980,7 @@ function computeDWI({ country, industry, region, familySize, employmentType = 'w
     costBasket: { ...costs, totalWithBuffer:costWithBuffer },
     spendingShares,        // category % of total pre-buffer basket
     maslowTierShares,      // tier % of total (Physiological, Safety, Belonging, Esteem)
+    maslowCoverage,        // which tiers the prevailing wage actually funds
     wages: {
       effectiveMinWage: effectiveMin,
       realWageP25:      Math.round(p25 * costIdx),

@@ -1,0 +1,527 @@
+diff --git a/components/MaslowCoverage.js b/components/MaslowCoverage.js
+new file mode 100644
+index 0000000..121f0c1
+--- /dev/null
++++ b/components/MaslowCoverage.js
+@@ -0,0 +1,135 @@
++// components/MaslowCoverage.js
++// Which tiers of the Maslow pyramid does the prevailing wage actually fund?
++//
++// Distinct from MaslowPyramid, which shows the SHAPE of the basket (what a
++// dignified life costs at this lifestyle score). This shows ATTAINMENT (what
++// the worker can currently afford), walked bottom-up.
++
++import { TIER_LABEL_HI, TIER_COLOR, COVERAGE_COLOR } from '../lib/maslowTiers';
++
++const STATUS_ICON = { met: '●', partial: '◐', unmet: '○', not_applicable: '–' };
++
++const STATUS_LABEL = {
++  en: { met: 'Fully met', partial: 'Partially met', unmet: 'Not met', not_applicable: 'Not applicable' },
++  hi: { met: 'पूर्ण रूप से पूरा', partial: 'आंशिक रूप से पूरा', unmet: 'पूरा नहीं', not_applicable: 'लागू नहीं' },
++};
++
++const TIER_PLAIN = {
++  en: {
++    Physiological: 'Food, water and energy',
++    Safety:        'Housing, healthcare, transport',
++    Belonging:     'Family and social life',
++    Esteem:        'Leisure and culture',
++    Resilience:    'Emergency savings',
++  },
++  hi: {
++    Physiological: 'भोजन, जल और ऊर्जा',
++    Safety:        'आवास, स्वास्थ्य, परिवहन',
++    Belonging:     'परिवार और सामाजिक जीवन',
++    Esteem:        'अवकाश और संस्कृति',
++    Resilience:    'आपातकालीन बचत',
++  },
++};
++
++export default function MaslowCoverage({ coverage, fmt, sym = '₹', lang = 'en' }) {
++  if (!coverage?.tiers?.length) return null;
++  const hi = lang === 'hi';
++  const L = hi ? 'hi' : 'en';
++  const money = (v) => `${sym}${fmt ? fmt(v) : v}`;
++
++  const headline = hi
++    ? coverage.levelReached === 0
++      ? 'प्रचलित वेतन पर कोई भी स्तर पूरा नहीं होता।'
++      : `प्रचलित वेतन स्तर ${coverage.levelReached} तक पूरा करता है।`
++    : coverage.levelReached === 0
++    ? 'Prevailing wages do not fully fund any level.'
++    : `Prevailing wages fully fund up to Level ${coverage.levelReached}.`;
++
++  return (
++    <div>
++      <div style={{ fontSize: 12, color: '#4A6178', lineHeight: 1.7, marginBottom: 14 }}>
++        {headline}
++        {coverage.firstUnmetTier && (
++          <>
++            {' '}
++            {hi ? 'पहली कमी:' : 'First shortfall at:'}{' '}
++            <strong style={{ color: '#B33A2A' }}>
++              {hi ? TIER_LABEL_HI[coverage.firstUnmetTier] : coverage.firstUnmetTier}
++            </strong>
++          </>
++        )}
++      </div>
++
++      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
++        {[...coverage.tiers].reverse().map((t) => {
++          const color = COVERAGE_COLOR[t.status] || '#6B7F90';
++          const tierColor = TIER_COLOR[t.tier] || '#6B7F90';
++          const na = t.status === 'not_applicable';
++          return (
++            <div
++              key={t.tier}
++              style={{
++                display: 'flex', alignItems: 'center', gap: 10,
++                padding: '10px 12px', borderRadius: 10,
++                background: na ? '#F7F9FB' : `${color}0D`,
++                border: `1px solid ${na ? 'rgba(15,35,54,0.08)' : `${color}33`}`,
++                opacity: na ? 0.6 : 1,
++              }}
++            >
++              <div
++                aria-hidden="true"
++                style={{
++                  width: 26, height: 26, borderRadius: '50%', flexShrink: 0,
++                  background: tierColor, color: '#fff',
++                  display: 'flex', alignItems: 'center', justifyContent: 'center',
++                  fontSize: 12, fontWeight: 700,
++                }}
++              >
++                {t.level}
++              </div>
++
++              <div style={{ flex: 1, minWidth: 0 }}>
++                <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
++                  <span style={{ fontSize: 13, fontWeight: 600, color: '#0F2336' }}>
++                    {hi ? TIER_LABEL_HI[t.tier] || t.tier : t.tier}
++                  </span>
++                  <span style={{ fontSize: 11, color: '#6B7F90' }}>{TIER_PLAIN[L][t.tier]}</span>
++                </div>
++                {!na && (
++                  <div style={{ height: 5, background: '#EEF3F8', borderRadius: 3, overflow: 'hidden', marginTop: 6 }}>
++                    <div
++                      style={{
++                        height: '100%', width: `${Math.min(100, t.coveragePct ?? 0)}%`,
++                        background: color, borderRadius: 3, transition: 'width 0.7s ease',
++                      }}
++                    />
++                  </div>
++                )}
++                {!na && t.shortfall > 0 && (
++                  <div style={{ fontSize: 11, color: '#8A5600', marginTop: 5 }}>
++                    {hi ? 'कमी' : 'Short by'} {money(t.shortfall)} {hi ? 'में से' : 'of'} {money(t.cost)}
++                  </div>
++                )}
++              </div>
++
++              <div style={{ textAlign: 'right', flexShrink: 0 }}>
++                <div style={{ fontSize: 15, color, lineHeight: 1 }} aria-hidden="true">
++                  {STATUS_ICON[t.status]}
++                </div>
++                <div style={{ fontSize: 10, color, fontWeight: 500, marginTop: 3 }}>
++                  {STATUS_LABEL[L][t.status]}
++                </div>
++              </div>
++            </div>
++          );
++        })}
++      </div>
++
++      <div style={{ fontSize: 11, color: '#6B7F90', lineHeight: 1.7, marginTop: 12 }}>
++        {hi
++          ? 'प्रत्येक स्तर तभी पूरा होता है जब उसके नीचे के सभी स्तर पूरे हों। यह एक दिशात्मक अनुमान है।'
++          : 'A level counts as met only when every level beneath it is fully funded. Directional guidance, not a statutory figure.'}
++      </div>
++    </div>
++  );
++}
+diff --git a/lib/maslowTiers.js b/lib/maslowTiers.js
+new file mode 100644
+index 0000000..d97ab3c
+--- /dev/null
++++ b/lib/maslowTiers.js
+@@ -0,0 +1,196 @@
++// lib/maslowTiers.js
++// SINGLE SOURCE OF TRUTH for the Maslow tier mapping.
++//
++// Previously duplicated in four places:
++//   - pages/api/dwi.js  (own-account path)
++//   - pages/api/dwi.js  (wage-employed path)
++//   - pages/index.js    MASLOW_META  (was missing childcare + mobile)
++//   - pages/index.js    MaslowPyramid CATS
++// Do not redefine these maps elsewhere. Import from here.
++
++// ── Tier order, bottom of the pyramid upward ─────────────────────────────────
++export const TIER_ORDER = ['Physiological', 'Safety', 'Belonging', 'Esteem'];
++
++// ── Category → Maslow tier ───────────────────────────────────────────────────
++//
++// NOTE — UNRESOLVED DIVERGENCE FROM FILED SPECIFICATION:
++// The provisional application (§6.4.1) places mobile communication under
++// Love/Belonging: "Social & Family — Mobile communication, children's
++// education contribution, family activities". This implementation assigns
++// mobile to Safety. The two are inconsistent.
++// This mapping preserves current production behaviour. Resolve deliberately —
++// tier coverage makes the choice user-visible for the first time.
++export const CATEGORY_TIER = {
++  food:       'Physiological',
++  energy:     'Physiological',
++  housing:    'Safety',
++  healthcare: 'Safety',
++  transport:  'Safety',
++  mobile:     'Safety',      // see divergence note above
++  childcare:  'Safety',      // custodial need when applicable
++  social:     'Belonging',
++  leisure:    'Esteem',
++};
++
++// ── Display metadata (canonical order = pyramid order) ───────────────────────
++export const CATEGORY_META = {
++  food:       { label: 'Food & Water',      labelHi: 'भोजन और जल',        icon: '🌾' },
++  energy:     { label: 'Energy',            labelHi: 'ऊर्जा',              icon: '⚡' },
++  housing:    { label: 'Housing',           labelHi: 'आवास',               icon: '🏠' },
++  healthcare: { label: 'Healthcare',        labelHi: 'स्वास्थ्य सेवा',      icon: '🏥' },
++  transport:  { label: 'Transport',         labelHi: 'परिवहन',             icon: '🚌' },
++  mobile:     { label: 'Mobile/Internet',   labelHi: 'मोबाइल/इंटरनेट',     icon: '📱' },
++  childcare:  { label: 'Childcare',         labelHi: 'शिशु देखभाल',        icon: '🧒' },
++  social:     { label: 'Social & Family',   labelHi: 'सामाजिक और परिवार',  icon: '👨‍👩‍👧' },
++  leisure:    { label: 'Leisure & Culture', labelHi: 'अवकाश और संस्कृति',  icon: '🎬' },
++};
++
++export const CATEGORY_ORDER = Object.keys(CATEGORY_META);
++
++export const TIER_LABEL_HI = {
++  Physiological: 'शारीरिक',
++  Safety:        'सुरक्षा',
++  Belonging:     'सामाजिक',
++  Esteem:        'सम्मान',
++  Resilience:    'आपात बचत',
++};
++
++export const TIER_COLOR = {
++  Physiological: '#1A4F7A',
++  Safety:        '#0E7C69',
++  Belonging:     '#C47E17',
++  Esteem:        '#7B52AB',
++  Resilience:    '#4A6178',
++};
++
++export const COVERAGE_COLOR = {
++  met:     '#0E7C69',
++  partial: '#C47E17',
++  unmet:   '#B33A2A',
++};
++
++// ── Spending shares (category % and tier % of the pre-buffer basket) ─────────
++export function computeSpendingShares(costs, totalRaw) {
++  const spendingShares = {};
++  const maslowTierShares = { Physiological: 0, Safety: 0, Belonging: 0, Esteem: 0 };
++  for (const [cat, val] of Object.entries(costs)) {
++    const share = totalRaw > 0 ? +((val / totalRaw) * 100).toFixed(1) : 0;
++    spendingShares[cat] = share;
++    const tier = CATEGORY_TIER[cat];
++    if (tier) maslowTierShares[tier] = +(maslowTierShares[tier] + share).toFixed(1);
++  }
++  return { spendingShares, maslowTierShares };
++}
++
++// ── Tier coverage ────────────────────────────────────────────────────────────
++//
++// Answers: which tiers of the pyramid does the worker's actual income fund?
++//
++// Semantics that matter:
++//  - Income is walked BOTTOM-UP. A tier is only reachable once every tier
++//    below it is fully funded. This is the normative claim of the hierarchy.
++//  - "met" means the need is actually satisfied. Nothing that is not a need
++//    may be counted inside a tier, or "met" stops meaning anything.
++//  - `deductions` (e.g. monthly debt servicing) is a PRIOR CLAIM on income,
++//    taken off the top before the walk begins. It is not a tier and not a
++//    basket component: dignity does not cost more because a worker borrowed.
++//    Currently always 0 — the parameter exists so debt servicing can be wired
++//    in without reshaping this function or the response.
++//  - The 15% buffer is surfaced as a separate "Resilience" band ABOVE Esteem
++//    rather than being smeared across tiers. It is precautionary savings, not
++//    consumption, and keeping it separate is what allows a real savings
++//    category to replace it later.
++//
++// Costs arrive household-level and pre-buffer; income is per worker. Tier
++// costs are therefore divided by workersPerHousehold to make the two
++// comparable — the same normalisation applied to costWithBuffer.
++export function computeTierCoverage({
++  costs,
++  totalRaw,
++  workersPerHousehold = 1,
++  bufferRate = 0.15,
++  availableIncome,
++  deductions = 0,
++}) {
++  const norm = workersPerHousehold > 0 ? workersPerHousehold : 1;
++
++  const bandCost = {};
++  for (const t of TIER_ORDER) bandCost[t] = 0;
++  for (const [cat, val] of Object.entries(costs)) {
++    const tier = CATEGORY_TIER[cat];
++    if (tier) bandCost[tier] += val;
++  }
++  for (const t of TIER_ORDER) bandCost[t] = bandCost[t] / norm;
++
++  const bands = [...TIER_ORDER, 'Resilience'];
++  bandCost.Resilience = (totalRaw * bufferRate) / norm;
++
++  const incomeAfterDeductions = Math.max(0, (availableIncome ?? 0) - (deductions ?? 0));
++
++  let remaining = incomeAfterDeductions;
++  const tiers = [];
++  let highestTierMet = null;
++  let firstUnmetTier = null;
++
++  for (const tier of bands) {
++    const cost = Math.round(bandCost[tier] ?? 0);
++    const covered = Math.round(Math.min(remaining, cost));
++    const shortfall = Math.max(0, cost - covered);
++
++    // A band with no cost is not applicable rather than trivially satisfied
++    // (e.g. childcare absent, so Safety may still carry cost — but a zero
++    // band should never read as an achievement).
++    const notApplicable = cost === 0;
++    const status = notApplicable
++      ? 'not_applicable'
++      : shortfall === 0
++      ? 'met'
++      : covered === 0
++      ? 'unmet'
++      : 'partial';
++
++    if (status === 'met') highestTierMet = tier;
++    if (!firstUnmetTier && (status === 'partial' || status === 'unmet')) firstUnmetTier = tier;
++
++    tiers.push({
++      tier,
++      level: bands.indexOf(tier) + 1,
++      cost,
++      covered,
++      shortfall,
++      coveragePct: cost > 0 ? +((covered / cost) * 100).toFixed(1) : null,
++      status,
++    });
++
++    remaining = Math.max(0, remaining - covered);
++  }
++
++  const totalCost = tiers.reduce((a, t) => a + t.cost, 0);
++
++  return {
++    tiers,
++    highestTierMet,
++    firstUnmetTier,
++    // Level reached on a 1-5 scale (5 = Resilience funded). 0 = nothing funded.
++    levelReached: highestTierMet ? bands.indexOf(highestTierMet) + 1 : 0,
++    incomeConsidered: Math.round(availableIncome ?? 0),
++    deductions: Math.round(deductions ?? 0),
++    incomeAfterDeductions: Math.round(incomeAfterDeductions),
++    surplus: Math.round(remaining),
++    totalShortfall: Math.max(0, Math.round(totalCost - incomeAfterDeductions)),
++  };
++}
++
++// Compare two coverage results. Used by the "close the gap" options to enforce
++// the invariant that no recommended option may worsen quality of life.
++export function coverageNotWorse(current, candidate) {
++  if (!current || !candidate) return false;
++  if (candidate.levelReached !== current.levelReached) {
++    return candidate.levelReached > current.levelReached;
++  }
++  const bands = [...TIER_ORDER, 'Resilience'];
++  const idx = current.firstUnmetTier ? bands.indexOf(current.firstUnmetTier) : bands.length;
++  const a = current.tiers[idx]?.coveragePct ?? 100;
++  const b = candidate.tiers[idx]?.coveragePct ?? 100;
++  return b >= a;
++}
+diff --git a/pages/api/dwi.js b/pages/api/dwi.js
+index b6b2a20..d3369e2 100644
+--- a/pages/api/dwi.js
++++ b/pages/api/dwi.js
+@@ -14,6 +14,7 @@
+ 
+ import { resolveWageFloor } from '../../lib/wageFloor';
+ import { buildConfidence } from '../../lib/confidenceSummary';
++import { computeSpendingShares, computeTierCoverage } from '../../lib/maslowTiers';
+ 
+ // ── In-memory cache ───────────────────────────────────────────────────────────
+ // Reduces DB calls on warm serverless instances. TTL: 1 hour.
+@@ -1862,15 +1863,17 @@ function computeDWI({ country, industry, region, familySize, employmentType = 'w
+     const gap              = Math.max(0, Math.round(finalDWI - effectiveMin));
+     const surplus          = Math.max(0, Math.round(effectiveMin - finalDWI));
+ 
+-    const MASLOW_TIER = { food:'Physiological', energy:'Physiological', housing:'Safety', healthcare:'Safety', transport:'Safety', mobile:'Safety', social:'Belonging', leisure:'Esteem', childcare:'Safety' };
+-    const spendingShares = {};
+-    const maslowTierShares = { Physiological:0, Safety:0, Belonging:0, Esteem:0 };
+-    for (const [cat, val] of Object.entries(costs)) {
+-      const share = totalRaw > 0 ? +(val / totalRaw * 100).toFixed(1) : 0;
+-      spendingShares[cat] = share;
+-      const t = MASLOW_TIER[cat];
+-      if (t) maslowTierShares[t] = +(maslowTierShares[t] + share).toFixed(1);
+-    }
++    const { spendingShares, maslowTierShares } = computeSpendingShares(costs, totalRaw);
++
++    // Which tiers does actual enterprise income fund, walked bottom-up?
++    // Normalised by ASUSE enterprise workers, matching costWithBuffer above.
++    const maslowCoverage = computeTierCoverage({
++      costs,
++      totalRaw,
++      workersPerHousehold: asuseWorkers,
++      availableIncome: realWage,
++      deductions: 0, // TODO: monthly debt servicing once AIDIS rate tables are sourced
++    });
+ 
+     const dataCoverage   = getDataCoverage(industry, region);
+     const coverageFactor = COVERAGE_FACTOR[dataCoverage] ?? 0.75;
+@@ -1897,6 +1900,7 @@ function computeDWI({ country, industry, region, familySize, employmentType = 'w
+       costBasket:     { ...costs, totalWithBuffer: costWithBuffer },
+       spendingShares,
+       maslowTierShares,
++      maslowCoverage,
+       wages: {
+         effectiveMinWage:   effectiveMin,
+         realWageP25:        Math.round(p25 * costIdx),  // wage-path signals kept for reference
+@@ -1941,20 +1945,19 @@ function computeDWI({ country, industry, region, familySize, employmentType = 'w
+   // Each value is the % of total basket (pre-buffer) spent on that category.
+   // As lifestyle score rises: food share falls, leisure share rises —
+   // the pyramid grows taller AND changes shape. This is a first-class output.
+-  const MASLOW_TIER = {
+-    food:'Physiological', energy:'Physiological',
+-    housing:'Safety', healthcare:'Safety', transport:'Safety', mobile:'Safety',
+-    social:'Belonging', leisure:'Esteem',
+-    childcare:'Safety',  // childcare is a Safety-tier need when applicable
+-  };
+-  const spendingShares = {};
+-  const maslowTierShares = { Physiological:0, Safety:0, Belonging:0, Esteem:0 };
+-  for (const [cat, val] of Object.entries(costs)) {
+-    const share = totalRaw > 0 ? +(val / totalRaw * 100).toFixed(1) : 0;
+-    spendingShares[cat] = share;
+-    const tier = MASLOW_TIER[cat];
+-    if (tier) maslowTierShares[tier] = +(maslowTierShares[tier] + share).toFixed(1);
+-  }
++  const { spendingShares, maslowTierShares } = computeSpendingShares(costs, totalRaw);
++
++  // ── Tier coverage: which tiers does the prevailing wage actually fund? ────
++  // Shares describe the shape of the basket; coverage describes what the
++  // worker can afford. Walked bottom-up against realWage (P50), normalised by
++  // earners per household so it is comparable to costWithBuffer.
++  const maslowCoverage = computeTierCoverage({
++    costs,
++    totalRaw,
++    workersPerHousehold,
++    availableIncome: realWage,
++    deductions: 0, // TODO: monthly debt servicing once AIDIS rate tables are sourced
++  });
+ 
+   const dataCoverage = getDataCoverage(industry, region);
+   const coverageFactor = COVERAGE_FACTOR[dataCoverage] ?? 0.75;
+@@ -1977,6 +1980,7 @@ function computeDWI({ country, industry, region, familySize, employmentType = 'w
+     costBasket: { ...costs, totalWithBuffer:costWithBuffer },
+     spendingShares,        // category % of total pre-buffer basket
+     maslowTierShares,      // tier % of total (Physiological, Safety, Belonging, Esteem)
++    maslowCoverage,        // which tiers the prevailing wage actually funds
+     wages: {
+       effectiveMinWage: effectiveMin,
+       realWageP25:      Math.round(p25 * costIdx),
+diff --git a/pages/index.js b/pages/index.js
+index a566a63..591f216 100644
+--- a/pages/index.js
++++ b/pages/index.js
+@@ -6,6 +6,11 @@ import SiteNav from "../components/SiteNav";
+ import { useLanguage } from "../components/LanguageProvider";
+ import SiteFooter from "../components/SiteFooter";
+ import DwiSummary from "../components/DwiSummary";
++import MaslowCoverage from "../components/MaslowCoverage";
++import {
++  CATEGORY_TIER, CATEGORY_META, CATEGORY_ORDER,
++  TIER_ORDER, TIER_LABEL_HI, TIER_COLOR,
++} from "../lib/maslowTiers";
+ 
+ const COUNTRY = "IN";
+ const SYM = "₹";
+@@ -49,18 +54,10 @@ function getHierarchyTier(result) {
+   return 3;
+ }
+ 
+-const MASLOW_META = {
+-  food:       { label:"Food & Water",      icon:"🌾", maslow:"Physiological" },
+-  energy:     { label:"Energy",            icon:"⚡", maslow:"Physiological" },
+-  housing:    { label:"Housing",           icon:"🏠", maslow:"Safety"        },
+-  healthcare: { label:"Healthcare",        icon:"🏥", maslow:"Safety"        },
+-  transport:  { label:"Transport",         icon:"🚌", maslow:"Safety"        },
+-  social:     { label:"Social & Family",   icon:"👨‍👩‍👧", maslow:"Belonging"   },
+-  leisure:    { label:"Leisure & Culture", icon:"🎬", maslow:"Esteem"        },
+-};
+-const MASLOW_COLORS = { Physiological:"#0E7C69", Safety:"#1A4F7A", Belonging:"#C47E17", Esteem:"#7B52AB" };
+-const MASLOW_HI = { food:"भोजन और जल", energy:"ऊर्जा", housing:"आवास", healthcare:"स्वास्थ्य सेवा", transport:"परिवहन", social:"सामाजिक और परिवार", leisure:"अवकाश और संस्कृति" };
+-const MASLOW_TIER_HI = { Physiological:"शारीरिक", Safety:"सुरक्षा", Belonging:"सामाजिक", Esteem:"सम्मान" };
++// Category labels, icons and tier assignments come from lib/maslowTiers.js.
++// Do not reintroduce a local copy — it drifted out of sync once already
++// (childcare and mobile were silently missing from the cost breakdown).
++const MASLOW_COLORS = TIER_COLOR;
+ 
+ // ── Sub-components ────────────────────────────────────────────────────────────
+ 
+@@ -97,18 +94,13 @@ function CostBar({ label, icon, value, total, maslow }) {
+ function MaslowPyramid({ maslowTierShares, spendingShares }) {
+   const AX=140,AY=14,BLX=14,BRX=266,BY=214,H=BY-AY,BANDS=4;
+   const edgeX=(f)=>({l:AX-f*(AX-BLX),r:AX+f*(BRX-AX)});
+-  const TIERS=[{key:"Esteem",label:"Esteem",color:"#7B52AB"},{key:"Belonging",label:"Belonging",color:"#C47E17"},{key:"Safety",label:"Safety",color:"#0E7C69"},{key:"Physiological",label:"Physiological",color:"#1A4F7A"}];
+-  const CATS=[
+-    {cat:"food",label:"Food & Water",color:"#1A4F7A",tier:"Physiological"},
+-    {cat:"energy",label:"Energy",color:"#1A4F7A",tier:"Physiological"},
+-    {cat:"housing",label:"Housing",color:"#0E7C69",tier:"Safety"},
+-    {cat:"healthcare",label:"Healthcare",color:"#0E7C69",tier:"Safety"},
+-    {cat:"transport",label:"Transport",color:"#0E7C69",tier:"Safety"},
+-    {cat:"mobile",label:"Mobile/Internet",color:"#0E7C69",tier:"Safety"},
+-    {cat:"childcare",label:"Childcare",color:"#0E7C69",tier:"Safety"},
+-    {cat:"social",label:"Social",color:"#C47E17",tier:"Belonging"},
+-    {cat:"leisure",label:"Leisure",color:"#7B52AB",tier:"Esteem"},
+-  ];
++  const TIERS=[...TIER_ORDER].reverse().map(key=>({key,label:key,color:TIER_COLOR[key]}));
++  const CATS=CATEGORY_ORDER.map(cat=>({
++    cat,
++    label:CATEGORY_META[cat].label,
++    tier:CATEGORY_TIER[cat],
++    color:TIER_COLOR[CATEGORY_TIER[cat]],
++  }));
+   const maxShare=Math.max(...CATS.map(c=>spendingShares[c.cat]||0));
+   return (
+     <div>
+@@ -322,9 +314,12 @@ function ResultPanel({ result, lang }) {
+         <div style={{background:"#fff",border:"1px solid rgba(15,35,54,0.1)",borderRadius:14,padding:"20px 24px"}}>
+           <div style={{fontWeight:600,fontSize:14,color:"#0F2336",marginBottom:4}}>{s.costBreakdown}</div>
+           <div style={{fontSize:12,color:"#6B7F90",marginBottom:16}}>{s.costSub}</div>
+-          {Object.entries(MASLOW_META).map(([key,meta])=>(
+-            <CostBar key={key} label={hi?MASLOW_HI[key]||meta.label:meta.label} icon={meta.icon} value={toUnit(result.costBasket[key])} total={toUnit(result.costBasket.totalWithBuffer)} maslow={hi?MASLOW_TIER_HI[meta.maslow]||meta.maslow:meta.maslow}/>
+-          ))}
++          {CATEGORY_ORDER.filter(key=>result.costBasket[key]>0).map(key=>{
++            const meta=CATEGORY_META[key], tier=CATEGORY_TIER[key];
++            return(
++              <CostBar key={key} label={hi?meta.labelHi:meta.label} icon={meta.icon} value={toUnit(result.costBasket[key])} total={toUnit(result.costBasket.totalWithBuffer)} maslow={hi?TIER_LABEL_HI[tier]||tier:tier}/>
++            );
++          })}
+           <div style={{marginTop:12,paddingTop:12,borderTop:"1px solid rgba(15,35,54,0.1)",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+             <span style={{fontSize:13,color:"#4A6178"}}>{s.basketTotal}</span>
+             <span style={{fontSize:15,fontWeight:700,color:"#0F2336"}}>{uf(result.costBasket.totalWithBuffer)}</span>
+@@ -334,6 +329,13 @@ function ResultPanel({ result, lang }) {
+           <div style={{fontWeight:600,fontSize:14,color:"#0F2336",marginBottom:4}}>{s.pyramidTitle}</div>
+           <div style={{fontSize:12,color:"#6B7F90",marginBottom:16}}>{s.pyramidSub}</div>
+           <MaslowPyramid maslowTierShares={result.maslowTierShares} spendingShares={result.spendingShares}/>
++          {result.maslowCoverage&&(
++            <div style={{marginTop:20,paddingTop:18,borderTop:"1px solid rgba(15,35,54,0.1)"}}>
++              <div style={{fontWeight:600,fontSize:14,color:"#0F2336",marginBottom:4}}>{hi?"प्रचलित वेतन पर क्या पूरा होता है":"What prevailing wages cover"}</div>
++              <div style={{fontSize:12,color:"#6B7F90",marginBottom:16}}>{hi?"नीचे से ऊपर की ओर":"Walked from the base of the pyramid upward"}</div>
++              <MaslowCoverage coverage={result.maslowCoverage} fmt={fmt} sym={SYM} lang={hi?"hi":"en"}/>
++            </div>
++          )}
+           <div style={{marginTop:16,padding:"12px 16px",background:"#F7F9FB",borderRadius:10}}>
+             <div style={{fontSize:12,color:"#6B7F90",marginBottom:6}}>{s.pyramidInterp}</div>
+             <div style={{fontSize:12,color:"#0F2336",lineHeight:1.6}}>{pyramidInterpText}</div>

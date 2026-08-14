@@ -6,6 +6,11 @@ import SiteNav from "../components/SiteNav";
 import { useLanguage } from "../components/LanguageProvider";
 import SiteFooter from "../components/SiteFooter";
 import DwiSummary from "../components/DwiSummary";
+import MaslowCoverage from "../components/MaslowCoverage";
+import {
+  CATEGORY_TIER, CATEGORY_META, CATEGORY_ORDER,
+  TIER_ORDER, TIER_LABEL_HI, TIER_COLOR,
+} from "../lib/maslowTiers";
 
 const COUNTRY = "IN";
 const SYM = "₹";
@@ -49,18 +54,10 @@ function getHierarchyTier(result) {
   return 3;
 }
 
-const MASLOW_META = {
-  food:       { label:"Food & Water",      icon:"🌾", maslow:"Physiological" },
-  energy:     { label:"Energy",            icon:"⚡", maslow:"Physiological" },
-  housing:    { label:"Housing",           icon:"🏠", maslow:"Safety"        },
-  healthcare: { label:"Healthcare",        icon:"🏥", maslow:"Safety"        },
-  transport:  { label:"Transport",         icon:"🚌", maslow:"Safety"        },
-  social:     { label:"Social & Family",   icon:"👨‍👩‍👧", maslow:"Belonging"   },
-  leisure:    { label:"Leisure & Culture", icon:"🎬", maslow:"Esteem"        },
-};
-const MASLOW_COLORS = { Physiological:"#0E7C69", Safety:"#1A4F7A", Belonging:"#C47E17", Esteem:"#7B52AB" };
-const MASLOW_HI = { food:"भोजन और जल", energy:"ऊर्जा", housing:"आवास", healthcare:"स्वास्थ्य सेवा", transport:"परिवहन", social:"सामाजिक और परिवार", leisure:"अवकाश और संस्कृति" };
-const MASLOW_TIER_HI = { Physiological:"शारीरिक", Safety:"सुरक्षा", Belonging:"सामाजिक", Esteem:"सम्मान" };
+// Category labels, icons and tier assignments come from lib/maslowTiers.js.
+// Do not reintroduce a local copy — it drifted out of sync once already
+// (childcare and mobile were silently missing from the cost breakdown).
+const MASLOW_COLORS = TIER_COLOR;
 
 // ── Sub-components ────────────────────────────────────────────────────────────
 
@@ -97,18 +94,13 @@ function CostBar({ label, icon, value, total, maslow }) {
 function MaslowPyramid({ maslowTierShares, spendingShares }) {
   const AX=140,AY=14,BLX=14,BRX=266,BY=214,H=BY-AY,BANDS=4;
   const edgeX=(f)=>({l:AX-f*(AX-BLX),r:AX+f*(BRX-AX)});
-  const TIERS=[{key:"Esteem",label:"Esteem",color:"#7B52AB"},{key:"Belonging",label:"Belonging",color:"#C47E17"},{key:"Safety",label:"Safety",color:"#0E7C69"},{key:"Physiological",label:"Physiological",color:"#1A4F7A"}];
-  const CATS=[
-    {cat:"food",label:"Food & Water",color:"#1A4F7A",tier:"Physiological"},
-    {cat:"energy",label:"Energy",color:"#1A4F7A",tier:"Physiological"},
-    {cat:"housing",label:"Housing",color:"#0E7C69",tier:"Safety"},
-    {cat:"healthcare",label:"Healthcare",color:"#0E7C69",tier:"Safety"},
-    {cat:"transport",label:"Transport",color:"#0E7C69",tier:"Safety"},
-    {cat:"mobile",label:"Mobile/Internet",color:"#0E7C69",tier:"Safety"},
-    {cat:"childcare",label:"Childcare",color:"#0E7C69",tier:"Safety"},
-    {cat:"social",label:"Social",color:"#C47E17",tier:"Belonging"},
-    {cat:"leisure",label:"Leisure",color:"#7B52AB",tier:"Esteem"},
-  ];
+  const TIERS=[...TIER_ORDER].reverse().map(key=>({key,label:key,color:TIER_COLOR[key]}));
+  const CATS=CATEGORY_ORDER.map(cat=>({
+    cat,
+    label:CATEGORY_META[cat].label,
+    tier:CATEGORY_TIER[cat],
+    color:TIER_COLOR[CATEGORY_TIER[cat]],
+  }));
   const maxShare=Math.max(...CATS.map(c=>spendingShares[c.cat]||0));
   return (
     <div>
@@ -322,9 +314,12 @@ function ResultPanel({ result, lang }) {
         <div style={{background:"#fff",border:"1px solid rgba(15,35,54,0.1)",borderRadius:14,padding:"20px 24px"}}>
           <div style={{fontWeight:600,fontSize:14,color:"#0F2336",marginBottom:4}}>{s.costBreakdown}</div>
           <div style={{fontSize:12,color:"#6B7F90",marginBottom:16}}>{s.costSub}</div>
-          {Object.entries(MASLOW_META).map(([key,meta])=>(
-            <CostBar key={key} label={hi?MASLOW_HI[key]||meta.label:meta.label} icon={meta.icon} value={toUnit(result.costBasket[key])} total={toUnit(result.costBasket.totalWithBuffer)} maslow={hi?MASLOW_TIER_HI[meta.maslow]||meta.maslow:meta.maslow}/>
-          ))}
+          {CATEGORY_ORDER.filter(key=>result.costBasket[key]>0).map(key=>{
+            const meta=CATEGORY_META[key], tier=CATEGORY_TIER[key];
+            return(
+              <CostBar key={key} label={hi?meta.labelHi:meta.label} icon={meta.icon} value={toUnit(result.costBasket[key])} total={toUnit(result.costBasket.totalWithBuffer)} maslow={hi?TIER_LABEL_HI[tier]||tier:tier}/>
+            );
+          })}
           <div style={{marginTop:12,paddingTop:12,borderTop:"1px solid rgba(15,35,54,0.1)",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
             <span style={{fontSize:13,color:"#4A6178"}}>{s.basketTotal}</span>
             <span style={{fontSize:15,fontWeight:700,color:"#0F2336"}}>{uf(result.costBasket.totalWithBuffer)}</span>
@@ -334,6 +329,13 @@ function ResultPanel({ result, lang }) {
           <div style={{fontWeight:600,fontSize:14,color:"#0F2336",marginBottom:4}}>{s.pyramidTitle}</div>
           <div style={{fontSize:12,color:"#6B7F90",marginBottom:16}}>{s.pyramidSub}</div>
           <MaslowPyramid maslowTierShares={result.maslowTierShares} spendingShares={result.spendingShares}/>
+          {result.maslowCoverage&&(
+            <div style={{marginTop:20,paddingTop:18,borderTop:"1px solid rgba(15,35,54,0.1)"}}>
+              <div style={{fontWeight:600,fontSize:14,color:"#0F2336",marginBottom:4}}>{hi?"प्रचलित वेतन पर क्या पूरा होता है":"What prevailing wages cover"}</div>
+              <div style={{fontSize:12,color:"#6B7F90",marginBottom:16}}>{hi?"नीचे से ऊपर की ओर":"Walked from the base of the pyramid upward"}</div>
+              <MaslowCoverage coverage={result.maslowCoverage} fmt={fmt} sym={SYM} lang={hi?"hi":"en"}/>
+            </div>
+          )}
           <div style={{marginTop:16,padding:"12px 16px",background:"#F7F9FB",borderRadius:10}}>
             <div style={{fontSize:12,color:"#6B7F90",marginBottom:6}}>{s.pyramidInterp}</div>
             <div style={{fontSize:12,color:"#0F2336",lineHeight:1.6}}>{pyramidInterpText}</div>
