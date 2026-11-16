@@ -96,26 +96,46 @@ function CostBar({ label, icon, value, total, maslow }) {
 function WageComparison({ wages, dwi, toUnit, unitLabel, lang }) {
   const lbl = unitLabel || "/mo";
   const max = Math.max(wages.realWageP75, dwi.monthly) * 1.1;
-  const bars = [
-    { label:tl(lang,'wc_dwiNeed'),  value:dwi.monthly,            color:"#0F2336" },
+  const tf = toUnit || (v => v);
+  const needBars = [
+    { label:tl(lang,'wc_dwiNeed'),  value:dwi.monthly,            color:"#0F2336", note: dwi.monthly === wages.effectiveMinWage ? '= legal min' : null },
     { label:tl(lang,'wc_minWage'),  value:wages.effectiveMinWage, color:"#1A4F7A" },
+  ];
+  const prevBars = [
     { label:tl(lang,'wc_p25'),      value:wages.realWageP25,      color:"#C47E17" },
     { label:tl(lang,'wc_p50'),      value:wages.realWageP50,      color:"#0E7C69" },
     { label:tl(lang,'wc_p75'),      value:wages.realWageP75,      color:"#7B52AB" },
   ];
+  const renderBar = b => (
+    <div key={b.label} style={{ marginBottom:10 }}>
+      <div style={{ display:"flex", justifyContent:"space-between", fontSize:12, marginBottom:3 }}>
+        <span style={{ color:"#4A6178" }}>
+          {b.label}
+          {b.note && <span style={{ fontSize:10, color:"#9BA8B5", marginLeft:6 }}>({b.note})</span>}
+        </span>
+        <span style={{ fontWeight:500, color:"#0F2336" }}>{SYM}{fmt(tf(b.value))}{lbl}</span>
+      </div>
+      <div style={{ height:10, background:"#EEF3F8", borderRadius:5, overflow:"hidden" }}>
+        <div style={{ height:"100%", width:`${(b.value/max)*100}%`, background:b.color, borderRadius:5, transition:"width 0.8s ease" }} />
+      </div>
+    </div>
+  );
   return (
     <div style={{ marginTop:8 }}>
-      {bars.map(b => (
-        <div key={b.label} style={{ marginBottom:10 }}>
-          <div style={{ display:"flex", justifyContent:"space-between", fontSize:12, marginBottom:3 }}>
-            <span style={{ color:"#4A6178" }}>{b.label}</span>
-            <span style={{ fontWeight:500, color:"#0F2336" }}>{SYM}{fmt((toUnit||((v)=>v))(b.value))}{lbl}</span>
-          </div>
-          <div style={{ height:10, background:"#EEF3F8", borderRadius:5, overflow:"hidden" }}>
-            <div style={{ height:"100%", width:`${(b.value/max)*100}%`, background:b.color, borderRadius:5, transition:"width 0.8s ease" }} />
-          </div>
+      {needBars.map(renderBar)}
+      <div style={{ margin:"14px 0 10px", display:"flex", alignItems:"center", gap:8 }}>
+        <span style={{ fontSize:10, fontWeight:600, color:"#9BA8B5", textTransform:"uppercase", letterSpacing:"0.06em", whiteSpace:"nowrap" }}>
+          Prevailing wages (P25 · P50 · P75)
+        </span>
+        <div style={{ flex:1, height:1, background:"#EEF3F8" }} />
+        <span style={{ fontSize:10, color:"#9BA8B5", whiteSpace:"nowrap" }}>market percentiles</span>
+      </div>
+      {prevBars.map(renderBar)}
+      {dwi.monthly === wages.effectiveMinWage && (
+        <div style={{ marginTop:12, padding:"8px 12px", background:"#EEF3F8", borderRadius:6, fontSize:11, color:"#4A6178" }}>
+          DLC equals the legal minimum here because the computed needs-based cost falls below the statutory wage floor — the law already mandates more.
         </div>
-      ))}
+      )}
     </div>
   );
 }
@@ -126,7 +146,8 @@ function SpendingStory({ result, fmt, SYM, toUnit, ul, lang }) {
   const pct    = cat => result.spendingShares?.[cat] || 0;
   const dlcAmt = cat => Math.round(pct(cat) / 100 * result.dwi.monthly);
   const p50Amt = cat => Math.round(pct(cat) / 100 * result.wages.realWageP50);
-  const gapAmt = cat => Math.max(0, dlcAmt(cat) - p50Amt(cat));
+  // Signed diff: positive = shortfall (DLC > P50), negative = surplus (P50 > DLC)
+  const diff   = cat => dlcAmt(cat) - p50Amt(cat);
 
   const tierPct = tier =>
     CATEGORY_ORDER.filter(c => CATEGORY_TIER[c] === tier).reduce((s, c) => s + pct(c), 0);
@@ -136,28 +157,30 @@ function SpendingStory({ result, fmt, SYM, toUnit, ul, lang }) {
     .map(t => ({ tier: t, pct: Math.round(tierPct(t)), color: MASLOW_COLORS[t] || '#6B7F90' }))
     .filter(t => t.pct > 0);
 
-  const maxDLC    = Math.max(...CATEGORY_ORDER.map(c => dlcAmt(c)));
-  const uf        = m => `${SYM}${fmt(toUnit(m))}${ul}`;
-  const totalGap  = Math.max(0, result.dwi.monthly - result.wages.realWageP50);
+  const maxDLC     = Math.max(...CATEGORY_ORDER.map(c => dlcAmt(c)));
+  const maxAbsDiff = Math.max(...CATEGORY_ORDER.map(c => Math.abs(diff(c))), 1);
+  const uf         = m => `${SYM}${fmt(toUnit(m))}${ul}`;
+  const totalGap   = Math.max(0, result.dwi.monthly - result.wages.realWageP50);
 
+  // Gap view: sorted by diff descending (biggest shortfall first)
   const catList = view === 'gap'
-    ? [...CATEGORY_ORDER].filter(c => gapAmt(c) > 0).sort((a, b) => gapAmt(b) - gapAmt(a))
-    : CATEGORY_ORDER;
+    ? [...CATEGORY_ORDER].filter(c => pct(c) > 0).sort((a, b) => diff(b) - diff(a))
+    : CATEGORY_ORDER.filter(c => pct(c) > 0);
 
   const views = [
     { key:'split',   label: tl(lang, 'spend_split')   || '% Split' },
-    { key:'compare', label: tl(lang, 'spend_compare') || 'DLC vs Actual' },
+    { key:'compare', label: tl(lang, 'spend_compare') || 'DLC vs Prevailing' },
     { key:'gap',     label: tl(lang, 'spend_gap')     || 'Gap' },
   ];
 
   return (
     <div style={{ background:"#fff", border:"1px solid rgba(15,35,54,0.1)", borderRadius:14, padding:"20px 24px", marginTop:20 }}>
-      <div style={{ marginBottom:16 }}>
+      <div style={{ marginBottom:14 }}>
         <div style={{ fontWeight:600, fontSize:14, color:"#0F2336", marginBottom:2 }}>
           {tl(lang,'spend_heading') || 'Spending breakdown'}
         </div>
         <div style={{ fontSize:12, color:"#6B7F90" }}>
-          {tl(lang,'spend_sub') || 'Allocation across needs — and what prevailing wages can actually cover'}
+          Prevailing = P50 market wage · DLC = Dignified Living Cost
         </div>
       </div>
 
@@ -195,36 +218,16 @@ function SpendingStory({ result, fmt, SYM, toUnit, ul, lang }) {
         ))}
       </div>
 
-      {/* Legend for compare view */}
-      {view === 'compare' && (
-        <div style={{ display:"flex", gap:16, marginBottom:12, flexWrap:"wrap" }}>
-          <div style={{ display:"flex", alignItems:"center", gap:5 }}>
-            <span style={{ width:14, height:4, background:"#0E7C69", borderRadius:2, display:"block" }} />
-            <span style={{ fontSize:11, color:"#4A6178" }}>{tl(lang,'spend_needed')||'Needed (DLC)'}</span>
-          </div>
-          <div style={{ display:"flex", alignItems:"center", gap:5 }}>
-            <span style={{ width:14, height:4, background:"#9BA8B5", borderRadius:2, display:"block" }} />
-            <span style={{ fontSize:11, color:"#4A6178" }}>{tl(lang,'spend_actual')||'Actual at P50'}</span>
-          </div>
-          {totalGap > 0 && (
-            <div style={{ display:"flex", alignItems:"center", gap:5 }}>
-              <span style={{ fontSize:11, fontWeight:700, color:"#B33A2A" }}>◄</span>
-              <span style={{ fontSize:11, color:"#B33A2A" }}>{tl(lang,'spend_gap_label')||'Gap'}</span>
-            </div>
-          )}
-        </div>
-      )}
-
       {/* Category rows */}
       <div>
         {catList.map((cat, i) => {
-          const curTier    = CATEGORY_TIER[cat];
+          const curTier     = CATEGORY_TIER[cat];
           const showTierLbl = view !== 'gap' && (i === 0 || CATEGORY_TIER[catList[i-1]] !== curTier);
-          const color      = MASLOW_COLORS[curTier] || '#6B7F90';
-          const catPct     = pct(cat);
-          if (catPct === 0) return null;
-          const gap = gapAmt(cat);
-          if (view === 'gap' && gap === 0) return null;
+          const color       = MASLOW_COLORS[curTier] || '#6B7F90';
+          const catPct      = pct(cat);
+          const catDiff     = diff(cat);
+          const isShortfall = catDiff > 0;
+          const isSurplus   = catDiff < 0;
 
           return (
             <div key={cat}>
@@ -236,76 +239,85 @@ function SpendingStory({ result, fmt, SYM, toUnit, ul, lang }) {
                 </div>
               )}
 
-              <div style={{ display:"flex", alignItems:view==='compare'?"flex-start":"center",
-                gap:8, marginBottom:view==='compare'?8:5 }}>
-                <div style={{ fontSize:11, color:"#4A6178", width:90, flexShrink:0, lineHeight:1.3, paddingTop:view==='compare'?2:0 }}>
-                  {tl(lang,'cat_'+cat)}
+              {/* % Split view */}
+              {view === 'split' && (
+                <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:5 }}>
+                  <div style={{ fontSize:11, color:"#4A6178", width:90, flexShrink:0 }}>
+                    {tl(lang,'cat_'+cat)}
+                  </div>
+                  <div style={{ flex:1, height:7, background:"#EEF3F8", borderRadius:4, overflow:"hidden" }}>
+                    <div style={{ height:"100%", width:`${catPct}%`, background:color, borderRadius:4, transition:"width 0.5s ease" }} />
+                  </div>
+                  <div style={{ fontSize:11, fontWeight:500, color:"#0F2336", width:30, textAlign:"right" }}>{catPct}%</div>
+                  <div style={{ fontSize:10, color:"#9BA8B5", width:54, textAlign:"right" }}>
+                    <span style={{ fontSize:9, letterSpacing:"0.03em" }}>DLC </span>{uf(dlcAmt(cat))}
+                  </div>
                 </div>
+              )}
 
-                {/* % Split view */}
-                {view === 'split' && (
-                  <>
-                    <div style={{ flex:1, height:7, background:"#EEF3F8", borderRadius:4, overflow:"hidden" }}>
-                      <div style={{ height:"100%", width:`${catPct}%`, background:color, borderRadius:4, transition:"width 0.5s ease" }} />
-                    </div>
-                    <div style={{ fontSize:11, fontWeight:500, color:"#0F2336", width:30, textAlign:"right" }}>{catPct}%</div>
-                    <div style={{ fontSize:10, color:"#9BA8B5", width:52, textAlign:"right" }}>{uf(dlcAmt(cat))}</div>
-                  </>
-                )}
-
-                {/* DLC vs Actual view */}
-                {view === 'compare' && (
-                  <>
-                    <div style={{ flex:1 }}>
-                      <div style={{ display:"flex", alignItems:"center", gap:6, marginBottom:3 }}>
-                        <div style={{ flex:1, height:6, background:"#EEF3F8", borderRadius:3, overflow:"hidden" }}>
-                          <div style={{ height:"100%", width:`${maxDLC>0?(dlcAmt(cat)/maxDLC)*100:0}%`, background:color, borderRadius:3, transition:"width 0.5s ease" }} />
-                        </div>
-                        <div style={{ fontSize:10, fontWeight:600, color, width:52, textAlign:"right", flexShrink:0 }}>{uf(dlcAmt(cat))}</div>
+              {/* DLC vs Prevailing view — inline row labels, black prevailing bar, no gap column */}
+              {view === 'compare' && (
+                <div style={{ display:"flex", alignItems:"flex-start", gap:8, marginBottom:8 }}>
+                  <div style={{ fontSize:11, color:"#4A6178", width:90, flexShrink:0, paddingTop:2 }}>
+                    {tl(lang,'cat_'+cat)}
+                  </div>
+                  <div style={{ flex:1 }}>
+                    <div style={{ display:"flex", alignItems:"center", gap:6, marginBottom:3 }}>
+                      <div style={{ fontSize:9, fontWeight:600, color:"#9BA8B5", width:28, flexShrink:0, textTransform:"uppercase", letterSpacing:"0.04em" }}>DLC</div>
+                      <div style={{ flex:1, height:6, background:"#EEF3F8", borderRadius:3, overflow:"hidden" }}>
+                        <div style={{ height:"100%", width:`${maxDLC>0?(dlcAmt(cat)/maxDLC)*100:0}%`, background:color, borderRadius:3, transition:"width 0.5s ease" }} />
                       </div>
-                      <div style={{ display:"flex", alignItems:"center", gap:6 }}>
-                        <div style={{ flex:1, height:6, background:"#EEF3F8", borderRadius:3, overflow:"hidden" }}>
-                          <div style={{ height:"100%", width:`${maxDLC>0?(p50Amt(cat)/maxDLC)*100:0}%`, background:"#9BA8B5", borderRadius:3, transition:"width 0.5s ease" }} />
-                        </div>
-                        <div style={{ fontSize:10, color:"#6B7F90", width:52, textAlign:"right", flexShrink:0 }}>{uf(p50Amt(cat))}</div>
+                      <div style={{ fontSize:10, fontWeight:600, color:"#0F2336", width:52, textAlign:"right", flexShrink:0 }}>{uf(dlcAmt(cat))}</div>
+                    </div>
+                    <div style={{ display:"flex", alignItems:"center", gap:6 }}>
+                      <div style={{ fontSize:9, fontWeight:600, color:"#9BA8B5", width:28, flexShrink:0, textTransform:"uppercase", letterSpacing:"0.04em" }}>Prev</div>
+                      <div style={{ flex:1, height:6, background:"#EEF3F8", borderRadius:3, overflow:"hidden" }}>
+                        <div style={{ height:"100%", width:`${maxDLC>0?(p50Amt(cat)/maxDLC)*100:0}%`, background:"#1a2535", borderRadius:3, transition:"width 0.5s ease" }} />
                       </div>
+                      <div style={{ fontSize:10, color:"#4A6178", width:52, textAlign:"right", flexShrink:0 }}>{uf(p50Amt(cat))}</div>
                     </div>
-                    {gap > 0 && (
-                      <div style={{ fontSize:10, fontWeight:700, color:"#B33A2A", width:48, textAlign:"right", flexShrink:0 }}>−{uf(gap)}</div>
-                    )}
-                  </>
-                )}
+                  </div>
+                </div>
+              )}
 
-                {/* Gap view */}
-                {view === 'gap' && (
-                  <>
-                    <div style={{ flex:1, height:7, background:"#FEF0EF", borderRadius:4, overflow:"hidden" }}>
-                      <div style={{ height:"100%", width:`${(gap/dlcAmt(cat))*100}%`, background:"#B33A2A", borderRadius:4, transition:"width 0.5s ease" }} />
-                    </div>
-                    <div style={{ fontSize:11, fontWeight:600, color:"#B33A2A", width:52, textAlign:"right" }}>−{uf(gap)}</div>
-                  </>
-                )}
-              </div>
+              {/* Gap view — red = shortfall, green = surplus, bars sized by absolute ₹ diff */}
+              {view === 'gap' && (
+                <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:5 }}>
+                  <div style={{ fontSize:11, color:"#4A6178", width:90, flexShrink:0 }}>
+                    {tl(lang,'cat_'+cat)}
+                  </div>
+                  <div style={{ flex:1, height:7, background:"#F3F5F8", borderRadius:4, overflow:"hidden" }}>
+                    <div style={{ height:"100%",
+                      width:`${(Math.abs(catDiff)/maxAbsDiff)*100}%`,
+                      background: isShortfall ? "#B33A2A" : isSurplus ? "#0E7C69" : "#9BA8B5",
+                      borderRadius:4, transition:"width 0.5s ease" }} />
+                  </div>
+                  <div style={{ fontSize:11, fontWeight:600,
+                    color: isShortfall ? "#B33A2A" : isSurplus ? "#0A5C4D" : "#9BA8B5",
+                    width:58, textAlign:"right" }}>
+                    {isShortfall ? `−${uf(catDiff)}` : isSurplus ? `+${uf(Math.abs(catDiff))}` : '—'}
+                  </div>
+                </div>
+              )}
             </div>
           );
         })}
       </div>
 
-      {/* Total gap callout */}
-      {(view === 'compare' || view === 'gap') && totalGap > 0 && (
-        <div style={{ marginTop:16, padding:"10px 16px", background:"#FEF2F0", borderRadius:8,
+      {/* Total gap / surplus callout */}
+      {(view === 'compare' || view === 'gap') && (
+        <div style={{ marginTop:16, padding:"10px 16px", borderRadius:8,
           display:"flex", justifyContent:"space-between", alignItems:"center",
-          borderLeft:"3px solid #B33A2A" }}>
-          <span style={{ fontSize:12, color:"#8A2010" }}>{tl(lang,'spend_total_gap')||'Total monthly shortfall at prevailing wage (P50)'}</span>
-          <span style={{ fontSize:14, fontWeight:700, color:"#B33A2A" }}>−{uf(totalGap)}</span>
-        </div>
-      )}
-
-      {/* No gap message */}
-      {view === 'gap' && totalGap <= 0 && (
-        <div style={{ marginTop:12, padding:"12px 16px", background:"#F0F9F6", borderRadius:8,
-          fontSize:12, color:"#0A5C4D" }}>
-          {tl(lang,'spend_no_gap')||'Prevailing wages meet or exceed the DLC — no spending gap.'}
+          background: totalGap > 0 ? "#FEF2F0" : "#F0F9F6",
+          borderLeft: `3px solid ${totalGap > 0 ? "#B33A2A" : "#0E7C69"}` }}>
+          <span style={{ fontSize:12, color: totalGap > 0 ? "#8A2010" : "#0A5C4D" }}>
+            {totalGap > 0
+              ? (tl(lang,'spend_total_gap')||'Total monthly shortfall at prevailing wage (P50)')
+              : (tl(lang,'spend_no_gap')||'Prevailing wages meet or exceed the DLC')}
+          </span>
+          <span style={{ fontSize:14, fontWeight:700, color: totalGap > 0 ? "#B33A2A" : "#0A5C4D" }}>
+            {totalGap > 0 ? `−${uf(totalGap)}` : `+${uf(result.wages.realWageP50 - result.dwi.monthly)}`}
+          </span>
         </div>
       )}
     </div>
