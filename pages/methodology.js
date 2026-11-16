@@ -87,7 +87,7 @@ export default function Methodology() {
             <p style={{ fontSize:14, color:"#4A6178", lineHeight:1.8, marginBottom:16 }}>
               {lang==="hi"
                 ? "प्रत्येक DI परिणाम में पाँच मुख्य आउटपुट हैं: गरिमा वेतन (प्रति-कर्मचारी टेक-होम), कानूनी न्यूनतम वेतन, प्रचलित बाजार वेतन (P25/P50/P75), प्राथमिकता स्तर (1–4), और डेटा कवरेज के अनुसार मॉडल विश्वास स्कोर।"
-                : "Every result shows five outputs: the Dignified Cost of Living (per-earner monthly estimate), the Legal Minimum Wage (statutory floor), the Prevailing Market Wage (P25/P50/P75), a Priority Tier (1–4), and a model confidence score adjusted for data coverage. The household note shows how total family cost is divided by estimated earners to reach the per-person figure."}
+                : "Every result shows five outputs: the Dignified Living Cost (per-earner monthly estimate), the Legal Minimum Wage (statutory floor), the Prevailing Market Wage (P25/P50/P75), a Priority Tier (1–4), and a model confidence score adjusted for data coverage. The household note shows how total family cost is divided by estimated earners to reach the per-person figure."}
             </p>
 
             <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))", gap:12, marginBottom:32 }}>
@@ -116,7 +116,7 @@ export default function Methodology() {
                 </>
               ) : (
                 <>
-                  <strong style={{ color:"#4A6178" }}>Important:</strong> The Dignified Cost of Living is a per-earner, post-tax monthly figure — what one earning member must actually receive to cover the household&apos;s needs at their lifestyle level. It is not a gross CTC. Employers should add ~24% for employer-side PF (12%) and ESIC (3.25%) plus applicable income tax to arrive at the gross CTC.
+                  <strong style={{ color:"#4A6178" }}>Important:</strong> The Dignified Living Cost is a per-earner, post-tax monthly figure — what one earning member must actually receive to cover the household&apos;s needs at their lifestyle level. It is not a gross CTC. Employers should add ~24% for employer-side PF (12%) and ESIC (3.25%) plus applicable income tax to arrive at the gross CTC.
                 </>
               )}
             </div>

@@ -554,8 +554,8 @@ export default function WageCalculator() {
   return (
     <>
       <Head>
-        <title>Wage Calculator — Dignity Index</title>
-        <meta name="description" content="Estimate the monthly cost of a dignified life for any industry and state across India." />
+        <title>DI Calculator — Dignity Index</title>
+        <meta name="description" content="Estimate the Dignified Living Cost for any industry and state across India." />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
