@@ -1,12 +1,54 @@
 // components/SiteNav.js
 // Shared navigation bar + burger drawer used across all pages.
-// Supports 8 languages: en · hi · bn · mr · te · ta · gu · kn
+// Supports 8 languages via a compact dropdown (auto-detects browser language on first visit).
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
 import { useLanguage } from "./LanguageProvider";
 import { LANGS, tl } from "../lib/i18n";
+
+/** Compact language <select> used in both the top bar and the burger drawer. */
+function LangSelect({ lang, setLang, variant = "topbar" }) {
+  const isDrawer = variant === "drawer";
+
+  const selectStyle = {
+    appearance: "none",
+    WebkitAppearance: "none",
+    MozAppearance: "none",
+    background: isDrawer ? "#F7F9FB" : "transparent",
+    border: isDrawer ? "1px solid rgba(15,35,54,0.2)" : "1px solid rgba(15,35,54,0.18)",
+    borderRadius: 8,
+    padding: isDrawer ? "8px 32px 8px 12px" : "5px 28px 5px 10px",
+    fontSize: isDrawer ? 14 : 12,
+    color: "#0F2336",
+    fontFamily: "inherit",
+    fontWeight: 500,
+    cursor: "pointer",
+    outline: "none",
+    minWidth: isDrawer ? 160 : 100,
+    // chevron via background SVG
+    backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234A6178' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")`,
+    backgroundRepeat: "no-repeat",
+    backgroundPosition: isDrawer ? "right 10px center" : "right 8px center",
+    backgroundSize: "10px",
+  };
+
+  return (
+    <select
+      value={lang}
+      onChange={(e) => setLang(e.target.value)}
+      style={selectStyle}
+      aria-label={tl(lang, "nav_langLabel")}
+    >
+      {LANGS.map((l) => (
+        <option key={l.code} value={l.code}>
+          {l.native}
+        </option>
+      ))}
+    </select>
+  );
+}
 
 export function BurgerDrawer({ open, onClose, lang, setLang }) {
   const router = useRouter();
@@ -74,22 +116,7 @@ export function BurgerDrawer({ open, onClose, lang, setLang }) {
           <div style={{ fontSize:11, color:"#6B7F90", marginBottom:10, textTransform:"uppercase", letterSpacing:"0.06em" }}>
             {tl(lang, "nav_langLabel")}
           </div>
-          <div style={{ display:"flex", flexWrap:"wrap", gap:6 }}>
-            {LANGS.map(l => (
-              <button key={l.code} onClick={() => setLang(l.code)}
-                title={l.native}
-                style={{
-                  padding:"5px 10px", borderRadius:8, border:"1px solid",
-                  borderColor: lang === l.code ? "#0F2336" : "rgba(15,35,54,0.2)",
-                  background: lang === l.code ? "#0F2336" : "transparent",
-                  color: lang === l.code ? "#fff" : "#4A6178",
-                  fontSize:12, fontWeight: lang === l.code ? 600 : 400,
-                  cursor:"pointer", fontFamily:"inherit", transition:"all 0.2s",
-                }}>
-                {l.label}
-              </button>
-            ))}
-          </div>
+          <LangSelect lang={lang} setLang={setLang} variant="drawer" />
         </div>
 
         {/* Footer */}
@@ -140,22 +167,9 @@ export default function SiteNav() {
             </Link>
           </div>
 
-          {/* Right: compact language switcher — show native labels, collapse on small screens */}
-          <div style={{ display:"flex", alignItems:"center", gap:1, flexWrap:"nowrap", overflow:"hidden" }}>
-            {LANGS.map(l => (
-              <button key={l.code} onClick={() => setLang(l.code)}
-                title={l.native}
-                style={{ background:"none", border:"none", cursor:"pointer", fontSize:11,
-                  color: lang === l.code ? "#0F2336" : "#9BA8B5",
-                  fontWeight: lang === l.code ? 700 : 400,
-                  padding:"4px 5px", fontFamily:"inherit",
-                  borderBottom: lang === l.code ? "2px solid #0F2336" : "2px solid transparent",
-                  whiteSpace:"nowrap",
-                }}>
-                {l.label}
-              </button>
-            ))}
-          </div>
+          {/* Right: language dropdown */}
+          <LangSelect lang={lang} setLang={setLang} variant="topbar" />
+
         </div>
       </nav>
     </>
