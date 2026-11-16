@@ -376,8 +376,8 @@ function TierPriorityViz({ coverage, fmt, SYM, toUnit, ul, lang }) {
           return (
             <div key={tierName}
               style={{ flex:1, display:"flex", flexDirection:"column", alignItems:"center",
-                cursor: cats.length > 0 ? "pointer" : "default" }}
-              onClick={() => cats.length > 0 && setExpandedTier(isExp ? null : tierName)}>
+                cursor:"pointer" }}
+              onClick={() => setExpandedTier(isExp ? null : tierName)}>
 
               <div style={{ fontSize:9, fontWeight:700, color:"#C4CEDE", marginBottom:4,
                 letterSpacing:"0.07em", textTransform:"uppercase" }}>
@@ -418,11 +418,9 @@ function TierPriorityViz({ coverage, fmt, SYM, toUnit, ul, lang }) {
                 <div style={{ fontSize:9, fontWeight:600, color:sc.textColor }}>
                   {sc.label}
                 </div>
-                {cats.length > 0 && (
-                  <div style={{ fontSize:9, color:"#C4CEDE", marginTop:1 }}>
-                    {isExp ? '▲' : '▼'}
-                  </div>
-                )}
+                <div style={{ fontSize:9, color:"#C4CEDE", marginTop:1 }}>
+                  {isExp ? '▲' : '▼'}
+                </div>
               </div>
             </div>
           );
@@ -434,7 +432,8 @@ function TierPriorityViz({ coverage, fmt, SYM, toUnit, ul, lang }) {
         const t     = tMap[expandedTier];
         if (!t) return null;
         const color = MASLOW_COLORS[expandedTier] || '#6B7F90';
-        const cats  = CATEGORY_ORDER.filter(c => CATEGORY_TIER[c] === expandedTier);
+        const isResilience = expandedTier === 'Resilience';
+        const cats  = isResilience ? [] : CATEGORY_ORDER.filter(c => CATEGORY_TIER[c] === expandedTier);
         return (
           <div style={{ marginTop:14, padding:"12px 14px",
             background:`${color}0D`, borderRadius:10, border:`1px solid ${color}25` }}>
@@ -450,16 +449,22 @@ function TierPriorityViz({ coverage, fmt, SYM, toUnit, ul, lang }) {
                 )}
               </div>
             </div>
-            <div style={{ display:"flex", flexWrap:"wrap", gap:6 }}>
-              {cats.map(cat => (
-                <span key={cat} style={{ fontSize:11, color:"#4A6178", padding:"3px 10px",
-                  background:"white", borderRadius:12, border:`1px solid ${color}25`,
-                  display:"flex", alignItems:"center", gap:4 }}>
-                  <span>{CATEGORY_META[cat].icon}</span>
-                  <span>{tl(lang,'cat_'+cat)}</span>
-                </span>
-              ))}
-            </div>
+            {isResilience ? (
+              <div style={{ fontSize:11, color:"#4A6178", lineHeight:1.6 }}>
+                💰 This is the <strong>15% savings / emergency buffer</strong> built into the DLC — not a spending category. It represents the minimum financial cushion a worker needs to handle unexpected costs and build resilience. It is funded only after all four need tiers above are met.
+              </div>
+            ) : (
+              <div style={{ display:"flex", flexWrap:"wrap", gap:6 }}>
+                {cats.map(cat => (
+                  <span key={cat} style={{ fontSize:11, color:"#4A6178", padding:"3px 10px",
+                    background:"white", borderRadius:12, border:`1px solid ${color}25`,
+                    display:"flex", alignItems:"center", gap:4 }}>
+                    <span>{CATEGORY_META[cat].icon}</span>
+                    <span>{tl(lang,'cat_'+cat)}</span>
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         );
       })()}
