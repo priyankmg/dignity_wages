@@ -211,7 +211,7 @@ function IncomeAnalysisPanel({ result, fmt, SYM, toUnit, ul, lang }) {
   ];
 
   return (
-    <div style={{ marginTop:16, paddingTop:16, borderTop:"1px dashed rgba(15,35,54,0.1)" }}>
+    <div style={{ background:"#fff", border:"1px solid rgba(15,35,54,0.1)", borderRadius:14, padding:"20px 24px", marginTop:20 }}>
       {/* Collapsible header */}
       <button onClick={() => setOpen(o => !o)}
         style={{ width:"100%", display:"flex", justifyContent:"space-between",
@@ -790,8 +790,6 @@ function SpendingStory({ result, fmt, SYM, toUnit, ul, lang }) {
         </div>
       )}
 
-      {/* Use Case 2: My Income Analysis — inline sub-section */}
-      <IncomeAnalysisPanel result={result} fmt={fmt} SYM={SYM} toUnit={toUnit} ul={ul} lang={lang} />
     </div>
   );
 }
@@ -1308,9 +1306,11 @@ function ResultPanel({ result, lang }) {
         <WageComparison wages={result.wages} dwi={result.dwi} toUnit={toUnit} unitLabel={ul} lang={lang} />
       </div>
 
-      {/* Spending story — unified breakdown */}
+      {/* Spending story — DLC vs Prevailing breakdown */}
       <SpendingStory result={result} fmt={fmt} SYM={SYM} toUnit={toUnit} ul={ul} lang={lang} />
 
+      {/* My Income Analysis — standalone card */}
+      <IncomeAnalysisPanel result={result} fmt={fmt} SYM={SYM} toUnit={toUnit} ul={ul} lang={lang} />
 
       {/* Code on Wages notes */}
       {(result.wages.isPieceRate || result.wages.ctcDistortionRisk || result.wages.overtimeRisk) && (
