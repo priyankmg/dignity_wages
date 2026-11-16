@@ -3,6 +3,7 @@ import Head from "next/head";
 import Link from "next/link";
 import SiteNav from "../components/SiteNav";
 import { useLanguage } from "../components/LanguageProvider";
+import { tl } from "../lib/i18n";
 import SiteFooter from "../components/SiteFooter";
 import { DISCLAIMER } from "../lib/disclaimer";
 
@@ -50,19 +51,17 @@ function SectionBody({ section, hi }) {
 }
 
 export default function DisclaimerPage() {
-  const { lang, setLang } = useLanguage();
+  const { lang } = useLanguage();
   const hi = lang === "hi";
   const copy = DISCLAIMER[hi ? "hi" : "en"];
 
   return (
     <>
       <Head>
-        <title>{hi ? "कानूनी अस्वीकरण — गरिमा सूचकांक" : "Legal Disclaimer — Dignity Index"}</title>
+        <title>{tl(lang, 'disc_pageTitle')}</title>
         <meta
           name="description"
-          content={hi
-            ? "गरिमा सूचकांक के उपयोग संबंधी कानूनी अस्वीकरण और शर्तें।"
-            : "Legal disclaimer and terms of use for the Dignity Index."}
+          content={tl(lang, 'disc_heroDesc')}
         />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
@@ -77,16 +76,16 @@ export default function DisclaimerPage() {
             background: "rgba(255,255,255,0.12)", display: "inline-block",
             padding: "3px 10px", borderRadius: 20, color: "#D4C4A8", marginBottom: 12,
           }}>
-            {copy.pageEyebrow}
+            {tl(lang, 'disc_heroLabel')}
           </div>
           <h1 style={{
             fontFamily: "'DM Serif Display',serif", fontSize: "clamp(26px,5vw,42px)",
             lineHeight: 1.2, marginBottom: 12, fontWeight: 400,
           }}>
-            {copy.pageTitle}
+            {tl(lang, 'disc_heroH1')}
           </h1>
           <p style={{ fontSize: 14, color: "#D4C4A8", lineHeight: 1.7, maxWidth: 560, margin: 0 }}>
-            {copy.pageSubtitle}
+            {tl(lang, 'disc_heroDesc')}
           </p>
         </div>
       </div>

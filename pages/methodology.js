@@ -2,6 +2,7 @@
 import Head from "next/head";
 import SiteNav from "../components/SiteNav";
 import { useLanguage } from "../components/LanguageProvider";
+import { tl } from "../lib/i18n";
 import SiteFooter from "../components/SiteFooter";
 
 const GLOBAL_STYLE = `
@@ -13,13 +14,13 @@ const GLOBAL_STYLE = `
 `;
 
 export default function Methodology() {
-  const { lang, setLang } = useLanguage();
+  const { lang } = useLanguage();
 
   return (
     <>
       <Head>
-        <title>Methodology — Dignity Index</title>
-        <meta name="description" content="How the Dignity Index estimates the cost of a dignified life using Maslow's hierarchy of needs." />
+        <title>{tl(lang, 'meth_pageTitle')}</title>
+        <meta name="description" content={tl(lang, 'meth_heroDesc')} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
       <style>{GLOBAL_STYLE}</style>
@@ -30,15 +31,13 @@ export default function Methodology() {
       <div style={{ background:"#0F2336", color:"#fff", padding:"36px 0 32px" }}>
         <div className="container">
           <div style={{ fontSize:11, letterSpacing:"0.12em", textTransform:"uppercase", background:"rgba(255,255,255,0.1)", display:"inline-block", padding:"3px 10px", borderRadius:20, color:"#A8C4D8", marginBottom:12 }}>
-            How It Works
+            {tl(lang, 'meth_heroLabel')}
           </div>
           <h1 style={{ fontFamily:"'DM Serif Display',serif", fontSize:"clamp(26px,5vw,42px)", lineHeight:1.2, marginBottom:12, fontWeight:400 }}>
-            {lang==="hi" ? "पद्धति" : "Methodology"}
+            {tl(lang, 'meth_heroH1')}
           </h1>
           <p style={{ fontSize:14, color:"#A8C4D8", lineHeight:1.7, maxWidth:560, margin:0 }}>
-            {lang==="hi"
-              ? "गरिमा वेतन सूचकांक एक तीन-चरणीय वैज्ञानिक मॉडल है जो प्रति-कर्मचारी टेक-होम वेतन का अनुमान लगाता है।"
-              : "A three-stage scientific model that estimates what a dignified life actually costs starting from human needs, not wages."}
+            {tl(lang, 'meth_heroDesc')}
           </p>
         </div>
       </div>
@@ -83,7 +82,7 @@ export default function Methodology() {
 
             {/* How to interpret */}
             <h2 style={{ fontFamily:"'DM Serif Display',serif", fontSize:26, color:"#0F2336", marginBottom:16, fontWeight:400 }}>
-              {lang==="hi" ? "परिणामों की व्याख्या कैसे करें" : "How to Interpret Results"}
+              {tl(lang, 'meth_h2_interpret')}
             </h2>
             <p style={{ fontSize:14, color:"#4A6178", lineHeight:1.8, marginBottom:16 }}>
               {lang==="hi"
@@ -124,7 +123,7 @@ export default function Methodology() {
 
             {/* Data sources */}
             <h2 style={{ fontFamily:"'DM Serif Display',serif", fontSize:26, color:"#0F2336", marginBottom:16, fontWeight:400 }}>
-              {lang==="hi" ? "डेटा स्रोत" : "Data Sources"}
+              {tl(lang, 'meth_h2_data')}
             </h2>
             <p style={{ fontSize:14, color:"#4A6178", lineHeight:1.8, marginBottom:24 }}>
               {lang==="hi"

@@ -1,7 +1,9 @@
 // components/LanguageProvider.js
-// Persists EN/HI choice for the browser session (sessionStorage).
+// Persists language choice for the browser session (sessionStorage).
+// Supports: en · hi · bn · mr · te · ta · gu · kn
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { VALID_LANGS } from "../lib/i18n";
 
 export const LANG_SESSION_KEY = "di_lang";
 
@@ -18,13 +20,13 @@ export function LanguageProvider({ children }) {
   useEffect(() => {
     try {
       const stored = sessionStorage.getItem(LANG_SESSION_KEY);
-      if (stored === "hi" || stored === "en") setLangState(stored);
+      if (stored && VALID_LANGS.has(stored)) setLangState(stored);
     } catch {}
     setReady(true);
   }, []);
 
   const setLang = useCallback((next) => {
-    const value = next === "hi" ? "hi" : "en";
+    const value = VALID_LANGS.has(next) ? next : "en";
     setLangState(value);
     try { sessionStorage.setItem(LANG_SESSION_KEY, value); } catch {}
   }, []);

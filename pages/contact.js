@@ -3,6 +3,7 @@ import { useState } from "react";
 import Head from "next/head";
 import SiteNav from "../components/SiteNav";
 import { useLanguage } from "../components/LanguageProvider";
+import { tl } from "../lib/i18n";
 import SiteFooter from "../components/SiteFooter";
 
 const GLOBAL_STYLE = `
@@ -34,7 +35,7 @@ const labelStyle = {
 };
 
 export default function Contact() {
-  const { lang, setLang } = useLanguage();
+  const { lang } = useLanguage();
   const hi = lang === "hi";
 
   const [name, setName] = useState("");
@@ -65,10 +66,10 @@ export default function Contact() {
         }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || (hi ? "संदेश नहीं भेजा जा सका।" : "Could not send message."));
+      if (!res.ok) throw new Error(data.error || tl(lang, 'contact_error'));
       setDone(true);
     } catch (err) {
-      setError(err.message || (hi ? "कुछ गलत हुआ।" : "Something went wrong."));
+      setError(err.message || tl(lang, 'contact_error'));
     } finally {
       setLoading(false);
     }
@@ -77,10 +78,8 @@ export default function Contact() {
   return (
     <>
       <Head>
-        <title>{hi ? "संपर्क करें — गरिमा सूचकांक" : "Contact Us — Dignity Index"}</title>
-        <meta name="description" content={hi
-          ? "गरिमा सूचकांक से जुड़ें — प्रश्न, सुझाव या सहयोग के लिए लिखें।"
-          : "Get in touch with Dignity Index — questions, feedback, or partnership."} />
+        <title>{tl(lang, 'contact_pageTitle')}</title>
+        <meta name="description" content={tl(lang, 'contact_heroDesc')} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
       <style>{GLOBAL_STYLE}</style>
@@ -90,15 +89,13 @@ export default function Contact() {
       <div style={{ background:"#0F2336", color:"#fff", padding:"36px 0 32px" }}>
         <div className="container">
           <div style={{ fontSize:11, letterSpacing:"0.12em", textTransform:"uppercase", background:"rgba(255,255,255,0.1)", display:"inline-block", padding:"3px 10px", borderRadius:20, color:"#A8C4D8", marginBottom:12 }}>
-            {hi ? "संपर्क" : "Contact"}
+            {tl(lang, 'contact_heroLabel')}
           </div>
           <h1 style={{ fontFamily:"'DM Serif Display',serif", fontSize:"clamp(26px,5vw,42px)", lineHeight:1.2, marginBottom:12, fontWeight:400 }}>
-            {hi ? "संपर्क करें" : "Contact Us"}
+            {tl(lang, 'contact_heroH1')}
           </h1>
           <p style={{ fontSize:14, color:"#A8C4D8", lineHeight:1.7, maxWidth:560, margin:0 }}>
-            {hi
-              ? "प्रश्न, सुझाव या सहयोग — हम आपका संदेश पढ़ेंगे।"
-              : "Questions, feedback, or partnership — we read every message."}
+            {tl(lang, 'contact_heroDesc')}
           </p>
         </div>
       </div>
@@ -110,18 +107,16 @@ export default function Contact() {
               <div style={{ background:"#F0F9F6", border:"1px solid #B7E0D4", borderRadius:12, padding:"28px 24px", textAlign:"center" }}>
                 <div style={{ fontSize:28, marginBottom:10 }}>✓</div>
                 <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:22, color:"#0F2336", marginBottom:8 }}>
-                  {hi ? "धन्यवाद" : "Thank you"}
+                  {tl(lang, 'contact_thanks').split('!')[0]}
                 </div>
                 <p style={{ fontSize:14, color:"#4A6178", lineHeight:1.7, margin:0 }}>
-                  {hi
-                    ? "आपका संदेश दर्ज हो गया है। हम जल्द ही आपसे संपर्क करेंगे।"
-                    : "Your message has been recorded. We will get back to you soon."}
+                  {tl(lang, 'contact_thanks')}
                 </p>
               </div>
             ) : (
               <form onSubmit={onSubmit} style={{ display:"flex", flexDirection:"column", gap:18 }}>
                 <div>
-                  <label style={labelStyle}>{hi ? "नाम" : "Name"} *</label>
+                  <label style={labelStyle}>{tl(lang, 'contact_name')} *</label>
                   <input
                     type="text"
                     value={name}
@@ -130,12 +125,12 @@ export default function Contact() {
                     maxLength={120}
                     autoComplete="name"
                     style={fieldStyle}
-                    placeholder={hi ? "आपका नाम" : "Your name"}
+                    placeholder={tl(lang, 'contact_name')}
                   />
                 </div>
 
                 <div>
-                  <label style={labelStyle}>{hi ? "ईमेल" : "Email"} *</label>
+                  <label style={labelStyle}>{tl(lang, 'contact_email')} *</label>
                   <input
                     type="email"
                     value={email}
@@ -144,24 +139,24 @@ export default function Contact() {
                     maxLength={200}
                     autoComplete="email"
                     style={fieldStyle}
-                    placeholder={hi ? "you@example.com" : "you@example.com"}
+                    placeholder="you@example.com"
                   />
                 </div>
 
                 <div>
-                  <label style={labelStyle}>{hi ? "विषय" : "Subject"}</label>
+                  <label style={labelStyle}>{tl(lang, 'contact_subject')}</label>
                   <input
                     type="text"
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
                     maxLength={200}
                     style={fieldStyle}
-                    placeholder={hi ? "वैकल्पिक" : "Optional"}
+                    placeholder={tl(lang, 'contact_subject')}
                   />
                 </div>
 
                 <div>
-                  <label style={labelStyle}>{hi ? "संदेश" : "Message"} *</label>
+                  <label style={labelStyle}>{tl(lang, 'contact_message')} *</label>
                   <textarea
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
@@ -169,7 +164,7 @@ export default function Contact() {
                     rows={6}
                     maxLength={5000}
                     style={{ ...fieldStyle, resize: "vertical", minHeight: 140 }}
-                    placeholder={hi ? "आप क्या साझा करना चाहते हैं?" : "What would you like to share?"}
+                    placeholder={tl(lang, 'contact_message')}
                   />
                 </div>
 
@@ -192,9 +187,7 @@ export default function Contact() {
                     cursor: canSubmit ? "pointer" : "not-allowed",
                   }}
                 >
-                  {loading
-                    ? (hi ? "भेजा जा रहा है…" : "Sending…")
-                    : (hi ? "संदेश भेजें" : "Send message")}
+                  {loading ? tl(lang, 'contact_sending') : tl(lang, 'contact_send')}
                 </button>
 
                 <p style={{ fontSize:12, color:"#6B7F90", lineHeight:1.6, margin:0 }}>
