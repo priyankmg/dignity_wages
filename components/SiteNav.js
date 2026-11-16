@@ -83,7 +83,7 @@ export function BurgerDrawer({ open, onClose, lang, setLang }) {
         <div style={{ background:"#0F2336", padding:"18px 20px", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
           <div style={{ display:"flex", alignItems:"center", gap:8 }}>
             <div style={{ width:28, height:28, background:"rgba(255,255,255,0.15)", borderRadius:6,
-              display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontSize:11, fontWeight:700 }}>DW</div>
+              display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontSize:11, fontWeight:700 }}>DI</div>
             <span style={{ fontFamily:"'DM Serif Display',serif", fontSize:15, color:"#fff" }}>Dignity Index</span>
           </div>
           <button onClick={onClose}
@@ -161,9 +161,8 @@ export default function SiteNav() {
             </button>
             <Link href="/" style={{ display:"flex", alignItems:"center", gap:8, textDecoration:"none" }}>
               <div style={{ width:28, height:28, background:"#0F2336", borderRadius:7,
-                display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontSize:11, fontWeight:700 }}>DW</div>
+                display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontSize:11, fontWeight:700 }}>DI</div>
               <span style={{ fontFamily:"'DM Serif Display',serif", fontSize:16, color:"#0F2336", whiteSpace:"nowrap" }}>Dignity Index</span>
-              <span style={{ fontSize:10, padding:"2px 6px", background:"#EEF3F8", color:"#4A6178", borderRadius:8, fontWeight:500 }}>v2</span>
             </Link>
           </div>
 
