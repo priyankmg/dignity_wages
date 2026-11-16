@@ -140,6 +140,462 @@ function WageComparison({ wages, dwi, toUnit, unitLabel, lang }) {
   );
 }
 
+// ─── My Income Analysis panel (Use Case 2) ────────────────────────────────
+function IncomeAnalysisPanel({ result, fmt, SYM, toUnit, ul, lang }) {
+  const [open, setOpen]             = useState(false);
+  const [incomeStr, setIncomeStr]   = useState('');
+  const [incomeUnit, setIncomeUnit] = useState('monthly');
+  const [userAlloc, setUserAlloc]   = useState({});
+  const [loansStr, setLoansStr]     = useState('0');
+  const [allocView, setAllocView]   = useState('benchmark');
+  const hasDistributed              = useRef(false);
+
+  const toMonthly = (str, unit) => {
+    const n = Number(str) || 0;
+    if (unit === 'hourly')  return Math.round(n * 8 * 25);
+    if (unit === 'annual')  return Math.round(n / 12);
+    return n;
+  };
+  const userMonthly = toMonthly(incomeStr, incomeUnit);
+  const uf = m => `${SYM}${fmt(toUnit(m))}${ul}`;
+
+  const redistribute = (monthly) => {
+    const s = {};
+    CATEGORY_ORDER.forEach(cat => {
+      s[cat] = String(Math.round((result.spendingShares?.[cat] || 0) / 100 * monthly));
+    });
+    setUserAlloc(s);
+  };
+
+  // Auto-distribute once when income first becomes nonzero
+  useEffect(() => {
+    if (userMonthly > 0 && !hasDistributed.current) {
+      hasDistributed.current = true;
+      redistribute(userMonthly);
+    }
+  }, [userMonthly]); // eslint-disable-line
+
+  const loans      = Number(loansStr) || 0;
+  const catList    = CATEGORY_ORDER.filter(c => (result.spendingShares?.[c] || 0) > 0);
+  const totalAlloc = catList.reduce((s, c) => s + (Number(userAlloc[c]) || 0), 0) + loans;
+  const surplus    = userMonthly - totalAlloc;
+
+  const dlcAmt  = cat => Math.round((result.spendingShares?.[cat] || 0) / 100 * result.dwi.monthly);
+  const userAmt = cat => Number(userAlloc[cat]) || 0;
+
+  const percentileOf = income => {
+    const { realWageP25: p25, realWageP50: p50, realWageP75: p75 } = result.wages;
+    if (!p25 || !p50 || !p75 || income <= 0) return null;
+    if (income >= p75) return Math.min(99, Math.round(75 + (income - p75) / p75 * 20));
+    if (income >= p50) return Math.round(50 + (income - p50) / (p75 - p50) * 25);
+    if (income >= p25) return Math.round(25 + (income - p25) / (p50 - p25) * 25);
+    return Math.max(1, Math.round(income / p25 * 25));
+  };
+  const userPx = percentileOf(userMonthly);
+
+  const benchmarks = [
+    { key:'user',  label:'Your income', val:userMonthly,                     color:'#2563EB', bold:true },
+    { key:'dlc',   label:'DLC',         val:result.dwi.monthly,              color:'#0F2336' },
+    { key:'legal', label:'Legal min',   val:result.wages.effectiveMinWage,   color:'#D97706' },
+    { key:'p25',   label:'P25',         val:result.wages.realWageP25,        color:'#C4CEDE' },
+    { key:'p50',   label:'P50',         val:result.wages.realWageP50,        color:'#9BA8B5' },
+    { key:'p75',   label:'P75',         val:result.wages.realWageP75,        color:'#6B7F90' },
+  ].filter(b => b.val > 0);
+  const maxBench    = Math.max(...benchmarks.map(b => b.val), 1);
+  const maxCatScale = Math.max(...catList.map(c => Math.max(dlcAmt(c), userAmt(c))), 1);
+
+  const allocViews = [
+    { key:'benchmark', label:'Income Benchmark' },
+    { key:'vs-dlc',    label:'DLC vs Actual'    },
+    { key:'vs-maslow', label:'Maslow Fit'       },
+  ];
+
+  return (
+    <div style={{ marginTop:16, paddingTop:16, borderTop:"1px dashed rgba(15,35,54,0.1)" }}>
+      {/* Collapsible header */}
+      <button onClick={() => setOpen(o => !o)}
+        style={{ width:"100%", display:"flex", justifyContent:"space-between",
+          alignItems:"center", background:"transparent", border:"none",
+          cursor:"pointer", padding:0, fontFamily:"inherit", marginBottom: open ? 16 : 0 }}>
+        <div style={{ textAlign:"left" }}>
+          <div style={{ fontWeight:600, fontSize:13, color:"#0F2336" }}>
+            My Income Analysis
+          </div>
+          <div style={{ fontSize:11, color:"#9BA8B5", marginTop:2 }}>
+            {open
+              ? "Personalise with your actual income and spending distribution"
+              : "Enter your income to see how it compares to DLC and prevailing wages"}
+          </div>
+        </div>
+        <span style={{ fontSize:14, color:"#9BA8B5", marginLeft:12,
+          transform: open ? "rotate(180deg)" : "none", transition:"transform 0.2s" }}>▾</span>
+      </button>
+
+      {open && (
+        <>
+          {/* ── Income input ── */}
+          <div style={{ background:"#F7F9FB", borderRadius:10, padding:"12px 14px", marginBottom:14 }}>
+            <div style={{ fontSize:11, color:"#6B7F90", marginBottom:8 }}>Your income</div>
+            <div style={{ display:"flex", gap:6, alignItems:"center" }}>
+              <div style={{ display:"flex", alignItems:"center", flex:1,
+                background:"#fff", borderRadius:8,
+                border:"1px solid rgba(15,35,54,0.1)", padding:"8px 10px", gap:4 }}>
+                <span style={{ fontSize:13, color:"#9BA8B5" }}>{SYM}</span>
+                <input
+                  type="text" inputMode="numeric" placeholder="0"
+                  value={incomeStr}
+                  onChange={e => setIncomeStr(e.target.value.replace(/[^\d]/g,''))}
+                  style={{ flex:1, border:"none", background:"transparent", fontSize:16,
+                    fontWeight:600, color:"#0F2336", outline:"none",
+                    fontFamily:"inherit", minWidth:0 }} />
+              </div>
+              <div style={{ display:"flex", gap:2, background:"#EEF3F8", borderRadius:7, padding:2 }}>
+                {[['monthly','Mo'],['hourly','Hr'],['annual','Yr']].map(([k,l]) => (
+                  <button key={k} onClick={() => setIncomeUnit(k)}
+                    style={{ padding:"5px 8px", borderRadius:5, border:"none", fontSize:11,
+                      fontWeight:incomeUnit===k?600:400,
+                      background:incomeUnit===k?"#fff":"transparent",
+                      color:incomeUnit===k?"#0F2336":"#9BA8B5",
+                      cursor:"pointer", fontFamily:"inherit",
+                      boxShadow:incomeUnit===k?"0 1px 2px rgba(0,0,0,0.07)":"none",
+                      transition:"all 0.1s" }}>
+                    {l}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {userMonthly > 0 && incomeUnit !== 'monthly' && (
+              <div style={{ fontSize:11, color:"#6B7F90", marginTop:6 }}>
+                ≈ {uf(userMonthly)}/month
+              </div>
+            )}
+          </div>
+
+          {userMonthly > 0 && (
+            <>
+              {/* ── Category allocation grid ── */}
+              <div style={{ marginBottom:14 }}>
+                <div style={{ display:"flex", justifyContent:"space-between",
+                  alignItems:"center", marginBottom:8 }}>
+                  <div style={{ fontSize:11, fontWeight:600, color:"#9BA8B5",
+                    textTransform:"uppercase", letterSpacing:"0.06em" }}>
+                    Your spending allocation
+                  </div>
+                  <button onClick={() => redistribute(userMonthly)}
+                    style={{ fontSize:10, color:"#6B7F90", background:"transparent",
+                      border:"1px solid #CBD5E1", borderRadius:5, padding:"3px 8px",
+                      cursor:"pointer", fontFamily:"inherit" }}>
+                    Reset to recommended
+                  </button>
+                </div>
+
+                <div style={{ display:"grid",
+                  gridTemplateColumns:"repeat(auto-fill,minmax(140px,1fr))", gap:7 }}>
+                  {catList.map(cat => {
+                    const color = MASLOW_COLORS[CATEGORY_TIER[cat]] || '#6B7F90';
+                    return (
+                      <div key={cat} style={{ padding:"9px 11px", background:"#F7F9FB",
+                        borderRadius:9, border:"1px solid rgba(15,35,54,0.06)" }}>
+                        <div style={{ display:"flex", alignItems:"center", gap:5, marginBottom:5 }}>
+                          <span style={{ fontSize:13 }}>{CATEGORY_META[cat].icon}</span>
+                          <span style={{ fontSize:11, color:"#4A6178", flex:1,
+                            whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>
+                            {tl(lang,'cat_'+cat)}
+                          </span>
+                          <span style={{ width:6, height:6, background:color,
+                            borderRadius:"50%", flexShrink:0, display:"block" }} />
+                        </div>
+                        <div style={{ display:"flex", alignItems:"center", gap:3 }}>
+                          <span style={{ fontSize:11, color:"#9BA8B5" }}>{SYM}</span>
+                          <input
+                            type="text" inputMode="numeric"
+                            value={userAlloc[cat] ?? '0'}
+                            onChange={e => setUserAlloc(a => ({
+                              ...a, [cat]: e.target.value.replace(/[^\d]/g,'')
+                            }))}
+                            style={{ flex:1, border:"none", background:"transparent",
+                              fontSize:13, fontWeight:600, color:"#0F2336",
+                              outline:"none", fontFamily:"inherit", minWidth:0 }} />
+                          <span style={{ fontSize:10, color:"#C4CEDE" }}>/mo</span>
+                        </div>
+                      </div>
+                    );
+                  })}
+
+                  {/* Loans / EMI */}
+                  <div style={{ padding:"9px 11px", background:"#FFF8EC",
+                    borderRadius:9, border:"1px solid #F0C07040" }}>
+                    <div style={{ display:"flex", alignItems:"center", gap:5, marginBottom:5 }}>
+                      <span style={{ fontSize:13 }}>🏦</span>
+                      <span style={{ fontSize:11, color:"#8A5600", flex:1 }}>Loans / EMI</span>
+                    </div>
+                    <div style={{ display:"flex", alignItems:"center", gap:3 }}>
+                      <span style={{ fontSize:11, color:"#9BA8B5" }}>{SYM}</span>
+                      <input
+                        type="text" inputMode="numeric"
+                        value={loansStr}
+                        onChange={e => setLoansStr(e.target.value.replace(/[^\d]/g,''))}
+                        style={{ flex:1, border:"none", background:"transparent",
+                          fontSize:13, fontWeight:600, color:"#8A5600",
+                          outline:"none", fontFamily:"inherit", minWidth:0 }} />
+                      <span style={{ fontSize:10, color:"#C4CEDE" }}>/mo</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Budget summary */}
+                <div style={{ marginTop:10, display:"flex", gap:8, flexWrap:"wrap" }}>
+                  {[
+                    { label:"Total allocated", val:uf(totalAlloc),  col:"#0F2336" },
+                    { label:"Your income",      val:uf(userMonthly), col:"#2563EB" },
+                    { label: surplus >= 0 ? "Unallocated" : "Over-budget",
+                      val:(surplus>=0?"+":"")+uf(Math.abs(surplus))+(surplus<0?` over`:""),
+                      col: surplus >= 0 ? "#0A5C4D" : "#B33A2A" },
+                  ].map(c => (
+                    <div key={c.label} style={{ flex:"1 1 100px", padding:"8px 10px",
+                      background:"#F7F9FB", borderRadius:7 }}>
+                      <div style={{ fontSize:10, color:"#9BA8B5", marginBottom:3 }}>{c.label}</div>
+                      <div style={{ fontSize:14, fontWeight:700, color:c.col }}>{c.val}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* ── Three analysis views ── */}
+              <div style={{ display:"flex", gap:4, marginBottom:14,
+                background:"#F7F9FB", borderRadius:8, padding:3 }}>
+                {allocViews.map(v => (
+                  <button key={v.key} onClick={() => setAllocView(v.key)}
+                    style={{ flex:1, padding:"6px 8px", borderRadius:6, border:"none",
+                      fontSize:11, fontWeight:allocView===v.key?600:400,
+                      background:allocView===v.key?"#fff":"transparent",
+                      color:allocView===v.key?"#0F2336":"#6B7F90",
+                      cursor:"pointer",
+                      boxShadow:allocView===v.key?"0 1px 3px rgba(0,0,0,0.08)":"none",
+                      transition:"all 0.15s", fontFamily:"inherit" }}>
+                    {v.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* View 1 — Income Benchmark */}
+              {allocView === 'benchmark' && (
+                <div>
+                  {userPx !== null && (
+                    <div style={{ marginBottom:12, padding:"8px 12px", borderRadius:8,
+                      fontSize:12, lineHeight:1.6,
+                      background: userMonthly >= result.dwi.monthly ? "#F0F9F6" : "#FEF2F0",
+                      color: userMonthly >= result.dwi.monthly ? "#0A5C4D" : "#8A2010" }}>
+                      Your income is approximately at the&nbsp;
+                      <strong>P{userPx}</strong> of prevailing wages —&nbsp;
+                      {userMonthly >= result.dwi.monthly
+                        ? `meets or exceeds DLC (${uf(result.dwi.monthly)}/mo)`
+                        : `below DLC by ${uf(result.dwi.monthly - userMonthly)}/mo`}
+                    </div>
+                  )}
+                  {benchmarks.map(b => (
+                    <div key={b.key} style={{ display:"flex", alignItems:"center",
+                      gap:8, marginBottom:5 }}>
+                      <div style={{ fontSize:11, width:72, flexShrink:0,
+                        color: b.bold ? "#2563EB" : "#4A6178",
+                        fontWeight: b.bold ? 700 : 400 }}>
+                        {b.label}
+                      </div>
+                      <div style={{ flex:1, height:7, background:"#EEF3F8",
+                        borderRadius:4, overflow:"hidden" }}>
+                        <div style={{ height:"100%", width:`${b.val/maxBench*100}%`,
+                          background:b.color, borderRadius:4,
+                          transition:"width 0.5s ease" }} />
+                      </div>
+                      <div style={{ fontSize:10, width:54, textAlign:"right", flexShrink:0,
+                        color: b.bold ? "#2563EB" : "#6B7F90",
+                        fontWeight: b.bold ? 700 : 400 }}>
+                        {uf(b.val)}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* View 2 — DLC vs Actual */}
+              {allocView === 'vs-dlc' && (
+                <div>
+                  <div style={{ display:"flex", gap:14, marginBottom:12, flexWrap:"wrap" }}>
+                    {[
+                      { color:"#9BA8B5", label:"Your allocation" },
+                      { color:"#B33A2A", label:"Gap to DLC" },
+                      { color:"#0E7C69", label:"Surplus above DLC" },
+                    ].map(l => (
+                      <div key={l.label} style={{ display:"flex", alignItems:"center", gap:5 }}>
+                        <span style={{ width:12, height:5, background:l.color,
+                          borderRadius:2, display:"block" }} />
+                        <span style={{ fontSize:11, color:"#4A6178" }}>{l.label}</span>
+                      </div>
+                    ))}
+                  </div>
+                  {catList.map((cat, i) => {
+                    const curTier   = CATEGORY_TIER[cat];
+                    const showTier  = i === 0 || CATEGORY_TIER[catList[i-1]] !== curTier;
+                    const color     = MASLOW_COLORS[curTier] || '#6B7F90';
+                    const catDlc    = dlcAmt(cat);
+                    const catActual = userAmt(cat);
+                    const catDiff   = catDlc - catActual; // positive = shortfall
+                    const isShort   = catDiff > 0;
+                    const isSurp    = catDiff < 0;
+                    const baseW     = Math.min(catDlc, catActual) / maxCatScale * 100;
+                    const extW      = Math.abs(catDiff) / maxCatScale * 100;
+
+                    return (
+                      <div key={cat}>
+                        {showTier && (
+                          <div style={{ fontSize:10, fontWeight:600, color,
+                            textTransform:"uppercase", letterSpacing:"0.06em",
+                            marginTop:i===0?0:12, marginBottom:4,
+                            borderLeft:`2px solid ${color}`, paddingLeft:7 }}>
+                            {tl(lang,'tier_'+curTier)}
+                          </div>
+                        )}
+                        <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:5 }}>
+                          <div style={{ fontSize:11, color:"#4A6178", width:90, flexShrink:0 }}>
+                            {tl(lang,'cat_'+cat)}
+                          </div>
+                          <div style={{ flex:1, height:8, background:"#EEF3F8",
+                            borderRadius:4, overflow:"hidden", display:"flex" }}>
+                            <div style={{ width:`${baseW}%`, height:"100%",
+                              background: isShort ? "#9BA8B5" : color,
+                              flexShrink:0, transition:"width 0.5s ease" }} />
+                            {extW > 0.3 && (
+                              <div style={{ width:`${extW}%`, height:"100%",
+                                background: isShort ? "#B33A2A" : "#0E7C69",
+                                flexShrink:0, transition:"width 0.5s ease" }} />
+                            )}
+                          </div>
+                          <div style={{ fontSize:10, color:"#9BA8B5",
+                            width:48, textAlign:"right", flexShrink:0 }}>
+                            {uf(catActual)}
+                          </div>
+                          <div style={{ fontSize:10, fontWeight:700, width:52,
+                            textAlign:"right", flexShrink:0,
+                            color: isShort ? "#B33A2A" : isSurp ? "#0A5C4D" : "#9BA8B5" }}>
+                            {isShort ? `−${uf(catDiff)}` : isSurp ? `+${uf(-catDiff)}` : '—'}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                  {/* Total */}
+                  {(() => {
+                    const totalDlc    = catList.reduce((s,c) => s + dlcAmt(c), 0);
+                    const totalActual = catList.reduce((s,c) => s + userAmt(c), 0);
+                    const gap         = totalDlc - totalActual;
+                    return (
+                      <div style={{ marginTop:12, padding:"9px 14px", borderRadius:8,
+                        display:"flex", justifyContent:"space-between", alignItems:"center",
+                        background: gap > 0 ? "#FEF2F0" : "#F0F9F6",
+                        borderLeft:`3px solid ${gap > 0 ? "#B33A2A" : "#0E7C69"}` }}>
+                        <span style={{ fontSize:12, color: gap > 0 ? "#8A2010" : "#0A5C4D" }}>
+                          {gap > 0 ? "Your allocation falls short of DLC" : "Your allocation meets or exceeds DLC"}
+                        </span>
+                        <span style={{ fontSize:13, fontWeight:700,
+                          color: gap > 0 ? "#B33A2A" : "#0A5C4D" }}>
+                          {gap > 0 ? `−${uf(gap)}` : `+${uf(-gap)}`}
+                        </span>
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
+
+              {/* View 3 — Maslow Fit */}
+              {allocView === 'vs-maslow' && (
+                <div>
+                  <div style={{ fontSize:11, color:"#6B7F90", marginBottom:12 }}>
+                    Your <strong>% of income</strong> per category vs the DLC-recommended share.
+                    Orange = over-weighted · Blue = under-weighted.
+                  </div>
+                  {catList.map((cat, i) => {
+                    const curTier     = CATEGORY_TIER[cat];
+                    const showTier    = i === 0 || CATEGORY_TIER[catList[i-1]] !== curTier;
+                    const color       = MASLOW_COLORS[curTier] || '#6B7F90';
+                    const recommended = result.spendingShares?.[cat] || 0;
+                    const actPct      = userMonthly > 0
+                      ? userAmt(cat) / userMonthly * 100 : 0;
+                    const diff        = actPct - recommended;
+
+                    return (
+                      <div key={cat}>
+                        {showTier && (
+                          <div style={{ fontSize:10, fontWeight:600, color,
+                            textTransform:"uppercase", letterSpacing:"0.06em",
+                            marginTop:i===0?0:12, marginBottom:4,
+                            borderLeft:`2px solid ${color}`, paddingLeft:7 }}>
+                            {tl(lang,'tier_'+curTier)}
+                          </div>
+                        )}
+                        <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:6 }}>
+                          <div style={{ fontSize:11, color:"#4A6178", width:90, flexShrink:0 }}>
+                            {tl(lang,'cat_'+cat)}
+                          </div>
+                          <div style={{ flex:1 }}>
+                            {/* Recommended % */}
+                            <div style={{ display:"flex", alignItems:"center", gap:5, marginBottom:2 }}>
+                              <div style={{ fontSize:9, color:"#9BA8B5", width:22, flexShrink:0,
+                                textAlign:"right" }}>Rec</div>
+                              <div style={{ flex:1, height:5, background:"#EEF3F8",
+                                borderRadius:3, overflow:"hidden" }}>
+                                <div style={{ height:"100%", width:`${recommended}%`,
+                                  background:color, opacity:0.55, borderRadius:3,
+                                  transition:"width 0.4s ease" }} />
+                              </div>
+                              <div style={{ fontSize:10, color:"#9BA8B5", width:28,
+                                textAlign:"right", flexShrink:0 }}>
+                                {Math.round(recommended)}%
+                              </div>
+                            </div>
+                            {/* Your % */}
+                            <div style={{ display:"flex", alignItems:"center", gap:5 }}>
+                              <div style={{ fontSize:9, color:"#2563EB", width:22, flexShrink:0,
+                                textAlign:"right" }}>You</div>
+                              <div style={{ flex:1, height:5, background:"#EEF3F8",
+                                borderRadius:3, overflow:"hidden" }}>
+                                <div style={{ height:"100%",
+                                  width:`${Math.min(actPct, 100)}%`,
+                                  background: Math.abs(diff) < 2 ? color
+                                    : diff > 0 ? "#D97706" : "#2563EB",
+                                  borderRadius:3, transition:"width 0.4s ease" }} />
+                              </div>
+                              <div style={{ fontSize:10, width:28, textAlign:"right",
+                                flexShrink:0, fontWeight:600,
+                                color: Math.abs(diff) < 2 ? "#6B7F90"
+                                  : diff > 0 ? "#D97706" : "#2563EB" }}>
+                                {Math.round(actPct)}%
+                              </div>
+                            </div>
+                          </div>
+                          {/* Delta */}
+                          <div style={{ fontSize:10, fontWeight:700, width:34,
+                            textAlign:"right", flexShrink:0,
+                            color: Math.abs(diff) < 2 ? "#9BA8B5"
+                              : diff > 0 ? "#D97706" : "#2563EB" }}>
+                            {Math.abs(diff) < 0.5 ? '—'
+                              : diff > 0 ? `+${Math.round(diff)}%`
+                              : `${Math.round(diff)}%`}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
 function SpendingStory({ result, fmt, SYM, toUnit, ul, lang }) {
   const [view, setView] = useState('split');
 
@@ -333,6 +789,9 @@ function SpendingStory({ result, fmt, SYM, toUnit, ul, lang }) {
           </span>
         </div>
       )}
+
+      {/* Use Case 2: My Income Analysis — inline sub-section */}
+      <IncomeAnalysisPanel result={result} fmt={fmt} SYM={SYM} toUnit={toUnit} ul={ul} lang={lang} />
     </div>
   );
 }
@@ -491,8 +950,8 @@ function TierPriorityViz({ coverage, fmt, SYM, toUnit, ul, lang }) {
   );
 }
 
-// ActualSpendingEditor removed — will be rebuilt as "My Income Analysis" use case
-// placeholder starts here (keeping useCallback/useEffect imports used elsewhere)
+// ActualSpendingEditor replaced by IncomeAnalysisPanel above.
+// Retained below only to avoid removing useCallback — delete this stub once confirmed unused.
 function _unused_ActualSpendingEditor({ result, fmt, SYM, toUnit, ul, lang }) {
   const [open, setOpen] = useState(false);
   const p50 = result.wages.realWageP50;
