@@ -180,7 +180,7 @@ function SpendingStory({ result, fmt, SYM, toUnit, ul, lang }) {
           {tl(lang,'spend_heading') || 'Spending breakdown'}
         </div>
         <div style={{ fontSize:12, color:"#6B7F90" }}>
-          Prevailing = P50 market wage · DLC = Dignified Living Cost
+          PREV = Prevailing P50 Wage · DLC = Dignified Living Cost
         </div>
       </div>
 
@@ -272,7 +272,7 @@ function SpendingStory({ result, fmt, SYM, toUnit, ul, lang }) {
                     <div style={{ display:"flex", alignItems:"center", gap:6 }}>
                       <div style={{ fontSize:9, fontWeight:600, color:"#9BA8B5", width:28, flexShrink:0, textTransform:"uppercase", letterSpacing:"0.04em" }}>Prev</div>
                       <div style={{ flex:1, height:6, background:"#EEF3F8", borderRadius:3, overflow:"hidden" }}>
-                        <div style={{ height:"100%", width:`${maxDLC>0?(p50Amt(cat)/maxDLC)*100:0}%`, background:"#1a2535", borderRadius:3, transition:"width 0.5s ease" }} />
+                        <div style={{ height:"100%", width:`${maxDLC>0?(p50Amt(cat)/maxDLC)*100:0}%`, background:"#9BA8B5", borderRadius:3, transition:"width 0.5s ease" }} />
                       </div>
                       <div style={{ fontSize:10, color:"#4A6178", width:52, textAlign:"right", flexShrink:0 }}>{uf(p50Amt(cat))}</div>
                     </div>
@@ -482,12 +482,13 @@ function ActualSpendingEditor({ result, fmt, SYM, toUnit, ul, lang }) {
   const [open, setOpen] = useState(false);
   const p50 = result.wages.realWageP50;
 
+  // Store as strings so the input can be cleared (typing "0" then deleting works correctly)
   const initSpend = useCallback(() => {
     const s = {};
     CATEGORY_ORDER.forEach(cat => {
-      s[cat] = Math.round((result.spendingShares?.[cat] || 0) / 100 * p50);
+      s[cat] = String(Math.round((result.spendingShares?.[cat] || 0) / 100 * p50));
     });
-    s.loans = 0;
+    s.loans = '0';
     return s;
   }, [result, p50]);
 
@@ -495,8 +496,9 @@ function ActualSpendingEditor({ result, fmt, SYM, toUnit, ul, lang }) {
   useEffect(() => { setSpend(initSpend()); }, [initSpend]);
 
   const uf     = m => `${SYM}${fmt(toUnit(m))}${ul}`;
-  const loans  = Number(spend.loans) || 0;
-  const totalNeeds = CATEGORY_ORDER.reduce((s, c) => s + (Number(spend[c]) || 0), 0);
+  const nv     = key => Number(spend[key]) || 0;
+  const loans  = nv('loans');
+  const totalNeeds = CATEGORY_ORDER.reduce((s, c) => s + nv(c), 0);
   const totalSpend = totalNeeds + loans;
   const surplus    = p50 - totalSpend;
 
@@ -506,7 +508,7 @@ function ActualSpendingEditor({ result, fmt, SYM, toUnit, ul, lang }) {
 
   const tierActual = tier => CATEGORY_ORDER
     .filter(c => CATEGORY_TIER[c] === tier)
-    .reduce((s, c) => s + (Number(spend[c]) || 0), 0);
+    .reduce((s, c) => s + nv(c), 0);
 
   const tierDLC = tier => {
     if (tier === 'Resilience') {
@@ -515,7 +517,7 @@ function ActualSpendingEditor({ result, fmt, SYM, toUnit, ul, lang }) {
     return tMap[tier]?.cost || 0;
   };
 
-  const updateCat = (cat, val) => setSpend(s => ({ ...s, [cat]: Number(val) || 0 }));
+  const updateField = (key, val) => setSpend(s => ({ ...s, [key]: val }));
 
   return (
     <div style={{ background:"#fff", border:"1px solid rgba(15,35,54,0.1)", borderRadius:14, padding:"20px 24px", marginTop:20 }}>
@@ -552,8 +554,11 @@ function ActualSpendingEditor({ result, fmt, SYM, toUnit, ul, lang }) {
                   </div>
                   <div style={{ display:"flex", alignItems:"center", gap:3 }}>
                     <span style={{ fontSize:12, color:"#9BA8B5" }}>{SYM}</span>
-                    <input type="number" min="0" value={spend[cat]}
-                      onChange={e => updateCat(cat, e.target.value)}
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={spend[cat]}
+                      onChange={e => updateField(cat, e.target.value.replace(/[^\d]/g, ''))}
                       style={{ flex:1, border:"none", background:"transparent", fontSize:13,
                         fontWeight:600, color:"#0F2336", outline:"none",
                         fontFamily:"inherit", minWidth:0 }} />
@@ -572,8 +577,11 @@ function ActualSpendingEditor({ result, fmt, SYM, toUnit, ul, lang }) {
               </div>
               <div style={{ display:"flex", alignItems:"center", gap:3 }}>
                 <span style={{ fontSize:12, color:"#9BA8B5" }}>{SYM}</span>
-                <input type="number" min="0" value={spend.loans}
-                  onChange={e => setSpend(s => ({ ...s, loans: Number(e.target.value) || 0 }))}
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  value={spend.loans}
+                  onChange={e => updateField('loans', e.target.value.replace(/[^\d]/g, ''))}
                   style={{ flex:1, border:"none", background:"transparent", fontSize:13,
                     fontWeight:600, color:"#8A5600", outline:"none",
                     fontFamily:"inherit", minWidth:0 }} />
@@ -603,35 +611,52 @@ function ActualSpendingEditor({ result, fmt, SYM, toUnit, ul, lang }) {
             ))}
           </div>
 
-          {/* Tier coverage bars vs DLC */}
-          <div style={{ marginTop:14 }}>
+          {/* Tier breakdown: Your ₹ vs DLC ₹, with ± diff */}
+          <div style={{ marginTop:16 }}>
             <div style={{ fontSize:11, fontWeight:600, color:"#9BA8B5",
               textTransform:"uppercase", letterSpacing:"0.06em", marginBottom:10 }}>
-              How your actual spending covers each need tier
+              Your allocation vs DLC per tier
             </div>
             {tiers.map(tier => {
               const need   = tierDLC(tier);
-              const actual = tier === 'Resilience' ? 0 : tierActual(tier);
-              const pct    = need > 0 ? Math.min(100, Math.round((actual / need) * 100)) : null;
+              const actual = tier === 'Resilience' ? null : tierActual(tier);
+              const diff   = actual !== null ? actual - need : null;
+              const isOver = diff !== null && diff >= 0;
               const color  = MASLOW_COLORS[tier] || '#6B7F90';
-              const statColor = pct === null ? '#9BA8B5' : pct >= 100 ? '#0A5C4D' : pct > 0 ? '#8A5600' : '#B33A2A';
+              const pct    = need > 0 && actual !== null ? Math.min(100, Math.round(actual / need * 100)) : 0;
+
               return (
-                <div key={tier} style={{ display:"flex", alignItems:"center", gap:8, marginBottom:7 }}>
-                  <div style={{ fontSize:11, color:"#4A6178", width:96, flexShrink:0 }}>
-                    {tl(lang,'tier_'+tier) || tier}
+                <div key={tier} style={{ marginBottom:10 }}>
+                  <div style={{ display:"flex", justifyContent:"space-between",
+                    alignItems:"baseline", marginBottom:4 }}>
+                    <span style={{ fontSize:11, color:"#4A6178" }}>
+                      {tl(lang,'tier_'+tier) || tier}
+                    </span>
+                    {diff !== null ? (
+                      <span style={{ fontSize:11, fontWeight:600,
+                        color: isOver ? "#0A5C4D" : "#B33A2A" }}>
+                        {isOver ? `+${uf(diff)}` : `−${uf(Math.abs(diff))}`}
+                        {' '}
+                        <span style={{ fontSize:10, fontWeight:400, color:"#9BA8B5" }}>vs DLC</span>
+                      </span>
+                    ) : (
+                      <span style={{ fontSize:10, color:"#9BA8B5" }}>savings buffer</span>
+                    )}
                   </div>
-                  <div style={{ flex:1, height:7, background:"#EEF3F8", borderRadius:4, overflow:"hidden" }}>
-                    <div style={{ height:"100%", width:`${pct ?? 0}%`,
-                      background:color, borderRadius:4, transition:"width 0.4s ease" }} />
-                  </div>
-                  <div style={{ fontSize:11, fontWeight:600, color:statColor, width:38, textAlign:"right" }}>
-                    {tier === 'Resilience' ? '—' : pct !== null ? `${pct}%` : 'N/A'}
-                  </div>
-                  {tier !== 'Resilience' && need > 0 && (
-                    <div style={{ fontSize:10, color:"#C4CEDE", width:72, textAlign:"right",
-                      display:"flex", flexDirection:"column", alignItems:"flex-end" }}>
-                      <span>{uf(actual)}</span>
-                      <span style={{ color:"#9BA8B5" }}>of {uf(need)}</span>
+                  {diff !== null ? (
+                    <div style={{ display:"flex", alignItems:"center", gap:8 }}>
+                      <div style={{ flex:1, height:6, background:"#EEF3F8", borderRadius:3, overflow:"hidden" }}>
+                        <div style={{ height:"100%", width:`${pct}%`,
+                          background: isOver ? color : "#B33A2A",
+                          borderRadius:3, transition:"width 0.4s ease" }} />
+                      </div>
+                      <span style={{ fontSize:10, color:"#6B7F90", whiteSpace:"nowrap", flexShrink:0 }}>
+                        {uf(actual)} / {uf(need)} DLC
+                      </span>
+                    </div>
+                  ) : (
+                    <div style={{ fontSize:10, color:"#9BA8B5" }}>
+                      DLC target: {uf(need)} — funded after all need tiers are met
                     </div>
                   )}
                 </div>
