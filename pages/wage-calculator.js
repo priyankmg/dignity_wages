@@ -324,6 +324,335 @@ function SpendingStory({ result, fmt, SYM, toUnit, ul, lang }) {
   );
 }
 
+const ORDINAL = ['', '1st', '2nd', '3rd', '4th', '5th'];
+
+function TierPriorityViz({ coverage, fmt, SYM, toUnit, ul, lang }) {
+  const [expandedTier, setExpandedTier] = useState(null);
+  if (!coverage?.tiers?.length) return null;
+
+  const uf     = m => `${SYM}${fmt(toUnit(m))}${ul}`;
+  const bands  = [...TIER_ORDER, 'Resilience'];
+  const tMap   = {};
+  coverage.tiers.forEach(t => { tMap[t.tier] = t; });
+
+  const statusCfg = {
+    met:            { label:'Covered',  textColor:'#0A5C4D', fillOpacity:'CC' },
+    partial:        { label:'Partial',  textColor:'#8A5600', fillOpacity:'88' },
+    unmet:          { label:'Not met',  textColor:'#B33A2A', fillOpacity:'40' },
+    not_applicable: { label:'N/A',      textColor:'#9BA8B5', fillOpacity:'20' },
+  };
+
+  const coinCount = pct => {
+    if (pct >= 90) return 5;
+    if (pct >= 65) return 4;
+    if (pct >= 40) return 3;
+    if (pct >= 15) return 2;
+    if (pct > 0)   return 1;
+    return 0;
+  };
+
+  return (
+    <div style={{ background:"#fff", border:"1px solid rgba(15,35,54,0.1)", borderRadius:14, padding:"20px 24px", marginBottom:20 }}>
+      <div style={{ marginBottom:16 }}>
+        <div style={{ fontWeight:600, fontSize:14, color:"#0F2336", marginBottom:2 }}>
+          Maslow tier coverage — prevailing wage
+        </div>
+        <div style={{ fontSize:12, color:"#6B7F90" }}>
+          Address from bottom up: Physiological needs first. Tap a tier to see its categories.
+        </div>
+      </div>
+
+      <div style={{ display:"flex", gap:8, alignItems:"flex-end" }}>
+        {bands.map(tierName => {
+          const t      = tMap[tierName];
+          if (!t) return null;
+          const color  = MASLOW_COLORS[tierName] || '#6B7F90';
+          const sc     = statusCfg[t.status] || statusCfg.not_applicable;
+          const fillPct = t.coveragePct ?? 0;
+          const coins  = t.status === 'met' ? 5 : t.status === 'partial' ? coinCount(fillPct) : 0;
+          const cats   = tierName === 'Resilience' ? [] : CATEGORY_ORDER.filter(c => CATEGORY_TIER[c] === tierName);
+          const isExp  = expandedTier === tierName;
+
+          return (
+            <div key={tierName}
+              style={{ flex:1, display:"flex", flexDirection:"column", alignItems:"center",
+                cursor: cats.length > 0 ? "pointer" : "default" }}
+              onClick={() => cats.length > 0 && setExpandedTier(isExp ? null : tierName)}>
+
+              <div style={{ fontSize:9, fontWeight:700, color:"#C4CEDE", marginBottom:4,
+                letterSpacing:"0.07em", textTransform:"uppercase" }}>
+                {ORDINAL[t.level] || t.level}
+              </div>
+
+              {/* Vessel */}
+              <div style={{ position:"relative", width:"100%", maxWidth:68, height:88,
+                background:"#EEF3F8", borderRadius:"5px 5px 9px 9px",
+                border:`2px solid ${color}50`, overflow:"hidden" }}>
+                <div style={{ position:"absolute", bottom:0, left:0, right:0,
+                  height:`${Math.min(100, fillPct)}%`,
+                  background: color + sc.fillOpacity,
+                  transition:"height 0.9s ease" }} />
+                {coins > 0 && (
+                  <div style={{ position:"absolute", bottom:5, left:0, right:0,
+                    display:"flex", justifyContent:"center", gap:1, flexWrap:"wrap", padding:"0 4px" }}>
+                    {Array.from({ length:coins }).map((_, ci) => (
+                      <span key={ci} style={{ fontSize:10, lineHeight:1 }}>🪙</span>
+                    ))}
+                  </div>
+                )}
+                {t.status !== 'not_applicable' && (
+                  <div style={{ position:"absolute", top:4, left:0, right:0, textAlign:"center",
+                    fontSize:10, fontWeight:700, color: t.status === 'unmet' ? "#B33A2A" : "#0F2336",
+                    opacity:0.9 }}>
+                    {Math.round(fillPct)}%
+                  </div>
+                )}
+              </div>
+
+              <div style={{ marginTop:6, textAlign:"center", width:"100%" }}>
+                <div style={{ fontSize:9, fontWeight:700, color, textTransform:"uppercase",
+                  letterSpacing:"0.04em", marginBottom:2,
+                  overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
+                  {tl(lang,'tier_'+tierName) || tierName}
+                </div>
+                <div style={{ fontSize:9, fontWeight:600, color:sc.textColor }}>
+                  {sc.label}
+                </div>
+                {cats.length > 0 && (
+                  <div style={{ fontSize:9, color:"#C4CEDE", marginTop:1 }}>
+                    {isExp ? '▲' : '▼'}
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Expanded tier detail */}
+      {expandedTier && (() => {
+        const t     = tMap[expandedTier];
+        if (!t) return null;
+        const color = MASLOW_COLORS[expandedTier] || '#6B7F90';
+        const cats  = CATEGORY_ORDER.filter(c => CATEGORY_TIER[c] === expandedTier);
+        return (
+          <div style={{ marginTop:14, padding:"12px 14px",
+            background:`${color}0D`, borderRadius:10, border:`1px solid ${color}25` }}>
+            <div style={{ display:"flex", justifyContent:"space-between",
+              alignItems:"flex-start", marginBottom:8, gap:12 }}>
+              <div style={{ fontWeight:600, fontSize:12, color:"#0F2336" }}>
+                {tl(lang,'tier_'+expandedTier)}
+              </div>
+              <div style={{ fontSize:11, color:"#4A6178", textAlign:"right" }}>
+                {uf(t.covered)} of {uf(t.cost)} covered
+                {t.shortfall > 0 && (
+                  <span style={{ color:"#B33A2A", display:"block" }}>−{uf(t.shortfall)} gap</span>
+                )}
+              </div>
+            </div>
+            <div style={{ display:"flex", flexWrap:"wrap", gap:6 }}>
+              {cats.map(cat => (
+                <span key={cat} style={{ fontSize:11, color:"#4A6178", padding:"3px 10px",
+                  background:"white", borderRadius:12, border:`1px solid ${color}25`,
+                  display:"flex", alignItems:"center", gap:4 }}>
+                  <span>{CATEGORY_META[cat].icon}</span>
+                  <span>{tl(lang,'cat_'+cat)}</span>
+                </span>
+              ))}
+            </div>
+          </div>
+        );
+      })()}
+
+      <div style={{ marginTop:14, fontSize:11, color:"#6B7F90", lineHeight:1.6,
+        padding:"8px 12px", background:"#F7F9FB", borderRadius:8 }}>
+        <strong style={{ color:"#0F2336" }}>Priority order: </strong>
+        Physiological → Safety → Belonging → Esteem → Resilience (savings buffer). Once a tier is fully covered, move to the next.
+      </div>
+    </div>
+  );
+}
+
+function ActualSpendingEditor({ result, fmt, SYM, toUnit, ul, lang }) {
+  const [open, setOpen] = useState(false);
+  const p50 = result.wages.realWageP50;
+
+  const initSpend = useCallback(() => {
+    const s = {};
+    CATEGORY_ORDER.forEach(cat => {
+      s[cat] = Math.round((result.spendingShares?.[cat] || 0) / 100 * p50);
+    });
+    s.loans = 0;
+    return s;
+  }, [result, p50]);
+
+  const [spend, setSpend] = useState(initSpend);
+  useEffect(() => { setSpend(initSpend()); }, [initSpend]);
+
+  const uf     = m => `${SYM}${fmt(toUnit(m))}${ul}`;
+  const loans  = Number(spend.loans) || 0;
+  const totalNeeds = CATEGORY_ORDER.reduce((s, c) => s + (Number(spend[c]) || 0), 0);
+  const totalSpend = totalNeeds + loans;
+  const surplus    = p50 - totalSpend;
+
+  const tiers  = [...TIER_ORDER, 'Resilience'];
+  const tMap   = {};
+  (result.maslowCoverage?.tiers || []).forEach(t => { tMap[t.tier] = t; });
+
+  const tierActual = tier => CATEGORY_ORDER
+    .filter(c => CATEGORY_TIER[c] === tier)
+    .reduce((s, c) => s + (Number(spend[c]) || 0), 0);
+
+  const tierDLC = tier => {
+    if (tier === 'Resilience') {
+      return Math.round(result.dwi.monthly * 0.15 / (result.householdNorm?.workersPerHousehold || 1));
+    }
+    return tMap[tier]?.cost || 0;
+  };
+
+  const updateCat = (cat, val) => setSpend(s => ({ ...s, [cat]: Number(val) || 0 }));
+
+  return (
+    <div style={{ background:"#fff", border:"1px solid rgba(15,35,54,0.1)", borderRadius:14, padding:"20px 24px", marginTop:20 }}>
+      <button onClick={() => setOpen(o => !o)}
+        style={{ width:"100%", display:"flex", justifyContent:"space-between", alignItems:"center",
+          background:"transparent", border:"none", cursor:"pointer", padding:0, fontFamily:"inherit" }}>
+        <div style={{ textAlign:"left" }}>
+          <div style={{ fontWeight:600, fontSize:14, color:"#0F2336", marginBottom:2 }}>
+            My actual spending
+          </div>
+          <div style={{ fontSize:12, color:"#6B7F90" }}>
+            Edit your real allocations — including loans/EMI — to see your actual tier coverage
+          </div>
+        </div>
+        <div style={{ fontSize:16, color:"#6B7F90", marginLeft:12,
+          transform: open ? "rotate(180deg)" : "none", transition:"transform 0.2s" }}>▾</div>
+      </button>
+
+      {open && (
+        <>
+          {/* Category inputs */}
+          <div style={{ marginTop:16, display:"grid",
+            gridTemplateColumns:"repeat(auto-fill,minmax(155px,1fr))", gap:8 }}>
+            {CATEGORY_ORDER.map(cat => {
+              const color = MASLOW_COLORS[CATEGORY_TIER[cat]] || '#6B7F90';
+              return (
+                <div key={cat} style={{ padding:"10px 12px", background:"#F7F9FB",
+                  borderRadius:10, border:"1px solid rgba(15,35,54,0.06)" }}>
+                  <div style={{ display:"flex", alignItems:"center", gap:6, marginBottom:6 }}>
+                    <span>{CATEGORY_META[cat].icon}</span>
+                    <span style={{ fontSize:11, color:"#4A6178", flex:1 }}>{tl(lang,'cat_'+cat)}</span>
+                    <span style={{ width:7, height:7, background:color, borderRadius:"50%",
+                      flexShrink:0, display:"block" }} />
+                  </div>
+                  <div style={{ display:"flex", alignItems:"center", gap:3 }}>
+                    <span style={{ fontSize:12, color:"#9BA8B5" }}>{SYM}</span>
+                    <input type="number" min="0" value={spend[cat]}
+                      onChange={e => updateCat(cat, e.target.value)}
+                      style={{ flex:1, border:"none", background:"transparent", fontSize:13,
+                        fontWeight:600, color:"#0F2336", outline:"none",
+                        fontFamily:"inherit", minWidth:0 }} />
+                    <span style={{ fontSize:10, color:"#C4CEDE" }}>/mo</span>
+                  </div>
+                </div>
+              );
+            })}
+
+            {/* Loans / EMI */}
+            <div style={{ padding:"10px 12px", background:"#FFF8EC", borderRadius:10,
+              border:"1px solid #F0C07040" }}>
+              <div style={{ display:"flex", alignItems:"center", gap:6, marginBottom:6 }}>
+                <span>🏦</span>
+                <span style={{ fontSize:11, color:"#8A5600", flex:1 }}>Loans / EMI</span>
+              </div>
+              <div style={{ display:"flex", alignItems:"center", gap:3 }}>
+                <span style={{ fontSize:12, color:"#9BA8B5" }}>{SYM}</span>
+                <input type="number" min="0" value={spend.loans}
+                  onChange={e => setSpend(s => ({ ...s, loans: Number(e.target.value) || 0 }))}
+                  style={{ flex:1, border:"none", background:"transparent", fontSize:13,
+                    fontWeight:600, color:"#8A5600", outline:"none",
+                    fontFamily:"inherit", minWidth:0 }} />
+                <span style={{ fontSize:10, color:"#C4CEDE" }}>/mo</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Summary row */}
+          <div style={{ marginTop:14, display:"grid",
+            gridTemplateColumns:"repeat(auto-fit,minmax(130px,1fr))", gap:10 }}>
+            {[
+              { label:"Total spending", val:uf(totalSpend),
+                sub: loans > 0 ? `incl. ${uf(loans)} loans` : "all categories",
+                col:"#0F2336" },
+              { label:"Prevailing (P50)",  val:uf(p50), sub:"income baseline", col:"#0E7C69" },
+              { label: surplus >= 0 ? "Surplus" : "Shortfall",
+                val: (surplus >= 0 ? "+" : "−") + uf(Math.abs(surplus)),
+                sub: surplus >= 0 ? "income covers spending" : "spending exceeds income",
+                col: surplus >= 0 ? "#0A5C4D" : "#B33A2A" },
+            ].map(c => (
+              <div key={c.label} style={{ padding:"10px 12px", background:"#F7F9FB", borderRadius:8 }}>
+                <div style={{ fontSize:11, color:"#6B7F90", marginBottom:4 }}>{c.label}</div>
+                <div style={{ fontSize:16, fontWeight:700, color:c.col }}>{c.val}</div>
+                <div style={{ fontSize:10, color:"#9BA8B5", marginTop:2 }}>{c.sub}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* Tier coverage bars vs DLC */}
+          <div style={{ marginTop:14 }}>
+            <div style={{ fontSize:11, fontWeight:600, color:"#9BA8B5",
+              textTransform:"uppercase", letterSpacing:"0.06em", marginBottom:10 }}>
+              How your actual spending covers each need tier
+            </div>
+            {tiers.map(tier => {
+              const need   = tierDLC(tier);
+              const actual = tier === 'Resilience' ? 0 : tierActual(tier);
+              const pct    = need > 0 ? Math.min(100, Math.round((actual / need) * 100)) : null;
+              const color  = MASLOW_COLORS[tier] || '#6B7F90';
+              const statColor = pct === null ? '#9BA8B5' : pct >= 100 ? '#0A5C4D' : pct > 0 ? '#8A5600' : '#B33A2A';
+              return (
+                <div key={tier} style={{ display:"flex", alignItems:"center", gap:8, marginBottom:7 }}>
+                  <div style={{ fontSize:11, color:"#4A6178", width:96, flexShrink:0 }}>
+                    {tl(lang,'tier_'+tier) || tier}
+                  </div>
+                  <div style={{ flex:1, height:7, background:"#EEF3F8", borderRadius:4, overflow:"hidden" }}>
+                    <div style={{ height:"100%", width:`${pct ?? 0}%`,
+                      background:color, borderRadius:4, transition:"width 0.4s ease" }} />
+                  </div>
+                  <div style={{ fontSize:11, fontWeight:600, color:statColor, width:38, textAlign:"right" }}>
+                    {tier === 'Resilience' ? '—' : pct !== null ? `${pct}%` : 'N/A'}
+                  </div>
+                  {tier !== 'Resilience' && need > 0 && (
+                    <div style={{ fontSize:10, color:"#C4CEDE", width:72, textAlign:"right",
+                      display:"flex", flexDirection:"column", alignItems:"flex-end" }}>
+                      <span>{uf(actual)}</span>
+                      <span style={{ color:"#9BA8B5" }}>of {uf(need)}</span>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {loans > 0 && (
+            <div style={{ marginTop:12, padding:"8px 12px", background:"#FFF8EC",
+              borderRadius:8, fontSize:11, color:"#8A5600", lineHeight:1.6 }}>
+              💡 Loan/EMI payments of {uf(loans)}/mo use {Math.round(loans / p50 * 100)}% of your prevailing income before any needs are funded.
+            </div>
+          )}
+
+          <button onClick={() => setSpend(initSpend())}
+            style={{ marginTop:12, padding:"6px 14px", fontSize:11, color:"#6B7F90",
+              background:"transparent", border:"1px solid #CBD5E1", borderRadius:6,
+              cursor:"pointer", fontFamily:"inherit" }}>
+            Reset to prevailing baseline
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
 function ResultPanel({ result, lang }) {
   const [unit, setUnit] = useState("monthly");
   const s = UI[lang] || UI.en;
@@ -464,6 +793,13 @@ function ResultPanel({ result, lang }) {
         </div>
       )}
 
+      {/* Maslow tier priority visualization */}
+      {result.maslowCoverage && (
+        <TierPriorityViz
+          coverage={result.maslowCoverage}
+          fmt={fmt} SYM={SYM} toUnit={toUnit} ul={ul} lang={lang} />
+      )}
+
       {/* Wage comparison — macro overview */}
       <div style={{ background:"#fff", border:"1px solid rgba(15,35,54,0.1)", borderRadius:14, padding:"20px 24px" }}>
         <div style={{ fontWeight:600, fontSize:14, color:"#0F2336", marginBottom:4 }}>{s.wageComp}</div>
@@ -473,6 +809,9 @@ function ResultPanel({ result, lang }) {
 
       {/* Spending story — unified breakdown */}
       <SpendingStory result={result} fmt={fmt} SYM={SYM} toUnit={toUnit} ul={ul} lang={lang} />
+
+      {/* Actual spending editor */}
+      <ActualSpendingEditor result={result} fmt={fmt} SYM={SYM} toUnit={toUnit} ul={ul} lang={lang} />
 
       {/* Code on Wages notes */}
       {(result.wages.isPieceRate || result.wages.ctcDistortionRisk || result.wages.overtimeRisk) && (
