@@ -166,17 +166,15 @@ function ResultPanel({ result, lang }) {
             <p style={{ fontSize:12, color:"#6B7F90", lineHeight:1.6 }}>{result.verdict.policy}</p>
             {informalityNote}
           </div>
-          <div style={{ textAlign:"right", flexShrink:0 }}>
-            <div style={{ fontSize:11, color:"#6B7F90", marginBottom:2 }}>{s.modelConf}</div>
-            <div style={{ fontSize:20, fontWeight:600, color:ht.text }}>{Math.round(result.verdict.confidence*100)}%</div>
-            {result.dataCoverage && (
-              <div style={{ marginTop:6, fontSize:10, fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase", padding:"2px 8px", borderRadius:8,
+          {result.dataCoverage && (
+            <div style={{ textAlign:"right", flexShrink:0 }}>
+              <div style={{ fontSize:10, fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase", padding:"3px 10px", borderRadius:8,
                 background:result.dataCoverage.level==="none"?"#FEF2F0":result.dataCoverage.level==="low"?"#FFF8EC":result.dataCoverage.level==="high"?"#F0F9F6":"#EEF3F8",
                 color:result.dataCoverage.level==="none"?"#B33A2A":result.dataCoverage.level==="low"?"#8A5600":result.dataCoverage.level==="high"?"#0A5C4D":"#0F2336" }}>
                 {result.dataCoverage.level==="none"?s.noData:result.dataCoverage.level==="low"?s.lowData:result.dataCoverage.level==="high"?s.goodData:s.modData}
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
         <div style={{ marginTop:16, paddingTop:14, borderTop:`1px solid ${ht.border}30`, display:"flex", gap:6, flexWrap:"wrap", alignItems:"center" }}>
           <span style={{ fontSize:11, color:"#6B7F90", marginRight:4 }}>{s.priorityOrder}</span>
