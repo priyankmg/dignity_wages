@@ -138,12 +138,6 @@ function ResultPanel({ result, lang }) {
   const uf = (m) => `${SYM}${fmt(toUnit(m))}${ul}`;
   const dwiVal = uf(result.dwi.monthly);
 
-  const pyramidInterpText = result.lifestyle.score < 4
-    ? tl(lang,'pyramidInterp_low').replace('{score}', result.lifestyle.score.toFixed(1)).replace('{pct}', result.maslowTierShares.Physiological)
-    : result.lifestyle.score >= 7
-    ? tl(lang,'pyramidInterp_high').replace('{score}', result.lifestyle.score.toFixed(1)).replace('{pct}', result.maslowTierShares.Esteem)
-    : tl(lang,'pyramidInterp_mid').replace('{score}', result.lifestyle.score.toFixed(1)).replace('{pct}', result.maslowTierShares.Safety);
-
   const opFloor = tier===2 ? s.opFloor2 : tier===4 ? s.opFloor4 : s.opFloor13;
   const informalityNote = result.wages.informality === null
     ? <p style={{fontSize:12,color:"#6B7F90",marginTop:6,fontStyle:"italic"}}>{s.informalityNA}</p>
@@ -336,10 +330,6 @@ function ResultPanel({ result, lang }) {
               <MaslowCoverage coverage={result.maslowCoverage} fmt={fmt} sym={SYM} lang={lang} />
             </div>
           )}
-          <div style={{ marginTop:16, padding:"12px 16px", background:"#F7F9FB", borderRadius:10 }}>
-            <div style={{ fontSize:12, color:"#6B7F90", marginBottom:6 }}>{tl(lang,'pyramidInterp')}</div>
-            <div style={{ fontSize:12, color:"#0F2336", lineHeight:1.6 }}>{pyramidInterpText}</div>
-          </div>
         </div>
       </div>
 
