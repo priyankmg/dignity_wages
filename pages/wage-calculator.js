@@ -120,6 +120,198 @@ function WageComparison({ wages, dwi, toUnit, unitLabel, lang }) {
   );
 }
 
+function SpendingStory({ result, fmt, SYM, toUnit, ul, lang }) {
+  const [view, setView] = useState('split');
+
+  const pct    = cat => result.spendingShares?.[cat] || 0;
+  const dlcAmt = cat => Math.round(pct(cat) / 100 * result.dwi.monthly);
+  const p50Amt = cat => Math.round(pct(cat) / 100 * result.wages.realWageP50);
+  const gapAmt = cat => Math.max(0, dlcAmt(cat) - p50Amt(cat));
+
+  const tierPct = tier =>
+    CATEGORY_ORDER.filter(c => CATEGORY_TIER[c] === tier).reduce((s, c) => s + pct(c), 0);
+
+  const tiers = [...TIER_ORDER, 'Resilience'];
+  const tierSummary = tiers
+    .map(t => ({ tier: t, pct: Math.round(tierPct(t)), color: MASLOW_COLORS[t] || '#6B7F90' }))
+    .filter(t => t.pct > 0);
+
+  const maxDLC    = Math.max(...CATEGORY_ORDER.map(c => dlcAmt(c)));
+  const uf        = m => `${SYM}${fmt(toUnit(m))}${ul}`;
+  const totalGap  = Math.max(0, result.dwi.monthly - result.wages.realWageP50);
+
+  const catList = view === 'gap'
+    ? [...CATEGORY_ORDER].filter(c => gapAmt(c) > 0).sort((a, b) => gapAmt(b) - gapAmt(a))
+    : CATEGORY_ORDER;
+
+  const views = [
+    { key:'split',   label: tl(lang, 'spend_split')   || '% Split' },
+    { key:'compare', label: tl(lang, 'spend_compare') || 'DLC vs Actual' },
+    { key:'gap',     label: tl(lang, 'spend_gap')     || 'Gap' },
+  ];
+
+  return (
+    <div style={{ background:"#fff", border:"1px solid rgba(15,35,54,0.1)", borderRadius:14, padding:"20px 24px", marginTop:20 }}>
+      <div style={{ marginBottom:16 }}>
+        <div style={{ fontWeight:600, fontSize:14, color:"#0F2336", marginBottom:2 }}>
+          {tl(lang,'spend_heading') || 'Spending breakdown'}
+        </div>
+        <div style={{ fontSize:12, color:"#6B7F90" }}>
+          {tl(lang,'spend_sub') || 'Allocation across needs — and what prevailing wages can actually cover'}
+        </div>
+      </div>
+
+      {/* Tier-level stacked bar */}
+      <div style={{ marginBottom:20 }}>
+        <div style={{ display:"flex", height:14, borderRadius:7, overflow:"hidden", gap:1 }}>
+          {tierSummary.map(t => (
+            <div key={t.tier} style={{ flex:t.pct, background:t.color, minWidth:4 }}
+              title={`${tl(lang,'tier_'+t.tier)}: ${t.pct}%`} />
+          ))}
+        </div>
+        <div style={{ display:"flex", flexWrap:"wrap", gap:"4px 14px", marginTop:8 }}>
+          {tierSummary.map(t => (
+            <div key={t.tier} style={{ display:"flex", alignItems:"center", gap:5 }}>
+              <span style={{ width:8, height:8, background:t.color, borderRadius:2, flexShrink:0, display:"block" }} />
+              <span style={{ fontSize:11, color:"#4A6178" }}>{tl(lang,'tier_'+t.tier)} · {t.pct}%</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Toggle buttons */}
+      <div style={{ display:"flex", gap:4, marginBottom:18, background:"#F7F9FB", borderRadius:8, padding:3 }}>
+        {views.map(opt => (
+          <button key={opt.key} onClick={() => setView(opt.key)}
+            style={{ flex:1, padding:"6px 10px", borderRadius:6, border:"none", fontSize:12,
+              fontWeight:view===opt.key?600:400,
+              background:view===opt.key?"#fff":"transparent",
+              color:view===opt.key?"#0F2336":"#6B7F90",
+              cursor:"pointer",
+              boxShadow:view===opt.key?"0 1px 3px rgba(0,0,0,0.08)":"none",
+              transition:"all 0.15s", fontFamily:"inherit" }}>
+            {opt.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Legend for compare view */}
+      {view === 'compare' && (
+        <div style={{ display:"flex", gap:16, marginBottom:12, flexWrap:"wrap" }}>
+          <div style={{ display:"flex", alignItems:"center", gap:5 }}>
+            <span style={{ width:14, height:4, background:"#0E7C69", borderRadius:2, display:"block" }} />
+            <span style={{ fontSize:11, color:"#4A6178" }}>{tl(lang,'spend_needed')||'Needed (DLC)'}</span>
+          </div>
+          <div style={{ display:"flex", alignItems:"center", gap:5 }}>
+            <span style={{ width:14, height:4, background:"#9BA8B5", borderRadius:2, display:"block" }} />
+            <span style={{ fontSize:11, color:"#4A6178" }}>{tl(lang,'spend_actual')||'Actual at P50'}</span>
+          </div>
+          {totalGap > 0 && (
+            <div style={{ display:"flex", alignItems:"center", gap:5 }}>
+              <span style={{ fontSize:11, fontWeight:700, color:"#B33A2A" }}>◄</span>
+              <span style={{ fontSize:11, color:"#B33A2A" }}>{tl(lang,'spend_gap_label')||'Gap'}</span>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Category rows */}
+      <div>
+        {catList.map((cat, i) => {
+          const curTier    = CATEGORY_TIER[cat];
+          const showTierLbl = view !== 'gap' && (i === 0 || CATEGORY_TIER[catList[i-1]] !== curTier);
+          const color      = MASLOW_COLORS[curTier] || '#6B7F90';
+          const catPct     = pct(cat);
+          if (catPct === 0) return null;
+          const gap = gapAmt(cat);
+          if (view === 'gap' && gap === 0) return null;
+
+          return (
+            <div key={cat}>
+              {showTierLbl && (
+                <div style={{ fontSize:10, fontWeight:600, color, textTransform:"uppercase",
+                  letterSpacing:"0.06em", marginTop:i===0?0:14, marginBottom:5,
+                  borderLeft:`2px solid ${color}`, paddingLeft:7 }}>
+                  {tl(lang,'tier_'+curTier)}
+                </div>
+              )}
+
+              <div style={{ display:"flex", alignItems:view==='compare'?"flex-start":"center",
+                gap:8, marginBottom:view==='compare'?8:5 }}>
+                <div style={{ fontSize:11, color:"#4A6178", width:90, flexShrink:0, lineHeight:1.3, paddingTop:view==='compare'?2:0 }}>
+                  {tl(lang,'cat_'+cat)}
+                </div>
+
+                {/* % Split view */}
+                {view === 'split' && (
+                  <>
+                    <div style={{ flex:1, height:7, background:"#EEF3F8", borderRadius:4, overflow:"hidden" }}>
+                      <div style={{ height:"100%", width:`${catPct}%`, background:color, borderRadius:4, transition:"width 0.5s ease" }} />
+                    </div>
+                    <div style={{ fontSize:11, fontWeight:500, color:"#0F2336", width:30, textAlign:"right" }}>{catPct}%</div>
+                    <div style={{ fontSize:10, color:"#9BA8B5", width:52, textAlign:"right" }}>{uf(dlcAmt(cat))}</div>
+                  </>
+                )}
+
+                {/* DLC vs Actual view */}
+                {view === 'compare' && (
+                  <>
+                    <div style={{ flex:1 }}>
+                      <div style={{ display:"flex", alignItems:"center", gap:6, marginBottom:3 }}>
+                        <div style={{ flex:1, height:6, background:"#EEF3F8", borderRadius:3, overflow:"hidden" }}>
+                          <div style={{ height:"100%", width:`${maxDLC>0?(dlcAmt(cat)/maxDLC)*100:0}%`, background:color, borderRadius:3, transition:"width 0.5s ease" }} />
+                        </div>
+                        <div style={{ fontSize:10, fontWeight:600, color, width:52, textAlign:"right", flexShrink:0 }}>{uf(dlcAmt(cat))}</div>
+                      </div>
+                      <div style={{ display:"flex", alignItems:"center", gap:6 }}>
+                        <div style={{ flex:1, height:6, background:"#EEF3F8", borderRadius:3, overflow:"hidden" }}>
+                          <div style={{ height:"100%", width:`${maxDLC>0?(p50Amt(cat)/maxDLC)*100:0}%`, background:"#9BA8B5", borderRadius:3, transition:"width 0.5s ease" }} />
+                        </div>
+                        <div style={{ fontSize:10, color:"#6B7F90", width:52, textAlign:"right", flexShrink:0 }}>{uf(p50Amt(cat))}</div>
+                      </div>
+                    </div>
+                    {gap > 0 && (
+                      <div style={{ fontSize:10, fontWeight:700, color:"#B33A2A", width:48, textAlign:"right", flexShrink:0 }}>−{uf(gap)}</div>
+                    )}
+                  </>
+                )}
+
+                {/* Gap view */}
+                {view === 'gap' && (
+                  <>
+                    <div style={{ flex:1, height:7, background:"#FEF0EF", borderRadius:4, overflow:"hidden" }}>
+                      <div style={{ height:"100%", width:`${(gap/dlcAmt(cat))*100}%`, background:"#B33A2A", borderRadius:4, transition:"width 0.5s ease" }} />
+                    </div>
+                    <div style={{ fontSize:11, fontWeight:600, color:"#B33A2A", width:52, textAlign:"right" }}>−{uf(gap)}</div>
+                  </>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Total gap callout */}
+      {(view === 'compare' || view === 'gap') && totalGap > 0 && (
+        <div style={{ marginTop:16, padding:"10px 16px", background:"#FEF2F0", borderRadius:8,
+          display:"flex", justifyContent:"space-between", alignItems:"center",
+          borderLeft:"3px solid #B33A2A" }}>
+          <span style={{ fontSize:12, color:"#8A2010" }}>{tl(lang,'spend_total_gap')||'Total monthly shortfall at prevailing wage (P50)'}</span>
+          <span style={{ fontSize:14, fontWeight:700, color:"#B33A2A" }}>−{uf(totalGap)}</span>
+        </div>
+      )}
+
+      {/* No gap message */}
+      {view === 'gap' && totalGap <= 0 && (
+        <div style={{ marginTop:12, padding:"12px 16px", background:"#F0F9F6", borderRadius:8,
+          fontSize:12, color:"#0A5C4D" }}>
+          {tl(lang,'spend_no_gap')||'Prevailing wages meet or exceed the DLC — no spending gap.'}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ResultPanel({ result, lang }) {
   const [unit, setUnit] = useState("monthly");
   const s = UI[lang] || UI.en;
@@ -260,96 +452,15 @@ function ResultPanel({ result, lang }) {
         </div>
       )}
 
-      {/* Detail panels */}
-      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:20 }} className="detail-grid">
-        {/* Cost breakdown */}
-        <div style={{ background:"#fff", border:"1px solid rgba(15,35,54,0.1)", borderRadius:14, padding:"20px 24px" }}>
-          <div style={{ fontWeight:600, fontSize:14, color:"#0F2336", marginBottom:4 }}>{s.costBreakdown}</div>
-          <div style={{ fontSize:12, color:"#6B7F90", marginBottom:16 }}>{costSub}</div>
-          {CATEGORY_ORDER.filter(key => result.costBasket[key] > 0).map(key => {
-            const meta = CATEGORY_META[key];
-            const tierKey = CATEGORY_TIER[key];
-            return (
-              <CostBar
-                key={key}
-                label={tl(lang, 'cat_' + key)}
-                icon={meta.icon}
-                value={toUnit(result.costBasket[key])}
-                total={toUnit(result.costBasket.totalWithBuffer)}
-                maslow={tl(lang, 'tier_' + tierKey)}
-              />
-            );
-          })}
-          <div style={{ marginTop:12, paddingTop:12, borderTop:"1px solid rgba(15,35,54,0.1)", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-            <span style={{ fontSize:13, color:"#4A6178" }}>{s.basketTotal}</span>
-            <span style={{ fontSize:15, fontWeight:700, color:"#0F2336" }}>{uf(result.costBasket.totalWithBuffer)}</span>
-          </div>
-        </div>
-
-        {/* Spending breakdown by tier (pyramid SVG removed per UX decision — stays on methodology page) */}
-        <div style={{ background:"#fff", border:"1px solid rgba(15,35,54,0.1)", borderRadius:14, padding:"20px 24px" }}>
-          <div style={{ fontWeight:600, fontSize:14, color:"#0F2336", marginBottom:4 }}>{tl(lang, 'pyramidTitle')}</div>
-          <div style={{ fontSize:12, color:"#6B7F90", marginBottom:16 }}>
-            {tl(lang, 'spendingBy')} · {result.lifestyle.tier} {tl(lang, 'pyramidSubWorker')}
-          </div>
-
-          {/* Category bars only (no SVG pyramid) */}
-          <div style={{ display:"flex", flexDirection:"column", gap:0 }}>
-            {CATEGORY_ORDER.map((cat, i) => {
-              const share = result.spendingShares?.[cat] || 0;
-              const prevTier = i > 0 ? CATEGORY_TIER[CATEGORY_ORDER[i-1]] : null;
-              const curTier = CATEGORY_TIER[cat];
-              const showLbl = curTier !== prevTier;
-              const color = MASLOW_COLORS[curTier] || '#6B7F90';
-              const maxShare = Math.max(...CATEGORY_ORDER.map(c => result.spendingShares?.[c] || 0));
-              return (
-                <div key={cat}>
-                  {showLbl && (
-                    <div style={{ fontSize:10, fontWeight:500, color, textTransform:"uppercase", letterSpacing:"0.06em", marginTop:i===0?0:8, marginBottom:4, borderLeft:`2px solid ${color}`, paddingLeft:6 }}>
-                      {tl(lang, 'tier_' + curTier)}
-                    </div>
-                  )}
-                  <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:5 }}>
-                    <div style={{ fontSize:11, color:"#6B7F90", width:76, flexShrink:0 }}>{tl(lang, 'cat_' + cat)}</div>
-                    <div style={{ flex:1, height:6, background:"#EEF3F8", borderRadius:3, overflow:"hidden" }}>
-                      <div style={{ height:"100%", width:maxShare>0?`${(share/maxShare)*100}%`:"0%", background:color, borderRadius:3, transition:"width 0.6s ease" }} />
-                    </div>
-                    <div style={{ fontSize:11, fontWeight:500, color:"#0F2336", width:34, textAlign:"right" }}>{share}%</div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {result.maslowCoverage && (
-            <div style={{ marginTop:20, paddingTop:18, borderTop:"1px solid rgba(15,35,54,0.1)" }}>
-              <div style={{ fontWeight:600, fontSize:14, color:"#0F2336", marginBottom:4 }}>{tl(lang,'mc_whatCovered')}</div>
-              <div style={{ fontSize:12, color:"#6B7F90", marginBottom:16 }}>{tl(lang,'mc_coveredSub')}</div>
-              <MaslowCoverage coverage={result.maslowCoverage} fmt={fmt} sym={SYM} lang={lang} />
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Wage comparison */}
-      <div style={{ background:"#fff", border:"1px solid rgba(15,35,54,0.1)", borderRadius:14, padding:"20px 24px", marginTop:20 }}>
+      {/* Wage comparison — macro overview */}
+      <div style={{ background:"#fff", border:"1px solid rgba(15,35,54,0.1)", borderRadius:14, padding:"20px 24px" }}>
         <div style={{ fontWeight:600, fontSize:14, color:"#0F2336", marginBottom:4 }}>{s.wageComp}</div>
         <div style={{ fontSize:12, color:"#6B7F90", marginBottom:16 }}>{wageCompSub}</div>
         <WageComparison wages={result.wages} dwi={result.dwi} toUnit={toUnit} unitLabel={ul} lang={lang} />
-        <div style={{ marginTop:16, display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:10 }}>
-          {[
-            { label:s.ratioLabel,  val:`${result.wages.ratio.toFixed(2)}×`,             sub:s.ratioSub  },
-            { label:s.bufferLabel, val:uf(result.costBasket.totalWithBuffer),            sub:s.bufferSub },
-            { label:s.dwiLabel,    val:dwiVal,                                           sub:s.dwiSub2   },
-          ].map(c => (
-            <div key={c.label} style={{ padding:"10px 12px", background:"#F7F9FB", borderRadius:8 }}>
-              <div style={{ fontSize:11, color:"#6B7F90" }}>{c.label}</div>
-              <div style={{ fontSize:18, fontWeight:600, color:"#0F2336" }}>{c.val}</div>
-              <div style={{ fontSize:11, color:"#6B7F90" }}>{c.sub}</div>
-            </div>
-          ))}
-        </div>
       </div>
+
+      {/* Spending story — unified breakdown */}
+      <SpendingStory result={result} fmt={fmt} SYM={SYM} toUnit={toUnit} ul={ul} lang={lang} />
 
       {/* Code on Wages notes */}
       {(result.wages.isPieceRate || result.wages.ctcDistortionRisk || result.wages.overtimeRisk) && (
