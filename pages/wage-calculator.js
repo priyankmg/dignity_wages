@@ -148,7 +148,6 @@ function IncomeAnalysisPanel({ result, fmt, SYM, toUnit, ul, lang }) {
   const [userAlloc, setUserAlloc]   = useState({});
   const [loansStr, setLoansStr]     = useState('0');
   const [allocView, setAllocView]   = useState('benchmark');
-  const hasDistributed              = useRef(false);
 
   const toMonthly = (str, unit) => {
     const n = Number(str) || 0;
@@ -167,12 +166,9 @@ function IncomeAnalysisPanel({ result, fmt, SYM, toUnit, ul, lang }) {
     setUserAlloc(s);
   };
 
-  // Auto-distribute once when income first becomes nonzero
+  // Auto-redistribute whenever income changes
   useEffect(() => {
-    if (userMonthly > 0 && !hasDistributed.current) {
-      hasDistributed.current = true;
-      redistribute(userMonthly);
-    }
+    if (userMonthly > 0) redistribute(userMonthly);
   }, [userMonthly]); // eslint-disable-line
 
   const loans      = Number(loansStr) || 0;
@@ -193,6 +189,7 @@ function IncomeAnalysisPanel({ result, fmt, SYM, toUnit, ul, lang }) {
   };
   const userPx = percentileOf(userMonthly);
 
+  // Include "Your income" in the list so sorting places it beside its natural Px neighbours
   const benchmarks = [
     { key:'user',  label:'Your income', val:userMonthly,                     color:'#2563EB', bold:true },
     { key:'dlc',   label:'DLC',         val:result.dwi.monthly,              color:'#0F2336' },
@@ -200,7 +197,7 @@ function IncomeAnalysisPanel({ result, fmt, SYM, toUnit, ul, lang }) {
     { key:'p25',   label:'P25',         val:result.wages.realWageP25,        color:'#C4CEDE' },
     { key:'p50',   label:'P50',         val:result.wages.realWageP50,        color:'#9BA8B5' },
     { key:'p75',   label:'P75',         val:result.wages.realWageP75,        color:'#6B7F90' },
-  ].filter(b => b.val > 0);
+  ].filter(b => b.val > 0).sort((a, b) => b.val - a.val);
   const maxBench    = Math.max(...benchmarks.map(b => b.val), 1);
   const maxCatScale = Math.max(...catList.map(c => Math.max(dlcAmt(c), userAmt(c))), 1);
 
