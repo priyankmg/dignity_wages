@@ -1,5 +1,6 @@
 // pages/about.js
 import Head from "next/head";
+import Link from "next/link";
 import SiteNav from "../components/SiteNav";
 import { useLanguage } from "../components/LanguageProvider";
 import { tl } from "../lib/i18n";
@@ -55,10 +56,18 @@ export default function About() {
                 : "Work in the human rights space reveals a quiet imbalance: most companies spend millions of dollars every year monitoring working conditions in their supply chains, yet there is rarely an equivalent conversation about pricing and wages. Many commit additional funds to improve worker conditions — and still the ground reality does not change. Workers remain at the mercy of small and micro-industry employers; without a voice or a means to push back, it is an uphill battle."}
             </p>
 
-            <p style={{ fontSize:15, color:"#1A3A5C", lineHeight:1.95, marginBottom:0 }}>
+            <p style={{ fontSize:15, color:"#1A3A5C", lineHeight:1.95, marginBottom:24 }}>
               {hi
                 ? "DI का विचार वेतन तक सीमित न रहकर जीवन की लागत को देखने के एक वैकल्पिक दृष्टिकोण के रूप में रखा गया — ताकि यह आंकड़ा उन लोगों तक पहुंचे जिन्हें इसकी सबसे अधिक आवश्यकता है। यह कोई लाभ-कमाई वाली पहल नहीं है — यह एक सार्वजनिक उपकरण है, जिसका उद्देश्य उन लोगों की मदद करना है जिन्हें इसकी ज़रूरत है।"
                 : "DI was conceived as an alternate lens for evaluating the cost of living — not wages alone — so that the number becomes visible to the people who need it most. This is not a profit-making initiative; it is a public tool intended to help those who need it."}
+            </p>
+
+            <p style={{ fontSize:15, color:"#1A3A5C", lineHeight:1.95, margin:0 }}>
+              {hi ? "यदि आप और जानना चाहते हैं, " : "If you wish to learn more, "}
+              <Link href="/contact" style={{ color:"#1A4F7A", fontWeight:600, textDecoration:"underline", textUnderlineOffset:2 }}>
+                {hi ? "हमसे संपर्क करें" : "contact us"}
+              </Link>
+              {hi ? "।" : "."}
             </p>
           </div>
         </div>
