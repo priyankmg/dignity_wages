@@ -45,7 +45,7 @@ function UserCard({ icon, title, desc }) {
   return (
     <div style={{
       background: "#fff", border: "1px solid rgba(15,35,54,0.1)", borderRadius: 14,
-      padding: "22px 20px", display: "flex", gap: 14, alignItems: "flex-start"
+      padding: "20px 24px", display: "flex", gap: 18, alignItems: "flex-start"
     }}>
       <div style={{
         width: 44, height: 44, borderRadius: 12, background: "#F0F4F8",
@@ -242,7 +242,7 @@ export default function HomePage() {
             {tl(lang,'home_whoP')}
           </p>
 
-          <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(280px,1fr))", gap:16 }}>
+          <div style={{ display:"flex", flexDirection:"column", gap:12 }}>
             <UserCard icon="👷" title={tl(lang,'home_who_u1t')} desc={tl(lang,'home_who_u1d')} />
             <UserCard icon="🏢" title={tl(lang,'home_who_u2t')} desc={tl(lang,'home_who_u2d')} />
             <UserCard icon="🏛️" title={tl(lang,'home_who_u3t')} desc={tl(lang,'home_who_u3d')} />
