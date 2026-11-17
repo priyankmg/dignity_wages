@@ -2,6 +2,7 @@
 import Head from "next/head";
 import SiteNav from "../components/SiteNav";
 import { useLanguage } from "../components/LanguageProvider";
+import { tl } from "../lib/i18n";
 import SiteFooter from "../components/SiteFooter";
 
 const GLOBAL_STYLE = `
@@ -13,16 +14,14 @@ const GLOBAL_STYLE = `
 `;
 
 export default function WhyItMatters() {
-  const { lang, setLang } = useLanguage();
+  const { lang } = useLanguage();
   const hi = lang === "hi";
 
   return (
     <>
       <Head>
-        <title>{hi ? "यह क्यों मायने रखता है — गरिमा सूचकांक" : "Why It Matters — Dignity Index"}</title>
-        <meta name="description" content={hi
-          ? "जो वेतन अंतर दिखता नहीं, उसे बंद नहीं किया जा सकता। भारत के श्रमिकों के लिए जीवित वेतन डेटा तक पहुंच क्यों मायने रखती है।"
-          : "The wage gap you cannot see is the one you cannot close. Why access to living wage data matters for India's workers."} />
+        <title>{tl(lang, 'wim_pageTitle')}</title>
+        <meta name="description" content={tl(lang, 'wim_heroDesc')} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
       <style>{GLOBAL_STYLE}</style>
@@ -33,17 +32,13 @@ export default function WhyItMatters() {
       <div style={{ background:"#0A3D2E", color:"#fff", padding:"36px 0 32px" }}>
         <div className="container">
           <div style={{ fontSize:11, letterSpacing:"0.12em", textTransform:"uppercase", background:"rgba(91,184,160,0.2)", display:"inline-block", padding:"3px 10px", borderRadius:20, color:"#5BB8A0", marginBottom:12 }}>
-            {hi ? "यह क्यों मायने रखता है" : "Why It Matters"}
+            {tl(lang, 'wim_heroLabel')}
           </div>
           <h1 style={{ fontFamily:"'DM Serif Display',serif", fontSize:"clamp(24px,5vw,40px)", lineHeight:1.2, marginBottom:12, fontWeight:400, maxWidth:640 }}>
-            {hi
-              ? "जो खाई दिखती नहीं, वो बंद नहीं होती"
-              : "The wage gap you cannot see is the one you cannot close"}
+            {tl(lang, 'wim_heroH1')}
           </h1>
           <p style={{ fontSize:14, color:"rgba(255,255,255,0.7)", lineHeight:1.7, maxWidth:520, margin:0 }}>
-            {hi
-              ? "भारत के अनौपचारिक श्रमिकों के लिए गरिमा, अनुपालन और जानकारी तक पहुंच पर।"
-              : "On dignity, compliance, and access to information for India's informal workers."}
+            {tl(lang, 'wim_heroDesc')}
           </p>
         </div>
       </div>
@@ -66,7 +61,7 @@ export default function WhyItMatters() {
             </p>
 
             <h2 style={{ fontFamily:"'DM Serif Display',serif", fontSize:24, color:"#0F2336", margin:"40px 0 16px", fontWeight:400 }}>
-              {hi ? "ढांचे मौजूद हैं। अंतर बना रहता है।" : "The frameworks exist. The gap persists."}
+              {tl(lang, 'wim_h2_1')}
             </h2>
 
             <p style={{ fontSize:15, color:"#1A3A5C", lineHeight:1.95, marginBottom:20 }}>
@@ -88,7 +83,7 @@ export default function WhyItMatters() {
             </p>
 
             <h2 style={{ fontFamily:"'DM Serif Display',serif", fontSize:24, color:"#0F2336", margin:"40px 0 16px", fontWeight:400 }}>
-              {hi ? "अनुपालन गरिमा के समान नहीं है।" : "Compliance is not the same as dignity."}
+              {tl(lang, 'wim_h2_2')}
             </h2>
 
             <p style={{ fontSize:15, color:"#1A3A5C", lineHeight:1.95, marginBottom:20 }}>
@@ -110,7 +105,7 @@ export default function WhyItMatters() {
             </p>
 
             <h2 style={{ fontFamily:"'DM Serif Display',serif", fontSize:24, color:"#0F2336", margin:"40px 0 16px", fontWeight:400 }}>
-              {hi ? "सप्लाई चेन को वार्षिक ऑडिट से अधिक की जरूरत है।" : "Supply chains need more than annual audits."}
+              {tl(lang, 'wim_h2_3')}
             </h2>
 
             <p style={{ fontSize:15, color:"#1A3A5C", lineHeight:1.95, marginBottom:20 }}>
@@ -126,7 +121,7 @@ export default function WhyItMatters() {
             </p>
 
             <h2 style={{ fontFamily:"'DM Serif Display',serif", fontSize:24, color:"#0F2336", margin:"40px 0 16px", fontWeight:400 }}>
-              {hi ? "हम इसके बारे में क्या कर रहे हैं।" : "What we are doing about it."}
+              {tl(lang, 'wim_h2_4')}
             </h2>
 
             <p style={{ fontSize:15, color:"#1A3A5C", lineHeight:1.95, marginBottom:20 }}>

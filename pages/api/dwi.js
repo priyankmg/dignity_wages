@@ -15,6 +15,10 @@
 import { resolveWageFloor } from '../../lib/wageFloor';
 import { buildConfidence } from '../../lib/confidenceSummary';
 import { computeSpendingShares, computeTierCoverage } from '../../lib/maslowTiers';
+import {
+  CITY_COSTS, CITY_PARENT, CITY_TIER_UNITY, COST_CATS, pickCostCats,
+  resolveLocationBasket,
+} from '../../lib/cityCosts';
 
 // ── In-memory cache ───────────────────────────────────────────────────────────
 // Reduces DB calls on warm serverless instances. TTL: 1 hour.
@@ -153,7 +157,8 @@ function resolveAsuse(nicCode, state, asuseData) {
   const src = asuseData ?? FB_ASUSE;
   const entry = src[nicCode];
   if (!entry) return null;
-  const stateRow = entry.states?.[state];
+  const parent = CITY_PARENT[state] || state;
+  const stateRow = entry.states?.[state] || entry.states?.[parent];
   if (stateRow) {
     return { gva: stateRow.gva, workers: Math.max(1, stateRow.workers), coverage_tier: 'asuse_state_match', data_source: 'ASUSE 2023-24' };
   }
@@ -206,6 +211,7 @@ const IND_NIC = {
 
 const FB_TIERS = {
   metro: { food:1.00, energy:0.95, housing:1.00, healthcare:1.00, transport:1.00, social:1.00, leisure:1.00 },
+  city:  { food:1.00, energy:1.00, housing:1.00, healthcare:1.00, transport:1.00, social:1.00, leisure:1.00 },
   tier1: { food:0.82, energy:0.90, housing:0.65, healthcare:0.80, transport:0.85, social:0.80, leisure:0.75 },
   tier2: { food:0.68, energy:0.85, housing:0.48, healthcare:0.65, transport:0.75, social:0.65, leisure:0.55 },
   tier3: { food:0.55, energy:0.80, housing:0.35, healthcare:0.52, transport:0.65, social:0.55, leisure:0.38 },
@@ -218,6 +224,30 @@ const FB_REGIONS = {
   // Karnataka (May 2026) now holds the highest unskilled minimum at ₹23,376/mo.
   IN: {
     Delhi:            { minWage:19846, tier:'metro', costIdx:1.00, currency:'INR' }, // Oct 2025
+    // City baskets (lib/cityCosts.js): costIdx 1.00 — basket is already city-priced.
+    Mumbai:           { minWage:13921, tier:'city',  costIdx:1.00, currency:'INR' }, // MH Zone I
+    Bangalore:        { minWage:23376, tier:'city',  costIdx:1.00, currency:'INR' }, // KA Zone I
+    Kolkata:          { minWage:10383, tier:'city',  costIdx:1.00, currency:'INR' }, // WB Zone A
+    Chennai:          { minWage:13500, tier:'city',  costIdx:1.00, currency:'INR' }, // TN
+    Chandigarh:       { minWage:14562, tier:'city',  costIdx:1.00, currency:'INR' }, // UT Oct 2025
+    Pune:             { minWage:13921, tier:'city',  costIdx:1.00, currency:'INR' }, // MH Zone I
+    Patna:            { minWage:11336, tier:'city',  costIdx:1.00, currency:'INR' }, // BR
+    Hyderabad:        { minWage:16000, tier:'city',  costIdx:1.00, currency:'INR' }, // TS Zone I
+    Kanpur:           { minWage:11314, tier:'city',  costIdx:1.00, currency:'INR' }, // UP
+    Jaipur:           { minWage:12350, tier:'city',  costIdx:1.00, currency:'INR' }, // RJ
+    Lucknow:          { minWage:11314, tier:'city',  costIdx:1.00, currency:'INR' }, // UP capital
+    Ahmedabad:        { minWage:13076, tier:'city',  costIdx:1.00, currency:'INR' }, // GJ proxy for Gandhinagar
+    Bhopal:           { minWage:12425, tier:'city',  costIdx:1.00, currency:'INR' }, // MP
+    Bhubaneswar:      { minWage:12272, tier:'city',  costIdx:1.00, currency:'INR' }, // OD
+    Guwahati:         { minWage:10354, tier:'city',  costIdx:1.00, currency:'INR' }, // AS
+    Thiruvananthapuram:{ minWage:14500, tier:'city',  costIdx:1.00, currency:'INR' }, // KL
+    Dehradun:         { minWage:13057, tier:'city',  costIdx:1.00, currency:'INR' }, // UK
+    Raipur:           { minWage:11176, tier:'city',  costIdx:1.00, currency:'INR' }, // CG
+    Ranchi:           { minWage:13050, tier:'city',  costIdx:1.00, currency:'INR' }, // JH
+    Srinagar:         { minWage:8086,  tier:'city',  costIdx:1.00, currency:'INR' }, // JK
+    Nagpur:           { minWage:13921, tier:'city',  costIdx:1.00, currency:'INR' }, // MH
+    Kochi:            { minWage:14500, tier:'city',  costIdx:1.00, currency:'INR' }, // KL
+    Gurgaon:          { minWage:14000, tier:'city',  costIdx:1.00, currency:'INR' }, // HR / NCR
     Maharashtra:      { minWage:13921, tier:'metro', costIdx:0.97, currency:'INR' }, // Jan 2026 Zone I
     Karnataka:        { minWage:23376, tier:'metro', costIdx:0.96, currency:'INR' }, // May 2026 Zone I
     Tamil_Nadu:       { minWage:13500, tier:'metro', costIdx:0.88, currency:'INR' }, // Apr 2026
@@ -250,7 +280,6 @@ const FB_REGIONS = {
     Jammu_Kashmir:    { minWage:8086,  tier:'tier2', costIdx:0.66, currency:'INR' }, // Oct 2022
     Ladakh:           { minWage:8086,  tier:'tier3', costIdx:0.60, currency:'INR' }, // Oct 2022
     Puducherry:       { minWage:11000, tier:'tier1', costIdx:0.80, currency:'INR' }, // unchanged
-    Chandigarh:       { minWage:14562, tier:'metro', costIdx:0.92, currency:'INR' }, // Oct 2025
     Andaman_Nicobar:  { minWage:16952, tier:'tier1', costIdx:0.82, currency:'INR' }, // Jan 2026
     // Rural sub-tiers for high-population agricultural states
     // costIdx reflects rural cost levels — approx 0.38–0.50 of metro Delhi
@@ -1732,11 +1761,24 @@ const COVERAGE_MATRIX = {
 
 const COVERAGE_FACTOR = { high:1.0, medium:0.75, low:0.35, none:0.15 };
 
+function capCoverageByCityConfidence(level, region) {
+  const conf = resolveLocationBasket(region)?.confidence || CITY_COSTS[region]?.confidence;
+  if (conf === 'low' && (level === 'high' || level === 'medium')) return 'low';
+  if (conf === 'medium' && level === 'high') return 'medium';
+  return level;
+}
+
 function getDataCoverage(industry, region) {
   const ind = COVERAGE_MATRIX[industry];
-  if (!ind) return 'medium';
-  if (ind[region] !== undefined) return ind[region];
-  return ind.default ?? 'medium';
+  if (!ind) return capCoverageByCityConfidence('medium', region);
+  let level;
+  if (ind[region] !== undefined) level = ind[region];
+  else {
+    const parent = CITY_PARENT[region];
+    if (parent && ind[parent] !== undefined) level = ind[parent];
+    else level = ind.default ?? 'medium';
+  }
+  return capCoverageByCityConfidence(level, region);
 }
 
 // ── Industry classification flags ────────────────────────────────────────────
@@ -1794,7 +1836,8 @@ function assignVerdict(ratio, lifestyle) {
 function computeDWI({ country, industry, region, familySize, employmentType = 'wage_employed', indData, regData, baseCosts, tierMults, asuseData }) {
   const ind  = indData?.[country]?.[industry];
   const reg  = regData?.[country]?.[region];
-  const base = baseCosts?.[country];
+  const cityBasket = country === 'IN' ? resolveLocationBasket(region) : null;
+  const base = cityBasket ? pickCostCats(cityBasket) : baseCosts?.[country];
   if (!ind || !reg || !base) return null;
 
   const isOwnAccount = employmentType === 'own_account_household';
@@ -1809,7 +1852,24 @@ function computeDWI({ country, industry, region, familySize, employmentType = 'w
     effectiveMin,
     wageFloorSource,
   } = resolveWageFloor({ country, industry, region, regionMin });
-  const tierM        = tierMults[tier] ?? tierMults.tier1;
+  // Location baskets are already priced — do not re-apply state costIdx or
+  // metro/tier multipliers (that would double-scale). Prevailing wages still
+  // use the parent-state wageIdx so P50 does not jump to the Delhi baseline.
+  const locIdx       = cityBasket ? 1 : costIdx;
+  const wageIdx      = cityBasket?.wageIdx ?? costIdx;
+  const ancillaryIdx = cityBasket?.ancillaryIdx ?? costIdx;
+  const tierM        = cityBasket ? CITY_TIER_UNITY : (tierMults[tier] ?? tierMults.tier1);
+  const costBasketSource = cityBasket
+    ? (cityBasket.sourceMeta || {
+        type: cityBasket.source,
+        city: region,
+        capital: cityBasket.capital,
+        kmFromCapital: cityBasket.kmFromCapital,
+        asOf: cityBasket.asOf,
+        confidence: cityBasket.confidence,
+        note: 'Location-priced dignity basket. Not Anker/NSS line items.',
+      })
+    : { type: 'national_base', country };
 
   // ── Family size adjustments (shared by both employment paths) ─────────────
   const fs = Math.min(familySize, 6);
@@ -1819,16 +1879,19 @@ function computeDWI({ country, industry, region, familySize, employmentType = 'w
 
   const hasChildren = fs >= 3;
   const childcareMonthly = (ls >= 6 && hasChildren)
-    ? Math.round(2500 * costIdx * (ls - 4) / 6)
+    ? Math.round(2500 * ancillaryIdx * (ls - 4) / 6)
     : (ls >= 4 && hasChildren)
-    ? Math.round(800 * costIdx)
+    ? Math.round(800 * ancillaryIdx)
     : 0;
-  const mobileMonthly = Math.round(250 * costIdx * (0.8 + 0.04 * fs));
+  const mobileMonthly = Math.round(250 * ancillaryIdx * (0.8 + 0.04 * fs));
 
   let totalRaw = 0;
   const costs = {};
-  for (const [cat, baseVal] of Object.entries(base)) {
-    let v = baseVal * costIdx * (tierM[cat] ?? 0.8) * lsMult(ls, cat);
+  const cats = country === 'IN' ? COST_CATS : Object.keys(base);
+  for (const cat of cats) {
+    const baseVal = base[cat];
+    if (baseVal == null) continue;
+    let v = baseVal * locIdx * (tierM[cat] ?? 0.8) * lsMult(ls, cat);
     if (cat === 'food')    v *= foodAdj;
     if (cat === 'social')  v *= socialAdj;
     if (cat === 'housing') v *= housingAdj;
@@ -1898,14 +1961,15 @@ function computeDWI({ country, industry, region, familySize, employmentType = 'w
       lifestyle:      { score:ls, tier:ls>=8?'Luxury':ls>=6?'Upper-Middle':ls>=4?'Middle':'Basic' },
       householdNorm:  { workersPerHousehold: asuseWorkers, familySize, note: `Total household basket divided by ${asuseWorkers} average enterprise workers (ASUSE). Earner normalization for wage workers not applied.` },
       costBasket:     { ...costs, totalWithBuffer: costWithBuffer },
+      costBasketSource,
       spendingShares,
       maslowTierShares,
       maslowCoverage,
       wages: {
         effectiveMinWage:   effectiveMin,
-        realWageP25:        Math.round(p25 * costIdx),  // wage-path signals kept for reference
+        realWageP25:        Math.round(p25 * wageIdx),  // wage-path signals kept for reference
         realWageP50:        Math.round(realWage),        // repurposed: household GVA per worker
-        realWageP75:        Math.round(p75 * costIdx),
+        realWageP75:        Math.round(p75 * wageIdx),
         ratio:              +ratio.toFixed(3),
         informality:        null,                        // not applicable for self-employed
         informality_note:   'not_applicable_self_employed',
@@ -1931,7 +1995,7 @@ function computeDWI({ country, industry, region, familySize, employmentType = 'w
 
   // ── Standard wage-employed path (unchanged) ───────────────────────────────
   const workersPerHousehold = ls >= 6 ? 1.5 : ls >= 4 ? 1.2 : 1.0;
-  const realWage     = p50 * costIdx;
+  const realWage     = p50 * wageIdx;
   const costWithBuffer = Math.round((totalRaw * 1.15) / workersPerHousehold);
   const ratio          = realWage / costWithBuffer;
   const { verdict, scale } = assignVerdict(ratio, ls);
@@ -1978,14 +2042,15 @@ function computeDWI({ country, industry, region, familySize, employmentType = 'w
     lifestyle: { score:ls, tier:ls>=8?'Luxury':ls>=6?'Upper-Middle':ls>=4?'Middle':'Basic' },
     householdNorm: { workersPerHousehold, familySize, note: `Total household basket divided by ${workersPerHousehold} estimated earner${workersPerHousehold!==1?'s':''} per household` },
     costBasket: { ...costs, totalWithBuffer:costWithBuffer },
+    costBasketSource,
     spendingShares,        // category % of total pre-buffer basket
     maslowTierShares,      // tier % of total (Physiological, Safety, Belonging, Esteem)
     maslowCoverage,        // which tiers the prevailing wage actually funds
     wages: {
       effectiveMinWage: effectiveMin,
-      realWageP25:      Math.round(p25 * costIdx),
+      realWageP25:      Math.round(p25 * wageIdx),
       realWageP50:      Math.round(realWage),
-      realWageP75:      Math.round(p75 * costIdx),
+      realWageP75:      Math.round(p75 * wageIdx),
       ratio:            +ratio.toFixed(3),
       informality,
       wagesBelowLegal:  realWage < effectiveMin,

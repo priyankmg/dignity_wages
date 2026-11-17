@@ -334,6 +334,21 @@ INSERT INTO dwi_regions (country, region_id, region_label, tier, min_wage_monthl
   ('IN','Jharkhand',        'Jharkhand',          'tier2', 13050, 0.60, 'INR', '2025-10-01', 'Jharkhand Govt Oct 2025; India Briefing/Simpliance'),
   ('IN','Bihar',            'Bihar',              'tier3', 11336, 0.52, 'INR', '2026-04-01', 'Bihar Govt Apr 2026; India Briefing/Simpliance');
 
+-- City-level cost baskets. cost_index = 1.00 because the Maslow lumps are
+-- already city-priced (Delhi basket × Numbeo Nov 2026 ratios). Statutory
+-- min wage is inherited from the parent state/UT Zone A / metro schedule.
+INSERT INTO dwi_regions (country, region_id, region_label, tier, min_wage_monthly, cost_index, currency, effective_date, source) VALUES
+  ('IN','Mumbai',     'Mumbai',     'city', 13921, 1.00, 'INR', '2026-11-01', 'Numbeo COL Nov 2026 scaled from Delhi; MH Zone I min wage'),
+  ('IN','Bangalore',  'Bengaluru',  'city', 23376, 1.00, 'INR', '2026-11-01', 'Numbeo COL Nov 2026 scaled from Delhi; KA Zone I min wage'),
+  ('IN','Kolkata',    'Kolkata',    'city', 10383, 1.00, 'INR', '2026-11-01', 'Numbeo COL Nov 2026 scaled from Delhi; WB Zone A min wage'),
+  ('IN','Chennai',    'Chennai',    'city', 13500, 1.00, 'INR', '2026-11-01', 'Numbeo COL Nov 2026 scaled from Delhi; TN min wage'),
+  ('IN','Chandigarh', 'Chandigarh', 'city', 14562, 1.00, 'INR', '2026-11-01', 'Numbeo COL Nov 2026 scaled from Delhi; CH UT min wage Oct 2025'),
+  ('IN','Pune',       'Pune',       'city', 13921, 1.00, 'INR', '2026-11-01', 'Numbeo COL Nov 2026 scaled from Delhi; MH Zone I min wage'),
+  ('IN','Patna',      'Patna',      'city', 11336, 1.00, 'INR', '2026-11-01', 'Numbeo COL Nov 2026 scaled from Delhi; BR min wage — thin Numbeo sample'),
+  ('IN','Hyderabad',  'Hyderabad',  'city', 16000, 1.00, 'INR', '2026-11-01', 'Numbeo COL Nov 2026 scaled from Delhi; TS Zone I min wage'),
+  ('IN','Kanpur',     'Kanpur',     'city', 11314, 1.00, 'INR', '2026-11-01', 'Numbeo COL Nov 2026 scaled from Delhi; UP min wage — thin Numbeo sample'),
+  ('IN','Jaipur',     'Jaipur',     'city', 12350, 1.00, 'INR', '2026-11-01', 'Numbeo COL Nov 2026 scaled from Delhi; RJ min wage');
+
 -- ── Bangladesh regions ────────────────────────────────────────────────────────
 INSERT INTO dwi_regions (country, region_id, region_label, tier, min_wage_monthly, cost_index, currency, source) VALUES
   ('BD','Dhaka',      'Dhaka Division',      'metro', 13625, 1.00, 'BDT', 'Bangladesh Min Wage Board Dec 2023 + 9% Dec 2024'),

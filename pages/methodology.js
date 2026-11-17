@@ -2,6 +2,7 @@
 import Head from "next/head";
 import SiteNav from "../components/SiteNav";
 import { useLanguage } from "../components/LanguageProvider";
+import { tl } from "../lib/i18n";
 import SiteFooter from "../components/SiteFooter";
 
 const GLOBAL_STYLE = `
@@ -13,13 +14,13 @@ const GLOBAL_STYLE = `
 `;
 
 export default function Methodology() {
-  const { lang, setLang } = useLanguage();
+  const { lang } = useLanguage();
 
   return (
     <>
       <Head>
-        <title>Methodology — Dignity Index</title>
-        <meta name="description" content="How the Dignity Index estimates the cost of a dignified life using Maslow's hierarchy of needs." />
+        <title>{tl(lang, 'meth_pageTitle')}</title>
+        <meta name="description" content={tl(lang, 'meth_heroDesc')} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
       <style>{GLOBAL_STYLE}</style>
@@ -30,15 +31,13 @@ export default function Methodology() {
       <div style={{ background:"#0F2336", color:"#fff", padding:"36px 0 32px" }}>
         <div className="container">
           <div style={{ fontSize:11, letterSpacing:"0.12em", textTransform:"uppercase", background:"rgba(255,255,255,0.1)", display:"inline-block", padding:"3px 10px", borderRadius:20, color:"#A8C4D8", marginBottom:12 }}>
-            How It Works
+            {tl(lang, 'meth_heroLabel')}
           </div>
           <h1 style={{ fontFamily:"'DM Serif Display',serif", fontSize:"clamp(26px,5vw,42px)", lineHeight:1.2, marginBottom:12, fontWeight:400 }}>
-            {lang==="hi" ? "पद्धति" : "Methodology"}
+            {tl(lang, 'meth_heroH1')}
           </h1>
           <p style={{ fontSize:14, color:"#A8C4D8", lineHeight:1.7, maxWidth:560, margin:0 }}>
-            {lang==="hi"
-              ? "गरिमा वेतन सूचकांक एक तीन-चरणीय वैज्ञानिक मॉडल है जो प्रति-कर्मचारी टेक-होम वेतन का अनुमान लगाता है।"
-              : "A three-stage scientific model that estimates what a dignified life actually costs starting from human needs, not wages."}
+            {tl(lang, 'meth_heroDesc')}
           </p>
         </div>
       </div>
@@ -83,12 +82,12 @@ export default function Methodology() {
 
             {/* How to interpret */}
             <h2 style={{ fontFamily:"'DM Serif Display',serif", fontSize:26, color:"#0F2336", marginBottom:16, fontWeight:400 }}>
-              {lang==="hi" ? "परिणामों की व्याख्या कैसे करें" : "How to Interpret Results"}
+              {tl(lang, 'meth_h2_interpret')}
             </h2>
             <p style={{ fontSize:14, color:"#4A6178", lineHeight:1.8, marginBottom:16 }}>
               {lang==="hi"
                 ? "प्रत्येक DI परिणाम में पाँच मुख्य आउटपुट हैं: गरिमा वेतन (प्रति-कर्मचारी टेक-होम), कानूनी न्यूनतम वेतन, प्रचलित बाजार वेतन (P25/P50/P75), प्राथमिकता स्तर (1–4), और डेटा कवरेज के अनुसार मॉडल विश्वास स्कोर।"
-                : "Every result shows five outputs: the Dignified Cost of Living (per-earner monthly estimate), the Legal Minimum Wage (statutory floor), the Prevailing Market Wage (P25/P50/P75), a Priority Tier (1–4), and a model confidence score adjusted for data coverage. The household note shows how total family cost is divided by estimated earners to reach the per-person figure."}
+                : "Every result shows five outputs: the Dignified Living Cost (per-earner monthly estimate), the Legal Minimum Wage (statutory floor), the Prevailing Market Wage (P25/P50/P75), a Priority Tier (1–4), and a model confidence score adjusted for data coverage. The household note shows how total family cost is divided by estimated earners to reach the per-person figure."}
             </p>
 
             <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))", gap:12, marginBottom:32 }}>
@@ -117,19 +116,19 @@ export default function Methodology() {
                 </>
               ) : (
                 <>
-                  <strong style={{ color:"#4A6178" }}>Important:</strong> The Dignified Cost of Living is a per-earner, post-tax monthly figure — what one earning member must actually receive to cover the household&apos;s needs at their lifestyle level. It is not a gross CTC. Employers should add ~24% for employer-side PF (12%) and ESIC (3.25%) plus applicable income tax to arrive at the gross CTC.
+                  <strong style={{ color:"#4A6178" }}>Important:</strong> The Dignified Living Cost is a per-earner, post-tax monthly figure — what one earning member must actually receive to cover the household&apos;s needs at their lifestyle level. It is not a gross CTC. Employers should add ~24% for employer-side PF (12%) and ESIC (3.25%) plus applicable income tax to arrive at the gross CTC.
                 </>
               )}
             </div>
 
             {/* Data sources */}
             <h2 style={{ fontFamily:"'DM Serif Display',serif", fontSize:26, color:"#0F2336", marginBottom:16, fontWeight:400 }}>
-              {lang==="hi" ? "डेटा स्रोत" : "Data Sources"}
+              {tl(lang, 'meth_h2_data')}
             </h2>
             <p style={{ fontSize:14, color:"#4A6178", lineHeight:1.8, marginBottom:24 }}>
               {lang==="hi"
-                ? "DI अनुमान श्रम ब्यूरो, ASI, और Numbeo के आधिकारिक डेटा पर आधारित हैं और वैश्विक जीवित वेतन गठबंधन के अंकर पद्धति बेंचमार्क के विरुद्ध मान्य हैं।"
-                : "DI cost baskets are calibrated from authoritative national data sources and validated against the Anker Methodology living wage benchmarks published by the Global Living Wage Coalition. Minimum wage floors are sourced from official government notifications and updated biannually following Central Government VDA revision cycles (April and October)."}
+                ? "DI लागत टोकरी दिल्ली संदर्भ से शुरू होती है। प्रत्येक राज्य की राजधानी न्यूम्बियो कीमतों (नवंबर 2026) से मापी जाती है; राज्य के अन्य स्थान राजधानी से दूरी के आधार पर निकाले जाते हैं। यह सापेक्ष जीवन-लागत स्केलर है — अंकर/NSS पंक्तियाँ नहीं।"
+                : "DI cost baskets start from a Delhi reference. Each Indian state capital (and a few extra cities) is scaled from that basket with Numbeo crowd prices (November 2026). Other locations in the state are then derived from the capital using distance: housing falls faster than food and energy. This is a relative cost-of-living scaler — not Anker Methodology or NSS/rent/tariff line items. Minimum wage floors are sourced from official government notifications and updated biannually following Central Government VDA revision cycles (April and October)."}
             </p>
 
             {[
@@ -138,6 +137,7 @@ export default function Methodology() {
                 { label:"State Government Minimum Wage Notifications 2025–26", desc:"All 28 states + 8 Union Territories, covering industry-specific and area-specific rates.", url:"https://labour.gov.in/wagecell" },
                 { label:"Annual Survey of Industries (ASI) 2022–23", desc:"Industry-level wage distribution data (P25, P50, P75) from Ministry of Statistics.", url:"https://mospi.gov.in/web/mospi/annual-survey-of-industries" },
                 { label:"Code on Wages, 2019", desc:"Statutory framework for minimum wages, overtime, piece-rate floors, and wage definitions.", url:"https://labour.gov.in/sites/default/files/TheCodeonWages2019.pdf" },
+                { label:"Numbeo Cost of Living — India state capitals (Nov 2026)", desc:"Relative scaler for capital-city baskets. Each capital's food, energy, housing, healthcare, transport, social, and leisure lumps are the Delhi dignity basket × that city's Numbeo price ratio. Other locations in the state are derived from the capital with category-specific distance decay (housing falls fastest). Proxies where Numbeo has no capital page: Ahmedabad for Gandhinagar, Hyderabad for Amaravati, Dehradun for Shimla, Guwahati for other North-East capitals. Housing stays a modest dignified unit (~77% of 1BR outside centre). Crowd-sourced; thin samples are flagged. Not Anker or NSS line items.", url:"https://www.numbeo.com/cost-of-living/country_result.jsp?country=India" },
               ]},
               { flag:"🌐", country:"Methodology Reference", sources:[
                 { label:"Anker & Anker (2017) — Living Wages Around the World", desc:"The Global Living Wage Coalition (GLWC) Anker Methodology. The DI is validated against GLWC published benchmarks for India.", url:"https://www.globallivingwage.org/anker-methodology/" },
