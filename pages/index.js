@@ -115,6 +115,32 @@ export default function HomePage() {
         </div>
       </div>
 
+      {/* ── VISION & MISSION ────────────────────────────────────────────────── */}
+      <div style={{ background:"#0F2336", color:"#fff", padding:"64px 0" }}>
+        <div className="container">
+          <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(280px,1fr))", gap:32 }}>
+            <div>
+              <SectionLabel color="#5BB8A0" bg="rgba(91,184,160,0.15)">{tl(lang,'home_visionLabel')}</SectionLabel>
+              <h2 style={{ fontFamily:"'DM Serif Display',serif", fontSize:"clamp(20px,3.5vw,30px)", color:"#fff", marginBottom:16, fontWeight:400, lineHeight:1.3 }}>
+                {tl(lang,'home_visionH2')}
+              </h2>
+              <p style={{ fontSize:15, color:"rgba(255,255,255,0.68)", lineHeight:1.85 }}>
+                {tl(lang,'home_visionP')}
+              </p>
+            </div>
+            <div>
+              <SectionLabel color="#A8C4D8" bg="rgba(168,196,216,0.15)">{tl(lang,'home_missionLabel')}</SectionLabel>
+              <h2 style={{ fontFamily:"'DM Serif Display',serif", fontSize:"clamp(20px,3.5vw,30px)", color:"#fff", marginBottom:16, fontWeight:400, lineHeight:1.3 }}>
+                {tl(lang,'home_missionH2')}
+              </h2>
+              <p style={{ fontSize:15, color:"rgba(255,255,255,0.68)", lineHeight:1.85 }}>
+                {tl(lang,'home_missionP')}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* ── WHAT IS A DIGNITY WAGE ───────────────────────────────────────────── */}
       <div style={{ background:"#fff", padding:"64px 0" }}>
         <div className="container">
@@ -155,8 +181,8 @@ export default function HomePage() {
             {[
               { icon:"⚖️", color:"#1A4F7A", bg:"#EEF6FF", titleKey:"home_wim_c1t", bodyKey:"home_wim_c1b" },
               { icon:"📊", color:"#0E7C69", bg:"#F0F9F6", titleKey:"home_wim_c2t", bodyKey:"home_wim_c2b" },
-              { icon:"🏭", color:"#7B52AB", bg:"#F3EEFF", titleKey:"home_wim_c3t", bodyKey:"home_wim_c3b" },
               { icon:"🗣️", color:"#C47E17", bg:"#FFF8EC", titleKey:"home_wim_c4t", bodyKey:"home_wim_c4b" },
+              { icon:"🏭", color:"#7B52AB", bg:"#F3EEFF", titleKey:"home_wim_c3t", bodyKey:"home_wim_c3b" },
             ].map((card, i) => (
               <div key={i} style={{ background:card.bg, borderRadius:14, padding:"22px 20px", border:`1px solid ${card.color}22` }}>
                 <div style={{ fontSize:24, marginBottom:10 }}>{card.icon}</div>
@@ -185,32 +211,6 @@ export default function HomePage() {
                 {tl(lang,'home_wimReadMore')}
               </button>
             </Link>
-          </div>
-        </div>
-      </div>
-
-      {/* ── VISION & MISSION ────────────────────────────────────────────────── */}
-      <div style={{ background:"#0F2336", color:"#fff", padding:"64px 0" }}>
-        <div className="container">
-          <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(280px,1fr))", gap:32 }}>
-            <div>
-              <SectionLabel color="#5BB8A0" bg="rgba(91,184,160,0.15)">{tl(lang,'home_visionLabel')}</SectionLabel>
-              <h2 style={{ fontFamily:"'DM Serif Display',serif", fontSize:"clamp(20px,3.5vw,30px)", color:"#fff", marginBottom:16, fontWeight:400, lineHeight:1.3 }}>
-                {tl(lang,'home_visionH2')}
-              </h2>
-              <p style={{ fontSize:15, color:"rgba(255,255,255,0.68)", lineHeight:1.85 }}>
-                {tl(lang,'home_visionP')}
-              </p>
-            </div>
-            <div>
-              <SectionLabel color="#A8C4D8" bg="rgba(168,196,216,0.15)">{tl(lang,'home_missionLabel')}</SectionLabel>
-              <h2 style={{ fontFamily:"'DM Serif Display',serif", fontSize:"clamp(20px,3.5vw,30px)", color:"#fff", marginBottom:16, fontWeight:400, lineHeight:1.3 }}>
-                {tl(lang,'home_missionH2')}
-              </h2>
-              <p style={{ fontSize:15, color:"rgba(255,255,255,0.68)", lineHeight:1.85 }}>
-                {tl(lang,'home_missionP')}
-              </p>
-            </div>
           </div>
         </div>
       </div>
