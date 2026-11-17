@@ -1150,7 +1150,8 @@ function _unused_ActualSpendingEditor({ result, fmt, SYM, toUnit, ul, lang }) {
 }
 
 function ResultPanel({ result, lang }) {
-  const [unit, setUnit] = useState("monthly");
+  const [unit, setUnit]           = useState("monthly");
+  const [tierOpen, setTierOpen]   = useState(false);
   const s = UI[lang] || UI.en;
   const isOA = result.employmentType === 'own_account_household';
   const tier = getHierarchyTier(result);
@@ -1218,6 +1219,37 @@ function ResultPanel({ result, lang }) {
             </div>
           ))}
         </div>
+
+        {/* Dignity Tier — collapsible sub-section */}
+        {result.maslowCoverage && (
+          <div style={{ marginTop:14, paddingTop:14, borderTop:`1px solid ${ht.border}30` }}>
+            <button
+              onClick={() => setTierOpen(o => !o)}
+              style={{ width:"100%", display:"flex", justifyContent:"space-between",
+                alignItems:"center", background:"transparent", border:"none",
+                cursor:"pointer", padding:0, fontFamily:"inherit" }}>
+              <div style={{ display:"flex", alignItems:"center", gap:8 }}>
+                <span style={{ fontSize:11, fontWeight:700, letterSpacing:"0.08em",
+                  textTransform:"uppercase", color:ht.text }}>
+                  Dignity Tier
+                </span>
+                <span style={{ fontSize:11, color:ht.text, opacity:0.6 }}>
+                  · Understanding priority tiers
+                </span>
+              </div>
+              <span style={{ fontSize:13, color:ht.text, opacity:0.7,
+                transform: tierOpen ? "rotate(180deg)" : "none",
+                transition:"transform 0.2s" }}>▾</span>
+            </button>
+            {tierOpen && (
+              <div style={{ marginTop:16 }}>
+                <TierPriorityViz
+                  coverage={result.maslowCoverage}
+                  fmt={fmt} SYM={SYM} toUnit={toUnit} ul={ul} lang={lang} />
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* ASUSE context banner — own-account only */}
@@ -1287,13 +1319,6 @@ function ResultPanel({ result, lang }) {
             {s.t3_prevailing} (<strong>{uf(result.wages.realWageP50)}</strong>) {s.t3_fall_below} (<strong>{uf(result.costBasket.totalWithBuffer)}</strong>). {s.t3_cant_meet}
           </div>
         </div>
-      )}
-
-      {/* Maslow tier priority visualization */}
-      {result.maslowCoverage && (
-        <TierPriorityViz
-          coverage={result.maslowCoverage}
-          fmt={fmt} SYM={SYM} toUnit={toUnit} ul={ul} lang={lang} />
       )}
 
       {/* Wage comparison — macro overview */}
