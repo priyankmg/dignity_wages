@@ -95,42 +95,31 @@ function CostBar({ label, icon, value, total, maslow }) {
 
 function WageComparison({ wages, dwi, toUnit, unitLabel, lang }) {
   const lbl = unitLabel || "/mo";
-  const max = Math.max(wages.realWageP75, dwi.monthly) * 1.1;
   const tf = toUnit || (v => v);
-  const needBars = [
+  const bars = [
     { label:tl(lang,'wc_dwiNeed'),  value:dwi.monthly,            color:"#0F2336", note: dwi.monthly === wages.effectiveMinWage ? '= legal min' : null },
     { label:tl(lang,'wc_minWage'),  value:wages.effectiveMinWage, color:"#1A4F7A" },
-  ];
-  const prevBars = [
     { label:tl(lang,'wc_p25'),      value:wages.realWageP25,      color:"#C47E17" },
     { label:tl(lang,'wc_p50'),      value:wages.realWageP50,      color:"#0E7C69" },
     { label:tl(lang,'wc_p75'),      value:wages.realWageP75,      color:"#7B52AB" },
-  ];
-  const renderBar = b => (
-    <div key={b.label} style={{ marginBottom:10 }}>
-      <div style={{ display:"flex", justifyContent:"space-between", fontSize:12, marginBottom:3 }}>
-        <span style={{ color:"#4A6178" }}>
-          {b.label}
-          {b.note && <span style={{ fontSize:10, color:"#9BA8B5", marginLeft:6 }}>({b.note})</span>}
-        </span>
-        <span style={{ fontWeight:500, color:"#0F2336" }}>{SYM}{fmt(tf(b.value))}{lbl}</span>
-      </div>
-      <div style={{ height:10, background:"#EEF3F8", borderRadius:5, overflow:"hidden" }}>
-        <div style={{ height:"100%", width:`${(b.value/max)*100}%`, background:b.color, borderRadius:5, transition:"width 0.8s ease" }} />
-      </div>
-    </div>
-  );
+  ].filter(b => b.value > 0).sort((a, b) => b.value - a.value);
+  const max = Math.max(...bars.map(b => b.value), 1) * 1.1;
   return (
     <div style={{ marginTop:8 }}>
-      {needBars.map(renderBar)}
-      <div style={{ margin:"14px 0 10px", display:"flex", alignItems:"center", gap:8 }}>
-        <span style={{ fontSize:10, fontWeight:600, color:"#9BA8B5", textTransform:"uppercase", letterSpacing:"0.06em", whiteSpace:"nowrap" }}>
-          Prevailing wages (P25 · P50 · P75)
-        </span>
-        <div style={{ flex:1, height:1, background:"#EEF3F8" }} />
-        <span style={{ fontSize:10, color:"#9BA8B5", whiteSpace:"nowrap" }}>market percentiles</span>
-      </div>
-      {prevBars.map(renderBar)}
+      {bars.map(b => (
+        <div key={b.label} style={{ marginBottom:10 }}>
+          <div style={{ display:"flex", justifyContent:"space-between", fontSize:12, marginBottom:3 }}>
+            <span style={{ color:"#4A6178" }}>
+              {b.label}
+              {b.note && <span style={{ fontSize:10, color:"#9BA8B5", marginLeft:6 }}>({b.note})</span>}
+            </span>
+            <span style={{ fontWeight:500, color:"#0F2336" }}>{SYM}{fmt(tf(b.value))}{lbl}</span>
+          </div>
+          <div style={{ height:10, background:"#EEF3F8", borderRadius:5, overflow:"hidden" }}>
+            <div style={{ height:"100%", width:`${(b.value/max)*100}%`, background:b.color, borderRadius:5, transition:"width 0.8s ease" }} />
+          </div>
+        </div>
+      ))}
       {dwi.monthly === wages.effectiveMinWage && (
         <div style={{ marginTop:12, padding:"8px 12px", background:"#EEF3F8", borderRadius:6, fontSize:11, color:"#4A6178" }}>
           DLC equals the legal minimum here because the computed needs-based cost falls below the statutory wage floor — the law already mandates more.
