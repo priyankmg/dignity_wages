@@ -179,17 +179,31 @@ export default function HomePage() {
             {tl(lang,'home_wimP')}
           </p>
 
-          <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(280px,1fr))", gap:20 }}>
+          <div style={{ display:"flex", flexDirection:"column", gap:12 }}>
             {[
               { icon:"⚖️", color:"#1A4F7A", bg:"#EEF6FF", titleKey:"home_wim_c1t", bodyKey:"home_wim_c1b" },
               { icon:"📊", color:"#0E7C69", bg:"#F0F9F6", titleKey:"home_wim_c2t", bodyKey:"home_wim_c2b" },
               { icon:"🗣️", color:"#C47E17", bg:"#FFF8EC", titleKey:"home_wim_c4t", bodyKey:"home_wim_c4b" },
               { icon:"🏭", color:"#7B52AB", bg:"#F3EEFF", titleKey:"home_wim_c3t", bodyKey:"home_wim_c3b" },
             ].map((card, i) => (
-              <div key={i} style={{ background:card.bg, borderRadius:14, padding:"22px 20px", border:`1px solid ${card.color}22` }}>
-                <div style={{ fontSize:24, marginBottom:10 }}>{card.icon}</div>
-                <div style={{ fontSize:14, fontWeight:600, color:"#0F2336", marginBottom:8 }}>{tl(lang, card.titleKey)}</div>
-                <div style={{ fontSize:13, color:"#4A6178", lineHeight:1.7 }}>{tl(lang, card.bodyKey)}</div>
+              <div key={i} style={{
+                background:card.bg, borderRadius:14, padding:"20px 24px",
+                border:`1px solid ${card.color}22`,
+                display:"flex", alignItems:"flex-start", gap:18
+              }}>
+                <div style={{
+                  width:44, height:44, borderRadius:12, background:"#fff",
+                  display:"flex", alignItems:"center", justifyContent:"center",
+                  fontSize:22, flexShrink:0
+                }}>{card.icon}</div>
+                <div>
+                  <div style={{ fontSize:15, fontWeight:600, color:"#0F2336", marginBottom:6 }}>
+                    {tl(lang, card.titleKey)}
+                  </div>
+                  <div style={{ fontSize:14, color:"#4A6178", lineHeight:1.7 }}>
+                    {tl(lang, card.bodyKey)}
+                  </div>
+                </div>
               </div>
             ))}
           </div>
