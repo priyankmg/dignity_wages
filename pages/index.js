@@ -95,8 +95,6 @@ export default function HomePage() {
         <div style={{ position:"absolute", bottom:-40, left:-60, width:300, height:300, background:"radial-gradient(circle, rgba(26,79,122,0.2) 0%, transparent 70%)", borderRadius:"50%", pointerEvents:"none" }} />
 
         <div className="container" style={{ position:"relative", zIndex:1 }}>
-          <SectionLabel>{tl(lang,'home_heroLabel')}</SectionLabel>
-
           <h1 style={{ fontFamily:"'DM Serif Display',serif", fontSize:"clamp(28px,6vw,54px)", lineHeight:1.15, fontWeight:400, marginBottom:20, maxWidth:700 }}>
             {tl(lang,'home_heroH1')}
           </h1>

@@ -16,7 +16,6 @@ export default function SiteFooter({ lang = "en" }) {
             {tl(lang, "footer_link")}
           </Link>
         </div>
-        <div style={{ fontSize: 11, color: "#9BA8B5" }}>🇮🇳 {tl(lang, "footer_country")}</div>
       </div>
     </div>
   );

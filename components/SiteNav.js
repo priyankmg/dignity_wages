@@ -122,7 +122,7 @@ export function BurgerDrawer({ open, onClose, lang, setLang }) {
         {/* Footer */}
         <div style={{ padding:"12px 22px", borderTop:"1px solid rgba(15,35,54,0.08)", background:"#F7F9FB" }}>
           <div style={{ fontSize:10, color:"#9BA8B5", lineHeight:1.6 }}>
-            Dignity Index · 🇮🇳 India
+            Dignity Index
           </div>
         </div>
       </div>
