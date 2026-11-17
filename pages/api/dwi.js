@@ -17,6 +17,7 @@ import { buildConfidence } from '../../lib/confidenceSummary';
 import { computeSpendingShares, computeTierCoverage } from '../../lib/maslowTiers';
 import {
   CITY_COSTS, CITY_PARENT, CITY_TIER_UNITY, COST_CATS, pickCostCats,
+  resolveLocationBasket,
 } from '../../lib/cityCosts';
 
 // ── In-memory cache ───────────────────────────────────────────────────────────
@@ -234,6 +235,19 @@ const FB_REGIONS = {
     Hyderabad:        { minWage:16000, tier:'city',  costIdx:1.00, currency:'INR' }, // TS Zone I
     Kanpur:           { minWage:11314, tier:'city',  costIdx:1.00, currency:'INR' }, // UP
     Jaipur:           { minWage:12350, tier:'city',  costIdx:1.00, currency:'INR' }, // RJ
+    Lucknow:          { minWage:11314, tier:'city',  costIdx:1.00, currency:'INR' }, // UP capital
+    Ahmedabad:        { minWage:13076, tier:'city',  costIdx:1.00, currency:'INR' }, // GJ proxy for Gandhinagar
+    Bhopal:           { minWage:12425, tier:'city',  costIdx:1.00, currency:'INR' }, // MP
+    Bhubaneswar:      { minWage:12272, tier:'city',  costIdx:1.00, currency:'INR' }, // OD
+    Guwahati:         { minWage:10354, tier:'city',  costIdx:1.00, currency:'INR' }, // AS
+    Thiruvananthapuram:{ minWage:14500, tier:'city',  costIdx:1.00, currency:'INR' }, // KL
+    Dehradun:         { minWage:13057, tier:'city',  costIdx:1.00, currency:'INR' }, // UK
+    Raipur:           { minWage:11176, tier:'city',  costIdx:1.00, currency:'INR' }, // CG
+    Ranchi:           { minWage:13050, tier:'city',  costIdx:1.00, currency:'INR' }, // JH
+    Srinagar:         { minWage:8086,  tier:'city',  costIdx:1.00, currency:'INR' }, // JK
+    Nagpur:           { minWage:13921, tier:'city',  costIdx:1.00, currency:'INR' }, // MH
+    Kochi:            { minWage:14500, tier:'city',  costIdx:1.00, currency:'INR' }, // KL
+    Gurgaon:          { minWage:14000, tier:'city',  costIdx:1.00, currency:'INR' }, // HR / NCR
     Maharashtra:      { minWage:13921, tier:'metro', costIdx:0.97, currency:'INR' }, // Jan 2026 Zone I
     Karnataka:        { minWage:23376, tier:'metro', costIdx:0.96, currency:'INR' }, // May 2026 Zone I
     Tamil_Nadu:       { minWage:13500, tier:'metro', costIdx:0.88, currency:'INR' }, // Apr 2026
@@ -1748,7 +1762,7 @@ const COVERAGE_MATRIX = {
 const COVERAGE_FACTOR = { high:1.0, medium:0.75, low:0.35, none:0.15 };
 
 function capCoverageByCityConfidence(level, region) {
-  const conf = CITY_COSTS[region]?.confidence;
+  const conf = resolveLocationBasket(region)?.confidence || CITY_COSTS[region]?.confidence;
   if (conf === 'low' && (level === 'high' || level === 'medium')) return 'low';
   if (conf === 'medium' && level === 'high') return 'medium';
   return level;
@@ -1822,7 +1836,7 @@ function assignVerdict(ratio, lifestyle) {
 function computeDWI({ country, industry, region, familySize, employmentType = 'wage_employed', indData, regData, baseCosts, tierMults, asuseData }) {
   const ind  = indData?.[country]?.[industry];
   const reg  = regData?.[country]?.[region];
-  const cityBasket = country === 'IN' ? CITY_COSTS[region] : null;
+  const cityBasket = country === 'IN' ? resolveLocationBasket(region) : null;
   const base = cityBasket ? pickCostCats(cityBasket) : baseCosts?.[country];
   if (!ind || !reg || !base) return null;
 
@@ -1838,21 +1852,23 @@ function computeDWI({ country, industry, region, familySize, employmentType = 'w
     effectiveMin,
     wageFloorSource,
   } = resolveWageFloor({ country, industry, region, regionMin });
-  // City baskets are already location-priced — do not re-apply state costIdx
-  // or metro/tier multipliers (that would double-scale). Prevailing wages still
+  // Location baskets are already priced — do not re-apply state costIdx or
+  // metro/tier multipliers (that would double-scale). Prevailing wages still
   // use the parent-state wageIdx so P50 does not jump to the Delhi baseline.
   const locIdx       = cityBasket ? 1 : costIdx;
   const wageIdx      = cityBasket?.wageIdx ?? costIdx;
   const ancillaryIdx = cityBasket?.ancillaryIdx ?? costIdx;
   const tierM        = cityBasket ? CITY_TIER_UNITY : (tierMults[tier] ?? tierMults.tier1);
   const costBasketSource = cityBasket
-    ? {
-        type: 'city_numbeo_scaled',
+    ? (cityBasket.sourceMeta || {
+        type: cityBasket.source,
         city: region,
+        capital: cityBasket.capital,
+        kmFromCapital: cityBasket.kmFromCapital,
         asOf: cityBasket.asOf,
         confidence: cityBasket.confidence,
-        note: 'Scaled from the Delhi dignity basket using Numbeo crowd prices. Not Anker/NSS line items.',
-      }
+        note: 'Location-priced dignity basket. Not Anker/NSS line items.',
+      })
     : { type: 'national_base', country };
 
   // ── Family size adjustments (shared by both employment paths) ─────────────

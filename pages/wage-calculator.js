@@ -55,7 +55,7 @@ const IND_NAMES = {
 };
 
 const REG_NAMES = {
-  hi: { Delhi:"दिल्ली",Mumbai:"मुंबई",Bangalore:"बेंगलुरु",Kolkata:"कोलकाता",Chennai:"चेन्नई",Chandigarh:"चंडीगढ़",Pune:"पुणे",Patna:"पटना",Hyderabad:"हैदराबाद",Kanpur:"कानपुर",Jaipur:"जयपुर",Maharashtra:"महाराष्ट्र",Karnataka:"कर्नाटक",Tamil_Nadu:"तमिल नाडु",Telangana:"तेलंगाना",Gujarat:"गुजरात",Haryana:"हरियाणा",Punjab:"पंजाब",Kerala:"केरल",Andhra_Pradesh:"आंध्र प्रदेश",West_Bengal:"पश्चिम बंगाल",Rajasthan:"राजस्थान",Uttar_Pradesh:"उत्तर प्रदेश",Madhya_Pradesh:"मध्य प्रदेश",Bihar:"बिहार",Odisha:"ओडिशा",Assam:"असम",Jharkhand:"झारखंड",Chhattisgarh:"छत्तीसगढ़",Uttarakhand:"उत्तराखंड",Goa:"गोवा",Himachal_Pradesh:"हिमाचल प्रदेश",Tripura:"त्रिपुरा",Meghalaya:"मेघालय",Manipur:"मणिपुर",Nagaland:"नागालैंड",Mizoram:"मिज़ोरम",Arunachal_Pradesh:"अरुणाचल प्रदेश",Sikkim:"सिक्किम",Jammu_Kashmir:"जम्मू और कश्मीर",Ladakh:"लद्दाख",Puducherry:"पुडुचेरी",Rural_UP:"ग्रामीण उत्तर प्रदेश",Rural_Bihar:"ग्रामीण बिहार",Rural_Rajasthan:"ग्रामीण राजस्थान",Rural_MP:"ग्रामीण मध्य प्रदेश",Rural_Odisha:"ग्रामीण ओडिशा",Rural_Assam:"ग्रामीण असम",Rural_WB:"ग्रामीण पश्चिम बंगाल",Rural_Jharkhand:"ग्रामीण झारखंड" },
+  hi: { Delhi:"दिल्ली",Mumbai:"मुंबई",Bangalore:"बेंगलुरु",Kolkata:"कोलकाता",Chennai:"चेन्नई",Chandigarh:"चंडीगढ़",Pune:"पुणे",Patna:"पटना",Hyderabad:"हैदराबाद",Kanpur:"कानपुर",Jaipur:"जयपुर",Lucknow:"लखनऊ",Ahmedabad:"अहमदाबाद",Bhopal:"भोपाल",Bhubaneswar:"भुवनेश्वर",Guwahati:"गुवाहाटी",Thiruvananthapuram:"तिरुवनंतपुरम",Dehradun:"देहरादून",Raipur:"रायपुर",Ranchi:"रांची",Srinagar:"श्रीनगर",Nagpur:"नागपुर",Kochi:"कोच्चि",Gurgaon:"गुरुग्राम",Maharashtra:"महाराष्ट्र",Karnataka:"कर्नाटक",Tamil_Nadu:"तमिल नाडु",Telangana:"तेलंगाना",Gujarat:"गुजरात",Haryana:"हरियाणा",Punjab:"पंजाब",Kerala:"केरल",Andhra_Pradesh:"आंध्र प्रदेश",West_Bengal:"पश्चिम बंगाल",Rajasthan:"राजस्थान",Uttar_Pradesh:"उत्तर प्रदेश",Madhya_Pradesh:"मध्य प्रदेश",Bihar:"बिहार",Odisha:"ओडिशा",Assam:"असम",Jharkhand:"झारखंड",Chhattisgarh:"छत्तीसगढ़",Uttarakhand:"उत्तराखंड",Goa:"गोवा",Himachal_Pradesh:"हिमाचल प्रदेश",Tripura:"त्रिपुरा",Meghalaya:"मेघालय",Manipur:"मणिपुर",Nagaland:"नागालैंड",Mizoram:"मिज़ोरम",Arunachal_Pradesh:"अरुणाचल प्रदेश",Sikkim:"सिक्किम",Jammu_Kashmir:"जम्मू और कश्मीर",Ladakh:"लद्दाख",Puducherry:"पुडुचेरी",Rural_UP:"ग्रामीण उत्तर प्रदेश",Rural_Bihar:"ग्रामीण बिहार",Rural_Rajasthan:"ग्रामीण राजस्थान",Rural_MP:"ग्रामीण मध्य प्रदेश",Rural_Odisha:"ग्रामीण ओडिशा",Rural_Assam:"ग्रामीण असम",Rural_WB:"ग्रामीण पश्चिम बंगाल",Rural_Jharkhand:"ग्रामीण झारखंड" },
 };
 
 function indName(val, lang) { return (IND_NAMES[lang] || {})[val] || null; }
@@ -1184,11 +1184,9 @@ function ResultPanel({ result, lang }) {
             </div>
             <p style={{ fontSize:13, color:ht.text, lineHeight:1.7, marginBottom:6 }}>{ht.description}</p>
             <p style={{ fontSize:12, color:"#6B7F90", lineHeight:1.6 }}>{result.verdict.policy}</p>
-            {result.costBasketSource?.type === 'city_numbeo_scaled' && (
+            {(result.costBasketSource?.type === 'city_numbeo_scaled' || result.costBasketSource?.type === 'derived_from_capital') && (
               <p style={{ fontSize:11, color:"#6B7F90", lineHeight:1.5, marginTop:6 }}>
-                {lang === 'hi'
-                  ? `${result.costBasketSource.city} की लागत टोकरी दिल्ली से न्यूम्बियो (${result.costBasketSource.asOf}) कीमतों से मापी गई है — अंकर/NSS पंक्तियाँ नहीं।`
-                  : `${result.costBasketSource.city} cost basket scaled from Delhi using Numbeo ${result.costBasketSource.asOf} prices — crowd-sourced, not Anker/NSS line items.`}
+                {result.costBasketSource.note}
               </p>
             )}
             {informalityNote}
