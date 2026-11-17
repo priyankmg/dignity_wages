@@ -1220,36 +1220,89 @@ function ResultPanel({ result, lang }) {
           ))}
         </div>
 
-        {/* Dignity Tier — collapsible sub-section */}
-        {result.maslowCoverage && (
-          <div style={{ marginTop:14, paddingTop:14, borderTop:`1px solid ${ht.border}30` }}>
-            <button
-              onClick={() => setTierOpen(o => !o)}
-              style={{ width:"100%", display:"flex", justifyContent:"space-between",
-                alignItems:"center", background:"transparent", border:"none",
-                cursor:"pointer", padding:0, fontFamily:"inherit" }}>
-              <div style={{ display:"flex", alignItems:"center", gap:8 }}>
-                <span style={{ fontSize:11, fontWeight:700, letterSpacing:"0.08em",
-                  textTransform:"uppercase", color:ht.text }}>
-                  Dignity Tier
-                </span>
-                <span style={{ fontSize:11, color:ht.text, opacity:0.6 }}>
-                  · Understanding priority tiers
-                </span>
+        {/* Dignity Tier — collapsible sub-section (Priority Tier Guide) */}
+        <div style={{ marginTop:14, paddingTop:14, borderTop:`1px solid ${ht.border}30` }}>
+          <button
+            onClick={() => setTierOpen(o => !o)}
+            style={{ width:"100%", display:"flex", justifyContent:"space-between",
+              alignItems:"center", background:"transparent", border:"none",
+              cursor:"pointer", padding:0, fontFamily:"inherit" }}>
+            <div style={{ display:"flex", alignItems:"center", gap:8 }}>
+              <span style={{ fontSize:11, fontWeight:700, letterSpacing:"0.08em",
+                textTransform:"uppercase", color:ht.text }}>
+                Dignity Tier
+              </span>
+              <span style={{ fontSize:11, color:ht.text, opacity:0.6 }}>
+                · Understanding priority tiers
+              </span>
+            </div>
+            <span style={{ fontSize:13, color:ht.text, opacity:0.7,
+              transform: tierOpen ? "rotate(180deg)" : "none",
+              transition:"transform 0.2s" }}>▾</span>
+          </button>
+          {tierOpen && (
+            <div style={{ marginTop:16, marginLeft:-24, marginRight:-24,
+              borderTop:`1px solid ${ht.border}20` }}>
+              <div className="tier-grid" style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:0 }}>
+                {[1,2,3,4].map((num, idx) => {
+                  const st = HIERARCHY_TIER_STYLE[num];
+                  return (
+                    <div key={num} style={{ borderTop:`3px solid ${st.border}`,
+                      borderRight:idx<3?"1px solid rgba(15,35,54,0.08)":"none",
+                      padding:"16px 14px", background:st.bg }}>
+                      <div style={{ display:"flex", alignItems:"center", gap:7, marginBottom:9 }}>
+                        <div style={{ width:26, height:26, borderRadius:"50%", background:st.badge,
+                          color:"#fff", display:"flex", alignItems:"center",
+                          justifyContent:"center", fontSize:12, fontWeight:700, flexShrink:0 }}>{num}</div>
+                        <div style={{ fontSize:11, fontWeight:600, color:st.text,
+                          textTransform:"uppercase", letterSpacing:"0.06em" }}>
+                          {tl(lang,`tier${num}_short`)}
+                        </div>
+                      </div>
+                      <div style={{ fontSize:12, fontWeight:500, color:st.text, marginBottom:5 }}>
+                        {tl(lang,`tier${num}_headline`)}
+                      </div>
+                      <div style={{ fontSize:11, color:st.text, background:`${st.border}18`,
+                        borderRadius:6, padding:"3px 7px", marginBottom:9, fontFamily:"monospace" }}>
+                        {tl(lang,`tier${num}_rule`)}
+                      </div>
+                      <div style={{ fontSize:11, color:"#4A6178", lineHeight:1.6, marginBottom:7 }}>
+                        {tl(lang,`tier${num}_meaning`)}
+                      </div>
+                      <div style={{ fontSize:11, color:"#6B7F90", marginBottom:6 }}>
+                        <strong style={{ color:"#0F2336" }}>{tl(lang,'tier_actionLbl')}</strong>{' '}
+                        {tl(lang,`tier${num}_action`)}
+                      </div>
+                      <div style={{ fontSize:11, color:"#6B7F90" }}>
+                        <strong style={{ color:"#0F2336" }}>{tl(lang,'tier_exampleLbl')}</strong>{' '}
+                        {tl(lang,`tier${num}_example`)}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
-              <span style={{ fontSize:13, color:ht.text, opacity:0.7,
-                transform: tierOpen ? "rotate(180deg)" : "none",
-                transition:"transform 0.2s" }}>▾</span>
-            </button>
-            {tierOpen && (
-              <div style={{ marginTop:16 }}>
-                <TierPriorityViz
-                  coverage={result.maslowCoverage}
-                  fmt={fmt} SYM={SYM} toUnit={toUnit} ul={ul} lang={lang} />
+              <div style={{ padding:"12px 24px", borderTop:"1px solid rgba(15,35,54,0.08)",
+                background:"#F7F9FB", display:"flex", alignItems:"center",
+                gap:8, flexWrap:"wrap" }}>
+                <span style={{ fontSize:11, color:"#6B7F90" }}>{tl(lang,'tier_dwiPriority')}</span>
+                {[
+                  { label:tl(lang,'tier_maslowB'), color:"#0E7C69" },
+                  { label:tl(lang,'tier_legalM'),  color:"#1A4F7A" },
+                  { label:tl(lang,'tier_prevW'),   color:"#6B7F90" },
+                ].map((item, i) => (
+                  <div key={i} style={{ display:"flex", alignItems:"center", gap:4 }}>
+                    {i>0 && <span style={{ color:"#9BA8B5", fontSize:12 }}>›</span>}
+                    <span style={{ fontSize:11, fontWeight:500, color:item.color,
+                      padding:"2px 8px", background:`${item.color}15`,
+                      borderRadius:10, border:`1px solid ${item.color}30` }}>
+                      {item.label}
+                    </span>
+                  </div>
+                ))}
               </div>
-            )}
-          </div>
-        )}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* ASUSE context banner — own-account only */}
@@ -1319,6 +1372,13 @@ function ResultPanel({ result, lang }) {
             {s.t3_prevailing} (<strong>{uf(result.wages.realWageP50)}</strong>) {s.t3_fall_below} (<strong>{uf(result.costBasket.totalWithBuffer)}</strong>). {s.t3_cant_meet}
           </div>
         </div>
+      )}
+
+      {/* Maslow tier priority visualization */}
+      {result.maslowCoverage && (
+        <TierPriorityViz
+          coverage={result.maslowCoverage}
+          fmt={fmt} SYM={SYM} toUnit={toUnit} ul={ul} lang={lang} />
       )}
 
       {/* Wage comparison — macro overview */}
@@ -1647,45 +1707,6 @@ export default function WageCalculator() {
         {loading && <div style={{ textAlign:"center", padding:"60px 0" }}><div style={{ width:44, height:44, border:"3px solid #EEF3F8", borderTopColor:"#0F2336", borderRadius:"50%", animation:"spin 0.8s linear infinite", margin:"0 auto 16px" }}/><div style={{ fontSize:15, color:"#0F2336" }}>Calculating…</div></div>}
         {result && !loading && <DwiSummary result={result} lang={lang} />}
         {result && !loading && <ResultPanel result={result} lang={lang} />}
-
-        {/* Priority Tier Guide */}
-        <div style={{ marginTop:40, background:"#fff", border:"1px solid rgba(15,35,54,0.1)", borderRadius:14, overflow:"hidden" }}>
-          <div style={{ background:"#0F2336", padding:"18px 22px" }}>
-            <div style={{ fontSize:15, fontWeight:600, color:"#fff", marginBottom:4 }}>{tl(lang,'tierGuide_title')}</div>
-            <div style={{ fontSize:12, color:"#A8C4D8", lineHeight:1.6 }}>{tl(lang,'tierGuide_sub')}</div>
-          </div>
-          <div className="tier-grid" style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:0 }}>
-            {[1,2,3,4].map((num, idx) => {
-              const st = HIERARCHY_TIER_STYLE[num];
-              return (
-                <div key={num} style={{ borderTop:`3px solid ${st.border}`, borderRight:idx<3?"1px solid rgba(15,35,54,0.08)":"none", padding:"18px 16px", background:st.bg }}>
-                  <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:10 }}>
-                    <div style={{ width:28, height:28, borderRadius:"50%", background:st.badge, color:"#fff", display:"flex", alignItems:"center", justifyContent:"center", fontSize:13, fontWeight:700, flexShrink:0 }}>{num}</div>
-                    <div style={{ fontSize:12, fontWeight:600, color:st.text, textTransform:"uppercase", letterSpacing:"0.06em" }}>{tl(lang,`tier${num}_short`)}</div>
-                  </div>
-                  <div style={{ fontSize:12, fontWeight:500, color:st.text, marginBottom:6 }}>{tl(lang,`tier${num}_headline`)}</div>
-                  <div style={{ fontSize:11, color:st.text, background:`${st.border}18`, borderRadius:6, padding:"4px 8px", marginBottom:10, fontFamily:"monospace" }}>{tl(lang,`tier${num}_rule`)}</div>
-                  <div style={{ fontSize:12, color:"#4A6178", lineHeight:1.6, marginBottom:8 }}>{tl(lang,`tier${num}_meaning`)}</div>
-                  <div style={{ fontSize:11, color:"#6B7F90", marginBottom:8 }}><strong style={{ color:"#0F2336" }}>{tl(lang,'tier_actionLbl')}</strong> {tl(lang,`tier${num}_action`)}</div>
-                  <div style={{ fontSize:11, color:"#6B7F90" }}><strong style={{ color:"#0F2336" }}>{tl(lang,'tier_exampleLbl')}</strong> {tl(lang,`tier${num}_example`)}</div>
-                </div>
-              );
-            })}
-          </div>
-          <div style={{ padding:"14px 22px", borderTop:"1px solid rgba(15,35,54,0.08)", background:"#F7F9FB", display:"flex", alignItems:"center", gap:8, flexWrap:"wrap" }}>
-            <span style={{ fontSize:11, color:"#6B7F90" }}>{tl(lang,'tier_dwiPriority')}</span>
-            {[
-              { label:tl(lang,'tier_maslowB'), color:"#0E7C69" },
-              { label:tl(lang,'tier_legalM'),  color:"#1A4F7A" },
-              { label:tl(lang,'tier_prevW'),   color:"#6B7F90" },
-            ].map((item, i) => (
-              <div key={i} style={{ display:"flex", alignItems:"center", gap:4 }}>
-                {i>0 && <span style={{ color:"#9BA8B5", fontSize:12 }}>›</span>}
-                <span style={{ fontSize:11, fontWeight:500, color:item.color, padding:"2px 8px", background:`${item.color}15`, borderRadius:10, border:`1px solid ${item.color}30` }}>{item.label}</span>
-              </div>
-            ))}
-          </div>
-        </div>
 
         {result && <FeedbackPanel result={result} lang={lang} sessionId={sessionRef.current} />}
       </div>
