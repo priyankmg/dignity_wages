@@ -63,6 +63,18 @@ assert(
   `Assam floor=${assamFloor.effectiveMin}`
 );
 
+const patnaFloor = resolveWageFloor({
+  country: 'IN',
+  industry: 'Construction',
+  region: 'Patna',
+  regionMin: 11336,
+});
+assert(patnaFloor.wageFloorConfidence === 'verified', 'Patna inherits Bihar Construction');
+assert(
+  patnaFloor.effectiveMin === Math.round(Math.max(11336, 436 * 26)),
+  `Patna floor=${patnaFloor.effectiveMin}`
+);
+
 const karnatakaFloor = resolveWageFloor({
   country: 'IN',
   industry: 'Construction',

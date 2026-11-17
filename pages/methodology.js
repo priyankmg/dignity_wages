@@ -127,8 +127,8 @@ export default function Methodology() {
             </h2>
             <p style={{ fontSize:14, color:"#4A6178", lineHeight:1.8, marginBottom:24 }}>
               {lang==="hi"
-                ? "DI अनुमान श्रम ब्यूरो, ASI, और Numbeo के आधिकारिक डेटा पर आधारित हैं और वैश्विक जीवित वेतन गठबंधन के अंकर पद्धति बेंचमार्क के विरुद्ध मान्य हैं।"
-                : "DI cost baskets are calibrated from authoritative national data sources and validated against the Anker Methodology living wage benchmarks published by the Global Living Wage Coalition. Minimum wage floors are sourced from official government notifications and updated biannually following Central Government VDA revision cycles (April and October)."}
+                ? "DI लागत टोकरी दिल्ली संदर्भ से शुरू होती है, फिर अन्य भारतीय शहरों के लिए न्यूम्बियो भीड़-स्रोत कीमतों (नवंबर 2026) से मापी जाती है। यह सापेक्ष जीवन-लागत स्केलर है — अंकर पद्धति या NSS/किराया पंक्तियाँ नहीं। न्यूनतम मजदूरी सरकारी अधिसूचनाओं से ली जाती है।"
+                : "DI cost baskets are calibrated from a Delhi reference basket, then scaled to other Indian cities with Numbeo crowd prices (November 2026). This is a relative cost-of-living scaler — not Anker Methodology or NSS/rent/tariff line items. Minimum wage floors are sourced from official government notifications and updated biannually following Central Government VDA revision cycles (April and October)."}
             </p>
 
             {[
@@ -137,6 +137,7 @@ export default function Methodology() {
                 { label:"State Government Minimum Wage Notifications 2025–26", desc:"All 28 states + 8 Union Territories, covering industry-specific and area-specific rates.", url:"https://labour.gov.in/wagecell" },
                 { label:"Annual Survey of Industries (ASI) 2022–23", desc:"Industry-level wage distribution data (P25, P50, P75) from Ministry of Statistics.", url:"https://mospi.gov.in/web/mospi/annual-survey-of-industries" },
                 { label:"Code on Wages, 2019", desc:"Statutory framework for minimum wages, overtime, piece-rate floors, and wage definitions.", url:"https://labour.gov.in/sites/default/files/TheCodeonWages2019.pdf" },
+                { label:"Numbeo Cost of Living — India cities (Nov 2026)", desc:"Relative scaler for city baskets (Mumbai, Bengaluru, Kolkata, Chennai, Chandigarh, Pune, Patna, Hyderabad, Kanpur, Jaipur). Each city's food, energy, housing, healthcare, transport, social, and leisure lumps are the Delhi dignity basket multiplied by that city's Numbeo price ratio. Housing stays a modest dignified unit (~77% of 1BR outside centre), not a full market rent. Crowd-sourced; thin samples for Patna and Kanpur. Not Anker or NSS line items.", url:"https://www.numbeo.com/cost-of-living/country_result.jsp?country=India" },
               ]},
               { flag:"🌐", country:"Methodology Reference", sources:[
                 { label:"Anker & Anker (2017) — Living Wages Around the World", desc:"The Global Living Wage Coalition (GLWC) Anker Methodology. The DI is validated against GLWC published benchmarks for India.", url:"https://www.globallivingwage.org/anker-methodology/" },
