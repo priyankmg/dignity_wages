@@ -86,10 +86,10 @@ export default function HomePage() {
 
       <SiteNav />
 
-      {/* ── HERO ─────────────────────────────────────────────────────────────── */}
+      {/* ── HERO + VISION & MISSION ─────────────────────────────────────────── */}
       <div style={{
         background: "linear-gradient(135deg, #0A2235 0%, #0F2F4A 50%, #0A3D2E 100%)",
-        color: "#fff", padding: "72px 0 64px", position: "relative", overflow: "hidden"
+        color: "#fff", padding: "72px 0 56px", position: "relative", overflow: "hidden"
       }}>
         <div style={{ position:"absolute", top:-60, right:-80, width:400, height:400, background:"radial-gradient(circle, rgba(91,184,160,0.12) 0%, transparent 70%)", borderRadius:"50%", pointerEvents:"none" }} />
         <div style={{ position:"absolute", bottom:-40, left:-60, width:300, height:300, background:"radial-gradient(circle, rgba(26,79,122,0.2) 0%, transparent 70%)", borderRadius:"50%", pointerEvents:"none" }} />
@@ -112,30 +112,27 @@ export default function HomePage() {
               </button>
             </Link>
           </div>
-        </div>
-      </div>
 
-      {/* ── VISION & MISSION ────────────────────────────────────────────────── */}
-      <div style={{ background:"#0F2336", color:"#fff", padding:"64px 0" }}>
-        <div className="container">
-          <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(280px,1fr))", gap:32 }}>
-            <div>
-              <SectionLabel color="#5BB8A0" bg="rgba(91,184,160,0.15)">{tl(lang,'home_visionLabel')}</SectionLabel>
-              <h2 style={{ fontFamily:"'DM Serif Display',serif", fontSize:"clamp(20px,3.5vw,30px)", color:"#fff", marginBottom:16, fontWeight:400, lineHeight:1.3 }}>
-                {tl(lang,'home_visionH2')}
-              </h2>
-              <p style={{ fontSize:15, color:"rgba(255,255,255,0.68)", lineHeight:1.85 }}>
-                {tl(lang,'home_visionP')}
-              </p>
-            </div>
-            <div>
-              <SectionLabel color="#A8C4D8" bg="rgba(168,196,216,0.15)">{tl(lang,'home_missionLabel')}</SectionLabel>
-              <h2 style={{ fontFamily:"'DM Serif Display',serif", fontSize:"clamp(20px,3.5vw,30px)", color:"#fff", marginBottom:16, fontWeight:400, lineHeight:1.3 }}>
-                {tl(lang,'home_missionH2')}
-              </h2>
-              <p style={{ fontSize:15, color:"rgba(255,255,255,0.68)", lineHeight:1.85 }}>
-                {tl(lang,'home_missionP')}
-              </p>
+          <div style={{ marginTop:56, paddingTop:40, borderTop:"1px solid rgba(255,255,255,0.12)" }}>
+            <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(280px,1fr))", gap:40 }}>
+              <div>
+                <SectionLabel color="#5BB8A0" bg="rgba(91,184,160,0.15)">{tl(lang,'home_visionLabel')}</SectionLabel>
+                <h2 style={{ fontFamily:"'DM Serif Display',serif", fontSize:"clamp(20px,3.5vw,28px)", color:"#fff", marginBottom:12, fontWeight:400, lineHeight:1.3 }}>
+                  {tl(lang,'home_visionH2')}
+                </h2>
+                <p style={{ fontSize:15, color:"rgba(255,255,255,0.68)", lineHeight:1.85, margin:0 }}>
+                  {tl(lang,'home_visionP')}
+                </p>
+              </div>
+              <div>
+                <SectionLabel color="#A8C4D8" bg="rgba(168,196,216,0.15)">{tl(lang,'home_missionLabel')}</SectionLabel>
+                <h2 style={{ fontFamily:"'DM Serif Display',serif", fontSize:"clamp(20px,3.5vw,28px)", color:"#fff", marginBottom:12, fontWeight:400, lineHeight:1.3 }}>
+                  {tl(lang,'home_missionH2')}
+                </h2>
+                <p style={{ fontSize:15, color:"rgba(255,255,255,0.68)", lineHeight:1.85, margin:0 }}>
+                  {tl(lang,'home_missionP')}
+                </p>
+              </div>
             </div>
           </div>
         </div>
