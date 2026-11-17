@@ -1182,8 +1182,9 @@ function ResultPanel({ result, lang }) {
 
   return (
     <div style={{ animation:"fadeUp 0.4s ease" }}>
-      {/* Verdict banner */}
-      <div style={{ background:ht.bg, border:`1.5px solid ${ht.border}`, borderRadius:14, padding:"20px 24px", marginBottom:24 }}>
+      {/* Verdict banner + Dignity Tier collapsible */}
+      <div style={{ border:`1.5px solid ${ht.border}`, borderRadius:14, overflow:"hidden", marginBottom:24 }}>
+        <div style={{ background:ht.bg, padding:"20px 24px" }}>
         <div style={{ display:"flex", alignItems:"flex-start", gap:16, flexWrap:"wrap" }}>
           <div style={{ width:44, height:44, borderRadius:"50%", background:ht.border, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, fontSize:20, color:"#fff", fontWeight:700 }}>{tier}</div>
           <div style={{ flex:1, minWidth:200 }}>
@@ -1219,9 +1220,11 @@ function ResultPanel({ result, lang }) {
             </div>
           ))}
         </div>
+        </div>
 
-        {/* Dignity Tier — collapsible sub-section (Priority Tier Guide) */}
-        <div style={{ marginTop:14, paddingTop:14, borderTop:`1px solid ${ht.border}30` }}>
+        {/* Dignity Tier — white footer, independent of verdict tint */}
+        <div style={{ background:"#fff", padding:"14px 24px",
+          borderTop:`1px solid ${ht.border}30` }}>
           <button
             onClick={() => setTierOpen(o => !o)}
             style={{ width:"100%", display:"flex", justifyContent:"space-between",
@@ -1229,20 +1232,20 @@ function ResultPanel({ result, lang }) {
               cursor:"pointer", padding:0, fontFamily:"inherit" }}>
             <div style={{ display:"flex", alignItems:"center", gap:8 }}>
               <span style={{ fontSize:11, fontWeight:700, letterSpacing:"0.08em",
-                textTransform:"uppercase", color:ht.text }}>
+                textTransform:"uppercase", color:"#0F2336" }}>
                 Dignity Tier
               </span>
-              <span style={{ fontSize:11, color:ht.text, opacity:0.6 }}>
+              <span style={{ fontSize:11, color:"#6B7F90" }}>
                 · Understanding priority tiers
               </span>
             </div>
-            <span style={{ fontSize:13, color:ht.text, opacity:0.7,
+            <span style={{ fontSize:13, color:"#9BA8B5",
               transform: tierOpen ? "rotate(180deg)" : "none",
               transition:"transform 0.2s" }}>▾</span>
           </button>
           {tierOpen && (
-            <div style={{ marginTop:16, marginLeft:-24, marginRight:-24,
-              borderTop:`1px solid ${ht.border}20` }}>
+            <div style={{ marginTop:14, marginLeft:-24, marginRight:-24, marginBottom:-14,
+              borderTop:"1px solid rgba(15,35,54,0.08)" }}>
               <div className="tier-grid" style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:0 }}>
                 {[1,2,3,4].map((num, idx) => {
                   const st = HIERARCHY_TIER_STYLE[num];
