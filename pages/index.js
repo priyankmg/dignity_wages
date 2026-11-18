@@ -103,7 +103,7 @@ export default function HomePage() {
   return (
     <>
       <Head>
-        <title>Dignity Index — India</title>
+        <title>Dignity Index</title>
         <meta name="description" content="Dignity Index: Discover what a dignified life actually costs across every industry and state in India." />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/favicon.ico" />
