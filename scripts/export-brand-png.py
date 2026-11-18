@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Export DI-Header and DI-Logo as tight PNGs with transparency (no checkerboard)."""
+from __future__ import annotations
+
+from collections import deque
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+ASSETS = Path("/home/ubuntu/.cursor/projects/workspace/assets")
+HEADER_SRC = ASSETS / "05d33967-b2da-4a9c-ac6b-752728c4bec4.jpg"
+LOGO_SRC = ASSETS / "1888e913-5927-4a07-9dc8-26c19b2ffd40.jpg"
+OUT_HEADER = ROOT / "public" / "DI-Header.png"
+OUT_LOGO = ROOT / "public" / "DI-Logo.png"
+
+
+def rgb_to_arr(im: Image.Image) -> np.ndarray:
+    return np.asarray(im.convert("RGB"), dtype=np.uint8)
+
+
+def chroma(rgb: np.ndarray) -> np.ndarray:
+    g = rgb.mean(axis=2)
+    return np.abs(rgb.astype(np.int16) - g[..., None].astype(np.int16)).max(axis=2)
+
+
+def is_checker_pixel(rgb: np.ndarray) -> np.ndarray:
+    g = rgb.mean(axis=2)
+    c = chroma(rgb)
+    return ((c < 30) & (g > 115) & (g < 252)) | (g > 250)
+
+
+def flood_checker_transparent(checker: np.ndarray, chroma_map: np.ndarray) -> np.ndarray:
+    h, w = checker.shape
+    exterior = np.zeros_like(checker, dtype=bool)
+    q: deque[tuple[int, int]] = deque()
+
+    def seed(r: int, c: int) -> None:
+        if checker[r, c] and not exterior[r, c]:
+            exterior[r, c] = True
+            q.append((r, c))
+
+    for c in range(w):
+        seed(0, c)
+        seed(h - 1, c)
+    for r in range(h):
+        seed(r, 0)
+        seed(r, w - 1)
+
+    while q:
+        r, c = q.popleft()
+        for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < h and 0 <= nc < w and checker[nr, nc] and not exterior[nr, nc]:
+                exterior[nr, nc] = True
+                q.append((nr, nc))
+
+    interior = checker & ~exterior
+    punch = interior & (chroma_map < 22)
+    return exterior | punch
+
+
+def to_rgba(im: Image.Image, transparent_mask: np.ndarray) -> Image.Image:
+    rgb = rgb_to_arr(im)
+    alpha = np.where(transparent_mask, 0, 255).astype(np.uint8)
+    return Image.fromarray(np.dstack([rgb, alpha]), "RGBA")
+
+
+def crop_opaque(rgba: Image.Image) -> Image.Image:
+    a = np.asarray(rgba)
+    rows = np.where((a[:, :, 3] > 12).any(axis=1))[0]
+    cols = np.where((a[:, :, 3] > 12).any(axis=0))[0]
+    if len(rows) == 0:
+        return rgba
+    return rgba.crop((cols[0], rows[0], cols[-1] + 1, rows[-1] + 1))
+
+
+def process_header() -> None:
+    im = Image.open(HEADER_SRC)
+    rgb = rgb_to_arr(im)
+    transparent = flood_checker_transparent(is_checker_pixel(rgb), chroma(rgb))
+    rgba = crop_opaque(to_rgba(im, transparent))
+    max_w = 720
+    if rgba.width > max_w:
+        nh = int(rgba.height * max_w / rgba.width)
+        rgba = rgba.resize((max_w, nh), Image.Resampling.LANCZOS)
+    rgba.save(OUT_HEADER, optimize=True)
+    print("header", rgba.size, OUT_HEADER.stat().st_size // 1024, "KB")
+
+
+def process_logo() -> None:
+    im = Image.open(LOGO_SRC)
+    rgb = rgb_to_arr(im)
+    transparent = flood_checker_transparent(is_checker_pixel(rgb), chroma(rgb))
+    rgba = crop_opaque(to_rgba(im, transparent))
+    rgba.thumbnail((360, 360), Image.Resampling.LANCZOS)
+    rgba.save(OUT_LOGO, optimize=True)
+    print("logo", rgba.size, OUT_LOGO.stat().st_size // 1024, "KB")
+
+
+if __name__ == "__main__":
+    process_header()
+    process_logo()

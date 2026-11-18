@@ -39,8 +39,8 @@ export function BurgerDrawer({ open, onClose, lang, setLang }) {
         display:"flex", flexDirection:"column", boxShadow:"4px 0 20px rgba(0,0,0,0.15)" }}>
 
         {/* Header */}
-        <div style={{ background:"#0F2336", padding:"16px 20px", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
-          <img src="/DI-Header.jpg" alt="Dignity Index" style={{ height:32, width:"auto", maxWidth:200, objectFit:"contain" }} />
+        <div style={{ background:"#fff", padding:"12px 20px", display:"flex", alignItems:"center", justifyContent:"space-between", borderBottom:"1px solid rgba(15,35,54,0.08)" }}>
+          <img src="/DI-Header.png" alt="Dignity Index" className="site-header-logo" style={{ height:34 }} />
           <button onClick={onClose}
             style={{ background:"none", border:"none", color:"#A8C4D8", fontSize:20, cursor:"pointer", padding:"0 4px", lineHeight:1 }}
             aria-label={tl(lang, "nav_closeMenu")}>✕</button>
@@ -115,7 +115,7 @@ export default function SiteNav() {
               <span style={{ display:"block", width:20, height:2, background:"#0F2336", borderRadius:2 }} />
             </button>
             <Link href="/" style={{ display:"flex", alignItems:"center", textDecoration:"none" }}>
-              <img src="/DI-Header.jpg" alt="Dignity Index" className="site-header-logo" />
+              <img src="/DI-Header.png" alt="Dignity Index" className="site-header-logo" />
             </Link>
           </div>
 
