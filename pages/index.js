@@ -116,26 +116,21 @@ export default function HomePage() {
       <div className="hero-dark">
         <div className="hero-glow-a" aria-hidden="true" />
         <div className="hero-glow-b" aria-hidden="true" />
-        <div className="container hero-dark-row">
-          <div className="hero-dark-copy">
-            <h1 style={{ fontFamily:"'DM Serif Display',serif", fontSize:"clamp(28px,5vw,50px)", lineHeight:1.15, fontWeight:400, marginBottom:20, marginTop:0 }}>
-              {tl(lang,'home_heroH1')}
-            </h1>
+        <div className="container hero-dark-copy">
+          <h1 style={{ fontFamily:"'DM Serif Display',serif", fontSize:"clamp(28px,5vw,50px)", lineHeight:1.15, fontWeight:400, marginBottom:20, marginTop:0, maxWidth:720 }}>
+            {tl(lang,'home_heroH1')}
+          </h1>
 
-            <p style={{ fontSize:17, color:"rgba(255,255,255,0.78)", lineHeight:1.8, maxWidth:580, marginBottom:36 }}>
-              {tl(lang,'home_heroDesc')}
-            </p>
+          <p style={{ fontSize:17, color:"rgba(255,255,255,0.78)", lineHeight:1.8, maxWidth:580, marginBottom:36 }}>
+            {tl(lang,'home_heroDesc')}
+          </p>
 
-            <div style={{ display:"flex", gap:12, flexWrap:"wrap" }}>
-              <Link href="/wage-calculator" style={{ textDecoration:"none" }}>
-                <button style={{ padding:"14px 28px", borderRadius:10, background:"#5BB8A0", border:"none", color:"#fff", fontSize:15, fontWeight:600, cursor:"pointer", fontFamily:"inherit", display:"flex", alignItems:"center", gap:8, boxShadow:"0 4px 20px rgba(91,184,160,0.35)", transition:"all 0.2s" }}>
-                  {tl(lang,'home_heroCTA')}
-                </button>
-              </Link>
-            </div>
-          </div>
-          <div className="hero-dark-logo">
-            <img src="/DI-Logo.png" alt="Dignity Index emblem" />
+          <div style={{ display:"flex", gap:12, flexWrap:"wrap" }}>
+            <Link href="/wage-calculator" style={{ textDecoration:"none" }}>
+              <button style={{ padding:"14px 28px", borderRadius:10, background:"#5BB8A0", border:"none", color:"#fff", fontSize:15, fontWeight:600, cursor:"pointer", fontFamily:"inherit", display:"flex", alignItems:"center", gap:8, boxShadow:"0 4px 20px rgba(91,184,160,0.35)", transition:"all 0.2s" }}>
+                {tl(lang,'home_heroCTA')}
+              </button>
+            </Link>
           </div>
         </div>
       </div>
