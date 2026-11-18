@@ -6,49 +6,8 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
 import { useLanguage } from "./LanguageProvider";
-import { LANGS, tl } from "../lib/i18n";
-
-/** Compact language <select> used in both the top bar and the burger drawer. */
-function LangSelect({ lang, setLang, variant = "topbar" }) {
-  const isDrawer = variant === "drawer";
-
-  const selectStyle = {
-    appearance: "none",
-    WebkitAppearance: "none",
-    MozAppearance: "none",
-    background: isDrawer ? "#F7F9FB" : "transparent",
-    border: isDrawer ? "1px solid rgba(15,35,54,0.2)" : "1px solid rgba(15,35,54,0.18)",
-    borderRadius: 8,
-    padding: isDrawer ? "8px 32px 8px 12px" : "5px 28px 5px 10px",
-    fontSize: isDrawer ? 14 : 12,
-    color: "#0F2336",
-    fontFamily: "inherit",
-    fontWeight: 500,
-    cursor: "pointer",
-    outline: "none",
-    minWidth: isDrawer ? 160 : 100,
-    // chevron via background SVG
-    backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234A6178' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")`,
-    backgroundRepeat: "no-repeat",
-    backgroundPosition: isDrawer ? "right 10px center" : "right 8px center",
-    backgroundSize: "10px",
-  };
-
-  return (
-    <select
-      value={lang}
-      onChange={(e) => setLang(e.target.value)}
-      style={selectStyle}
-      aria-label={tl(lang, "nav_langLabel")}
-    >
-      {LANGS.map((l) => (
-        <option key={l.code} value={l.code}>
-          {l.native}
-        </option>
-      ))}
-    </select>
-  );
-}
+import { tl } from "../lib/i18n";
+import LangSelect from "./LangSelect";
 
 export function BurgerDrawer({ open, onClose, lang, setLang }) {
   const router = useRouter();
@@ -88,7 +47,7 @@ export function BurgerDrawer({ open, onClose, lang, setLang }) {
           </div>
           <button onClick={onClose}
             style={{ background:"none", border:"none", color:"#A8C4D8", fontSize:20, cursor:"pointer", padding:"0 4px", lineHeight:1 }}
-            aria-label="Close menu">✕</button>
+            aria-label={tl(lang, "nav_closeMenu")}>✕</button>
         </div>
 
         {/* Nav items */}
@@ -149,7 +108,7 @@ export default function SiteNav() {
 
           {/* Left: hamburger + logo */}
           <div style={{ display:"flex", alignItems:"center", gap:10, flexShrink:0 }}>
-            <button onClick={() => setMenuOpen(true)} aria-label="Open menu"
+            <button onClick={() => setMenuOpen(true)} aria-label={tl(lang, "nav_openMenu")}
               style={{ width:36, height:36, border:"none", background:"none", cursor:"pointer",
                 display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center",
                 gap:5, padding:0, borderRadius:6 }}

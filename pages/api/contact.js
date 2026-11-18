@@ -51,7 +51,8 @@ export default async function handler(req, res) {
   const emailVal = String(email || '').trim().slice(0, 200);
   const subjectVal = String(subject || '').trim().slice(0, 200) || null;
   const messageVal = String(message || '').trim().slice(0, 5000);
-  const langVal = lang === 'hi' ? 'hi' : 'en';
+  const ALLOWED_LANGS = new Set(['en', 'hi', 'bn', 'mr', 'te', 'ta', 'gu', 'kn']);
+  const langVal = ALLOWED_LANGS.has(lang) ? lang : 'en';
 
   if (!nameVal || !emailVal || !messageVal) {
     return res.status(400).json({ error: 'Name, email, and message are required.' });

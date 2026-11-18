@@ -52,10 +52,22 @@ const MASLOW_COLORS = TIER_COLOR;
 // ── Industry name maps for all 8 languages ─────────────────────────────────────
 const IND_NAMES = {
   hi: { IT_Software:"आईटी / सॉफ्टवेयर",Finance_Banking:"वित्त और बैंकिंग",Legal_Consulting:"कानूनी और परामर्श",Ecommerce:"ई-कॉमर्स",Media_Entertainment:"मीडिया और मनोरंजन",Pharmaceuticals:"फार्मास्यूटिकल्स",Healthcare_Private:"स्वास्थ्य सेवा (निजी)",Government_PSU:"सरकार / सार्वजनिक क्षेत्र",Education_Private:"शिक्षा (निजी)",Manufacturing_Heavy:"विनिर्माण (भारी)",Mining:"खनन",Retail_Trade:"खुदरा और व्यापार",Transport_Logistics:"परिवहन और लॉजिस्टिक्स",Hospitality:"आतिथ्य",Manufacturing_Light:"विनिर्माण (हल्का)",Construction:"निर्माण",Textiles_Garment:"वस्त्र और परिधान",Pottery_Handicraft:"मिट्टी के बर्तन और हस्तशिल्प",Aquaculture_Seafood:"जलकृषि और समुद्री भोजन",Domestic_Workers:"घरेलू कामगार",Brick_Kiln:"ईंट भट्ठा",Salt_Farming:"नमक खेती",Beedi_Manufacturing:"बीड़ी निर्माण",Gems_Jewellery:"रत्न और आभूषण",Security_Services:"सुरक्षा सेवाएं",Auto_Components:"ऑटो कंपोनेंट्स",Agriculture:"कृषि",Plantations:"बागान",Electronics_Assembly:"इलेक्ट्रॉनिक्स असेंबली",Footwear_Leather:"जूते और चमड़ा",Fisheries:"मत्स्य पालन" },
+  bn: { IT_Software:"আইটি / সফটওয়্যার",Finance_Banking:"অর্থ ও ব্যাংকিং",Legal_Consulting:"আইন ও পরামর্শ",Ecommerce:"ই-কমার্স",Media_Entertainment:"মিডিয়া ও বিনোদন",Pharmaceuticals:"ফার্মাসিউটিক্যালস",Healthcare_Private:"স্বাস্থ্যসেবা (বেসরকারি)",Government_PSU:"সরকার / সরকারি খাত",Education_Private:"শিক্ষা (বেসরকারি)",Manufacturing_Heavy:"উৎপাদন (ভারী)",Mining:"খনন",Retail_Trade:"খুচরা ও বাণিজ্য",Transport_Logistics:"পরিবহন ও লজিস্টিকস",Hospitality:"আতিথেয়তা",Manufacturing_Light:"উৎপাদন (হালকা)",Construction:"নির্মাণ",Textiles_Garment:"বস্ত্র ও পোশাক",Pottery_Handicraft:"মৃৎশিল্প ও হস্তশিল্প",Aquaculture_Seafood:"মৎস্যচাষ ও সামুদ্রিক খাদ্য",Domestic_Workers:"গৃহকর্মী",Brick_Kiln:"ইটভাটা",Salt_Farming:"লবণ চাষ",Beedi_Manufacturing:"বিড়ি নির্মাণ",Gems_Jewellery:"রত্ন ও অলংকার",Security_Services:"নিরাপত্তা পরিষেবা",Auto_Components:"অটো কম্পোনেন্ট",Agriculture:"কৃষি",Plantations:"বাগান",Electronics_Assembly:"ইলেকট্রনিক্স অ্যাসেম্বলি",Footwear_Leather:"জুতো ও চামড়া",Fisheries:"মৎস্য" },
+  mr: { IT_Software:"आयटी / सॉफ्टवेअर",Finance_Banking:"वित्त आणि बँकिंग",Legal_Consulting:"कायदा आणि सल्ला",Ecommerce:"ई-कॉमर्स",Media_Entertainment:"मीडिया आणि मनोरंजन",Pharmaceuticals:"फार्मास्युटिकल्स",Healthcare_Private:"आरोग्य सेवा (खाजगी)",Government_PSU:"सरकार / सार्वजनिक क्षेत्र",Education_Private:"शिक्षण (खाजगी)",Manufacturing_Heavy:"उत्पादन (जड)",Mining:"खनन",Retail_Trade:"किरकोळ आणि व्यापार",Transport_Logistics:"परिवहन आणि लॉजिस्टिक्स",Hospitality:"आतिथ्य",Manufacturing_Light:"उत्पादन (हलके)",Construction:"बांधकाम",Textiles_Garment:"वस्त्र आणि परिधान",Pottery_Handicraft:"मातीची भांडी आणि हस्तकला",Aquaculture_Seafood:"जलसंवर्धन आणि सागरी अन्न",Domestic_Workers:"घरकामगार",Brick_Kiln:"वीट भट्टी",Salt_Farming:"मीठ शेती",Beedi_Manufacturing:"बीडी निर्मिती",Gems_Jewellery:"रत्ने आणि दागिने",Security_Services:"सुरक्षा सेवा",Auto_Components:"ऑटो कंपोनेंट्स",Agriculture:"शेती",Plantations:"बागा",Electronics_Assembly:"इलेक्ट्रॉनिक्स असेंब्ली",Footwear_Leather:"बुट आणि चामडे",Fisheries:"मत्स्यपालन" },
+  te: { IT_Software:"ఐటీ / సాఫ్ట్‌వేర్",Finance_Banking:"ఆర్థిక మరియు బ్యాంకింగ్",Legal_Consulting:"న్యాయ మరియు సలహా",Ecommerce:"ఈ-కామర్స్",Media_Entertainment:"మీడియా మరియు వినోదం",Pharmaceuticals:"ఫార్మాస్యూటికల్స్",Healthcare_Private:"ఆరోగ్య సేవ (ప్రైవేట్)",Government_PSU:"ప్రభుత్వం / ప్రభుత్వ రంగం",Education_Private:"విద్య (ప్రైవేట్)",Manufacturing_Heavy:"తయారీ (భారీ)",Mining:"గనులు",Retail_Trade:"రిటైల్ మరియు వాణిజ్యం",Transport_Logistics:"రవాణా మరియు లాజిస్టిక్స్",Hospitality:"ఆతిథ్యం",Manufacturing_Light:"తయారీ (తేలిక)",Construction:"నిర్మాణం",Textiles_Garment:"వస్త్రాలు మరియు దుస్తులు",Pottery_Handicraft:"కుమ్మరి మరియు చేతిపనులు",Aquaculture_Seafood:"ఆక్వాకల్చర్ మరియు సముద్ర ఆహారం",Domestic_Workers:"గృహ కార్మికులు",Brick_Kiln:"ఇటుక కొలిమి",Salt_Farming:"ఉప్పు వ్యవసాయం",Beedi_Manufacturing:"బీడీ తయారీ",Gems_Jewellery:"రత్నాలు మరియు ఆభరణాలు",Security_Services:"భద్రతా సేవలు",Auto_Components:"ఆటో కాంపోనెంట్స్",Agriculture:"వ్యవసాయం",Plantations:"తోటలు",Electronics_Assembly:"ఎలక్ట్రానిక్స్ అసెంబ్లీ",Footwear_Leather:"పాదరక్షలు మరియు తోలు",Fisheries:"మత్స్య సంపద" },
+  ta: { IT_Software:"ஐடி / மென்பொருள்",Finance_Banking:"நிதி மற்றும் வங்கி",Legal_Consulting:"சட்டம் மற்றும் ஆலோசனை",Ecommerce:"இ-காமர்ஸ்",Media_Entertainment:"ஊடகம் மற்றும் பொழுதுபோக்கு",Pharmaceuticals:"மருந்துத் துறை",Healthcare_Private:"சுகாதாரம் (தனியார்)",Government_PSU:"அரசு / பொதுத்துறை",Education_Private:"கல்வி (தனியார்)",Manufacturing_Heavy:"உற்பத்தி (கனமான)",Mining:"சுரங்கம்",Retail_Trade:"சில்லறை மற்றும் வர்த்தகம்",Transport_Logistics:"போக்குவரத்து மற்றும் தளவாடம்",Hospitality:"விருந்தோம்பல்",Manufacturing_Light:"உற்பத்தி (இலகு)",Construction:"கட்டுமானம்",Textiles_Garment:"ஆடை மற்றும் ஜவுளி",Pottery_Handicraft:"மட்பாண்டம் மற்றும் கைவினை",Aquaculture_Seafood:"நீர்வாழ் வளர்ப்பு மற்றும் கடல் உணவு",Domestic_Workers:"வீட்டுத் தொழிலாளர்கள்",Brick_Kiln:"செங்கல் சூளை",Salt_Farming:"உப்பு விவசாயம்",Beedi_Manufacturing:"பீடி உற்பத்தி",Gems_Jewellery:"ரத்தினம் மற்றும் நகை",Security_Services:"பாதுகாப்பு சேவைகள்",Auto_Components:"ஆட்டோ கூறுகள்",Agriculture:"விவசாயம்",Plantations:"தோட்டங்கள்",Electronics_Assembly:"எலக்ட்ரானிக்ஸ் அசெம்பிளி",Footwear_Leather:"காலணி மற்றும் தோல்",Fisheries:"மீன்பிடி" },
+  gu: { IT_Software:"આઇટી / સોફ્ટવેર",Finance_Banking:"નાણાં અને બૅન્કિંગ",Legal_Consulting:"કાનૂની અને સલાહ",Ecommerce:"ઈ-કોમર્સ",Media_Entertainment:"મીડિયા અને મનોરંજન",Pharmaceuticals:"ફાર્માસ્યુટિકલ્સ",Healthcare_Private:"આરોગ્ય સેવા (ખાનગી)",Government_PSU:"સરકાર / જાહેર ક્ષેત્ર",Education_Private:"શિક્ષણ (ખાનગી)",Manufacturing_Heavy:"ઉત્પાદન (ભારે)",Mining:"ખાણકામ",Retail_Trade:"રિટેલ અને વેપાર",Transport_Logistics:"પરિવહન અને લોજિસ્ટિક્સ",Hospitality:"આતિથ્ય",Manufacturing_Light:"ઉત્પાદન (હળવું)",Construction:"બાંધકામ",Textiles_Garment:"વસ્ત્ર અને પોશાક",Pottery_Handicraft:"માટીના વાસણ અને હસ્તકલા",Aquaculture_Seafood:"જળકૃષિ અને સમુદ્રી ખોરાક",Domestic_Workers:"ઘરેલુ કામદાર",Brick_Kiln:"ઈંટ ભઠ્ઠી",Salt_Farming:"મીઠું ખેતી",Beedi_Manufacturing:"બીડી ઉત્પાદન",Gems_Jewellery:"રત્ન અને આભૂષણ",Security_Services:"સુરક્ષા સેવાઓ",Auto_Components:"ઓટો કમ્પોનન્ટ્સ",Agriculture:"ખેતી",Plantations:"વાડીઓ",Electronics_Assembly:"ઈલેક્ટ્રોનિક્સ એસેમ્બલી",Footwear_Leather:"જૂતા અને ચામડું",Fisheries:"મત્સ્ય ઉદ્યોગ" },
+  kn: { IT_Software:"ಐಟಿ / ಸಾಫ್ಟ್‌ವೇರ್",Finance_Banking:"ಹಣಕಾಸು ಮತ್ತು ಬ್ಯಾಂಕಿಂಗ್",Legal_Consulting:"ಕಾನೂನು ಮತ್ತು ಸಲಹೆ",Ecommerce:"ಇ-ಕಾಮರ್ಸ್",Media_Entertainment:"ಮಾಧ್ಯಮ ಮತ್ತು ಮನರಂಜನೆ",Pharmaceuticals:"ಫಾರ್ಮಾಸ್ಯುಟಿಕಲ್ಸ್",Healthcare_Private:"ಆರೋಗ್ಯ ಸೇವೆ (ಖಾಸಗಿ)",Government_PSU:"ಸರ್ಕಾರ / ಸಾರ್ವಜನಿಕ ವಲಯ",Education_Private:"ಶಿಕ್ಷಣ (ಖಾಸಗಿ)",Manufacturing_Heavy:"ತಯಾರಿಕೆ (ಭಾರೀ)",Mining:"ಗಣಿಗಾರಿಕೆ",Retail_Trade:"ಚಿಲ್ಲರೆ ಮತ್ತು ವ್ಯಾಪಾರ",Transport_Logistics:"ಸಾರಿಗೆ ಮತ್ತು ಲಾಜಿಸ್ಟಿಕ್ಸ್",Hospitality:"ಆತಿಥ್ಯ",Manufacturing_Light:"ತಯಾರಿಕೆ (ಹಗುರ)",Construction:"ನಿರ್ಮಾಣ",Textiles_Garment:"ವಸ್ತ್ರ ಮತ್ತು ಉಡುಪು",Pottery_Handicraft:"ಮಣ್ಣಿನ ಪಾತ್ರೆ ಮತ್ತು ಕರಕುಶಲ",Aquaculture_Seafood:"ಜಲಕೃಷಿ ಮತ್ತು ಸಮುದ್ರ ಆಹಾರ",Domestic_Workers:"ಗೃಹ ಕಾರ್ಮಿಕರು",Brick_Kiln:"ಇಟ್ಟಿಗೆ ಕುಲುಮೆ",Salt_Farming:"ಉಪ್ಪು ಕೃಷಿ",Beedi_Manufacturing:"ಬೀಡಿ ತಯಾರಿಕೆ",Gems_Jewellery:"ರತ್ನ ಮತ್ತು ಆಭರಣ",Security_Services:"ಭದ್ರತಾ ಸೇವೆಗಳು",Auto_Components:"ಆಟೋ ಘಟಕಗಳು",Agriculture:"ಕೃಷಿ",Plantations:"ತೋಟಗಳು",Electronics_Assembly:"ಎಲೆಕ್ಟ್ರಾನಿಕ್ಸ್ ಅಸೆಂಬ್ಲಿ",Footwear_Leather:"ಪಾದರಕ್ಷೆ ಮತ್ತು ಚರ್ಮ",Fisheries:"ಮೀನುಗಾರಿಕೆ" },
 };
 
 const REG_NAMES = {
-  hi: { Delhi:"दिल्ली",Mumbai:"मुंबई",Bangalore:"बेंगलुरु",Kolkata:"कोलकाता",Chennai:"चेन्नई",Chandigarh:"चंडीगढ़",Pune:"पुणे",Patna:"पटना",Hyderabad:"हैदराबाद",Kanpur:"कानपुर",Jaipur:"जयपुर",Lucknow:"लखनऊ",Ahmedabad:"अहमदाबाद",Bhopal:"भोपाल",Bhubaneswar:"भुवनेश्वर",Guwahati:"गुवाहाटी",Thiruvananthapuram:"तिरुवनंतपुरम",Dehradun:"देहरादून",Raipur:"रायपुर",Ranchi:"रांची",Srinagar:"श्रीनगर",Nagpur:"नागपुर",Kochi:"कोच्चि",Gurgaon:"गुरुग्राम",Maharashtra:"महाराष्ट्र",Karnataka:"कर्नाटक",Tamil_Nadu:"तमिल नाडु",Telangana:"तेलंगाना",Gujarat:"गुजरात",Haryana:"हरियाणा",Punjab:"पंजाब",Kerala:"केरल",Andhra_Pradesh:"आंध्र प्रदेश",West_Bengal:"पश्चिम बंगाल",Rajasthan:"राजस्थान",Uttar_Pradesh:"उत्तर प्रदेश",Madhya_Pradesh:"मध्य प्रदेश",Bihar:"बिहार",Odisha:"ओडिशा",Assam:"असम",Jharkhand:"झारखंड",Chhattisgarh:"छत्तीसगढ़",Uttarakhand:"उत्तराखंड",Goa:"गोवा",Himachal_Pradesh:"हिमाचल प्रदेश",Tripura:"त्रिपुरा",Meghalaya:"मेघालय",Manipur:"मणिपुर",Nagaland:"नागालैंड",Mizoram:"मिज़ोरम",Arunachal_Pradesh:"अरुणाचल प्रदेश",Sikkim:"सिक्किम",Jammu_Kashmir:"जम्मू और कश्मीर",Ladakh:"लद्दाख",Puducherry:"पुडुचेरी",Rural_UP:"ग्रामीण उत्तर प्रदेश",Rural_Bihar:"ग्रामीण बिहार",Rural_Rajasthan:"ग्रामीण राजस्थान",Rural_MP:"ग्रामीण मध्य प्रदेश",Rural_Odisha:"ग्रामीण ओडिशा",Rural_Assam:"ग्रामीण असम",Rural_WB:"ग्रामीण पश्चिम बंगाल",Rural_Jharkhand:"ग्रामीण झारखंड" },
+  hi: { Delhi:"दिल्ली",Mumbai:"मुंबई",Bangalore:"बेंगलुरु",Kolkata:"कोलकाता",Chennai:"चेन्नई",Chandigarh:"चंडीगढ़",Pune:"पुणे",Patna:"पटना",Hyderabad:"हैदराबाद",Kanpur:"कानपुर",Jaipur:"जयपुर",Lucknow:"लखनऊ",Ahmedabad:"अहमदाबाद",Bhopal:"भोपाल",Bhubaneswar:"भुवनेश्वर",Guwahati:"गुवाहाटी",Thiruvananthapuram:"तिरुवनंतपुरम",Dehradun:"देहरादून",Raipur:"रायपुर",Ranchi:"रांची",Srinagar:"श्रीनगर",Nagpur:"नागपुर",Kochi:"कोच्चि",Gurgaon:"गुरुग्राम",Maharashtra:"महाराष्ट्र",Karnataka:"कर्नाटक",Tamil_Nadu:"तमिल नाडु",Telangana:"तेलंगाना",Gujarat:"गुजरात",Haryana:"हरियाणा",Punjab:"पंजाब",Kerala:"केरल",Andhra_Pradesh:"आंध्र प्रदेश",West_Bengal:"पश्चिम बंगाल",Rajasthan:"राजस्थान",Uttar_Pradesh:"उत्तर प्रदेश",Madhya_Pradesh:"मध्य प्रदेश",Bihar:"बिहार",Odisha:"ओडिशा",Assam:"असम",Jharkhand:"झारखंड",Chhattisgarh:"छत्तीसगढ़",Uttarakhand:"उत्तराखंड",Goa:"गोवा",Himachal_Pradesh:"हिमाचल प्रदेश",Tripura:"त्रिपुरा",Meghalaya:"मेघालय",Manipur:"मणिपुर",Nagaland:"नागालैंड",Mizoram:"मिज़ोरम",Arunachal_Pradesh:"अरुणाचल प्रदेश",Sikkim:"सिक्किम",Jammu_Kashmir:"जम्मू और कश्मीर",Ladakh:"लद्दाख",Puducherry:"पुडुचेरी",Andaman_Nicobar:"अंडमान और निकोबार",Rural_UP:"ग्रामीण उत्तर प्रदेश",Rural_Bihar:"ग्रामीण बिहार",Rural_Rajasthan:"ग्रामीण राजस्थान",Rural_MP:"ग्रामीण मध्य प्रदेश",Rural_Odisha:"ग्रामीण ओडिशा",Rural_Assam:"ग्रामीण असम",Rural_WB:"ग्रामीण पश्चिम बंगाल",Rural_Jharkhand:"ग्रामीण झारखंड",Rural_Maharashtra:"ग्रामीण महाराष्ट्र",Rural_Karnataka:"ग्रामीण कर्नाटक",Rural_AP:"ग्रामीण आंध्र प्रदेश",Rural_TN:"ग्रामीण तमिल नाडु",Rural_Gujarat:"ग्रामीण गुजरात (कच्छ)" },
+  bn: { Delhi:"দিল্লি",Mumbai:"মুম্বাই",Bangalore:"বেঙ্গালুরু",Kolkata:"কলকাতা",Chennai:"চেন্নাই",Chandigarh:"চণ্ডীগড়",Pune:"পুণে",Patna:"পাটনা",Hyderabad:"হায়দরাবাদ",Kanpur:"কানপুর",Jaipur:"জয়পুর",Lucknow:"লখনউ",Ahmedabad:"আহমেদাবাদ",Bhopal:"ভোপাল",Bhubaneswar:"ভুবনেশ্বর",Guwahati:"গুয়াহাটি",Thiruvananthapuram:"তিরুবনন্তপুরম",Dehradun:"দেহরাদুন",Raipur:"রায়পুর",Ranchi:"রাঁচি",Srinagar:"শ্রীনগর",Nagpur:"নাগপুর",Kochi:"কোচি",Gurgaon:"গুরুগ্রাম",Maharashtra:"মহারাষ্ট্র",Karnataka:"কর্ণাটক",Tamil_Nadu:"তামিলনাড়ু",Telangana:"তেলেঙ্গানা",Gujarat:"গুজরাত",Haryana:"হরিয়ানা",Punjab:"পাঞ্জাব",Kerala:"কেরল",Andhra_Pradesh:"অন্ধ্রপ্রদেশ",West_Bengal:"পশ্চিমবঙ্গ",Rajasthan:"রাজস্থান",Uttar_Pradesh:"উত্তরপ্রদেশ",Madhya_Pradesh:"মধ্যপ্রদেশ",Bihar:"বিহার",Odisha:"ওড়িশা",Assam:"আসাম",Jharkhand:"ঝাড়খণ্ড",Chhattisgarh:"ছত্তিশগড়",Uttarakhand:"উত্তরাখণ্ড",Goa:"গোয়া",Himachal_Pradesh:"হিমাচল প্রদেশ",Tripura:"ত্রিপুরা",Meghalaya:"মেঘালয়",Manipur:"মণিপুর",Nagaland:"নাগাল্যান্ড",Mizoram:"মিজোরাম",Arunachal_Pradesh:"অরুণাচল প্রদেশ",Sikkim:"সিক্কিম",Jammu_Kashmir:"জম্মু ও কাশ্মীর",Ladakh:"লাদাখ",Puducherry:"পুদুচেরি",Andaman_Nicobar:"আন্দামান ও নিকোবর",Rural_UP:"গ্রামীণ উত্তরপ্রদেশ",Rural_Bihar:"গ্রামীণ বিহার",Rural_Rajasthan:"গ্রামীণ রাজস্থান",Rural_MP:"গ্রামীণ মধ্যপ্রদেশ",Rural_Odisha:"গ্রামীণ ওড়িশা",Rural_Assam:"গ্রামীণ আসাম",Rural_WB:"গ্রামীণ পশ্চিমবঙ্গ",Rural_Jharkhand:"গ্রামীণ ঝাড়খণ্ড",Rural_Maharashtra:"গ্রামীণ মহারাষ্ট্র",Rural_Karnataka:"গ্রামীণ কর্ণাটক",Rural_AP:"গ্রামীণ অন্ধ্রপ্রদেশ",Rural_TN:"গ্রামীণ তামিলনাড়ু",Rural_Gujarat:"গ্রামীণ গুজরাত (কচ্ছ)" },
+  mr: { Delhi:"दिल्ली",Mumbai:"मुंबई",Bangalore:"बेंगलुरु",Kolkata:"कोलकाता",Chennai:"चेन्नई",Chandigarh:"चंडीगड",Pune:"पुणे",Patna:"पटना",Hyderabad:"हैदराबाद",Kanpur:"कानपूर",Jaipur:"जयपूर",Lucknow:"लखनौ",Ahmedabad:"अहमदाबाद",Bhopal:"भोपाळ",Bhubaneswar:"भुवनेश्वर",Guwahati:"गुवाहाटी",Thiruvananthapuram:"तिरुवनंतपुरम",Dehradun:"देहरादून",Raipur:"रायपूर",Ranchi:"रांची",Srinagar:"श्रीनगर",Nagpur:"नागपूर",Kochi:"कोची",Gurgaon:"गुरुग्राम",Maharashtra:"महाराष्ट्र",Karnataka:"कर्नाटक",Tamil_Nadu:"तमिळनाडू",Telangana:"तेलंगणा",Gujarat:"गुजरात",Haryana:"हरियाणा",Punjab:"पंजाब",Kerala:"केरळ",Andhra_Pradesh:"आंध्र प्रदेश",West_Bengal:"पश्चिम बंगाल",Rajasthan:"राजस्थान",Uttar_Pradesh:"उत्तर प्रदेश",Madhya_Pradesh:"मध्य प्रदेश",Bihar:"बिहार",Odisha:"ओडिशा",Assam:"आसाम",Jharkhand:"झारखंड",Chhattisgarh:"छत्तीसगड",Uttarakhand:"उत्तराखंड",Goa:"गोवा",Himachal_Pradesh:"हिमाचल प्रदेश",Tripura:"त्रिपुरा",Meghalaya:"मेघालय",Manipur:"मणिपूर",Nagaland:"नागालँड",Mizoram:"मिझोरम",Arunachal_Pradesh:"अरुणाचल प्रदेश",Sikkim:"सिक्कीम",Jammu_Kashmir:"जम्मू आणि काश्मीर",Ladakh:"लडाख",Puducherry:"पुदुच्चेरी",Andaman_Nicobar:"अंदमान आणि निकोबार",Rural_UP:"ग्रामीण उत्तर प्रदेश",Rural_Bihar:"ग्रामीण बिहार",Rural_Rajasthan:"ग्रामीण राजस्थान",Rural_MP:"ग्रामीण मध्य प्रदेश",Rural_Odisha:"ग्रामीण ओडिशा",Rural_Assam:"ग्रामीण आसाम",Rural_WB:"ग्रामीण पश्चिम बंगाल",Rural_Jharkhand:"ग्रामीण झारखंड",Rural_Maharashtra:"ग्रामीण महाराष्ट्र",Rural_Karnataka:"ग्रामीण कर्नाटक",Rural_AP:"ग्रामीण आंध्र प्रदेश",Rural_TN:"ग्रामीण तमिळनाडू",Rural_Gujarat:"ग्रामीण गुजरात (कच्छ)" },
+  te: { Delhi:"ఢిల్లీ",Mumbai:"ముంబై",Bangalore:"బెంగళూరు",Kolkata:"కోల్‌కతా",Chennai:"చెన్నై",Chandigarh:"చండీగఢ్",Pune:"పూణే",Patna:"పాట్నా",Hyderabad:"హైదరాబాద్",Kanpur:"కాన్పూర్",Jaipur:"జైపూర్",Lucknow:"లక్నో",Ahmedabad:"అహ్మదాబాద్",Bhopal:"భోపాల్",Bhubaneswar:"భువనేశ్వర్",Guwahati:"గువాహటి",Thiruvananthapuram:"తిరువనంతపురం",Dehradun:"దేహ్రాదూన్",Raipur:"రాయ్‌పూర్",Ranchi:"రాంచీ",Srinagar:"శ్రీనగర్",Nagpur:"నాగ్‌పూర్",Kochi:"కొచ్చి",Gurgaon:"గురుగ్రామ్",Maharashtra:"మహారాష్ట్ర",Karnataka:"కర్ణాటక",Tamil_Nadu:"తమిళనాడు",Telangana:"తెలంగాణ",Gujarat:"గుజరాత్",Haryana:"హర్యానా",Punjab:"పంజాబ్",Kerala:"కేరళ",Andhra_Pradesh:"ఆంధ్రప్రదేశ్",West_Bengal:"పశ్చిమ బెంగాల్",Rajasthan:"రాజస్థాన్",Uttar_Pradesh:"ఉత్తర ప్రదేశ్",Madhya_Pradesh:"మధ్య ప్రదేశ్",Bihar:"బీహార్",Odisha:"ఒడిశా",Assam:"అస్సాం",Jharkhand:"జార్ఖండ్",Chhattisgarh:"ఛత్తీస్‌గఢ్",Uttarakhand:"ఉత్తరాఖండ్",Goa:"గోవా",Himachal_Pradesh:"హిమాచల్ ప్రదేశ్",Tripura:"త్రిపుర",Meghalaya:"మేఘాలయ",Manipur:"మణిపూర్",Nagaland:"నాగాలాండ్",Mizoram:"మిజోరం",Arunachal_Pradesh:"అరుణాచల్ ప్రదేశ్",Sikkim:"సిక్కిం",Jammu_Kashmir:"జమ్మూ మరియు కాశ్మీర్",Ladakh:"లడఖ్",Puducherry:"పుదుచ్చేరి",Andaman_Nicobar:"అండమాన్ మరియు నికోబార్",Rural_UP:"గ్రామీణ ఉత్తర ప్రదేశ్",Rural_Bihar:"గ్రామీణ బీహార్",Rural_Rajasthan:"గ్రామీణ రాజస్థాన్",Rural_MP:"గ్రామీణ మధ్య ప్రదేశ్",Rural_Odisha:"గ్రామీణ ఒడిశా",Rural_Assam:"గ్రామీణ అస్సాం",Rural_WB:"గ్రామీణ పశ్చిమ బెంగాల్",Rural_Jharkhand:"గ్రామీణ జార్ఖండ్",Rural_Maharashtra:"గ్రామీణ మహారాష్ట్ర",Rural_Karnataka:"గ్రామీణ కర్ణాటక",Rural_AP:"గ్రామీణ ఆంధ్రప్రదేశ్",Rural_TN:"గ్రామీణ తమిళనాడు",Rural_Gujarat:"గ్రామీణ గుజరాత్ (కచ్)" },
+  ta: { Delhi:"டெல்லி",Mumbai:"மும்பை",Bangalore:"பெங்களூரு",Kolkata:"கொல்கத்தா",Chennai:"சென்னை",Chandigarh:"சண்டிகர்",Pune:"புனே",Patna:"பாட்னா",Hyderabad:"ஹைதராபாத்",Kanpur:"கான்பூர்",Jaipur:"ஜெய்ப்பூர்",Lucknow:"லக்னோ",Ahmedabad:"அகமதாபாத்",Bhopal:"போபால்",Bhubaneswar:"புவனேஸ்வர்",Guwahati:"குவாஹாட்டி",Thiruvananthapuram:"திருவனந்தபுரம்",Dehradun:"டேராடூன்",Raipur:"ராய்ப்பூர்",Ranchi:"ராஞ்சி",Srinagar:"ஸ்ரீநகர்",Nagpur:"நாக்பூர்",Kochi:"கொச்சி",Gurgaon:"குருகிராம்",Maharashtra:"மகாராஷ்டிரா",Karnataka:"கர்நாடகா",Tamil_Nadu:"தமிழ்நாடு",Telangana:"தெலங்காணா",Gujarat:"குஜராத்",Haryana:"ஹரியானா",Punjab:"பஞ்சாப்",Kerala:"கேரளா",Andhra_Pradesh:"ஆந்திரப்பிரதேசம்",West_Bengal:"மேற்கு வங்காளம்",Rajasthan:"ராஜஸ்தான்",Uttar_Pradesh:"உத்தரப் பிரதேசம்",Madhya_Pradesh:"மத்தியப் பிரதேசம்",Bihar:"பீகார்",Odisha:"ஒடிசா",Assam:"அசாம்",Jharkhand:"ஜார்க்கண்ட்",Chhattisgarh:"சத்தீஸ்கர்",Uttarakhand:"உத்தராகண்ட்",Goa:"கோவா",Himachal_Pradesh:"இமாச்சலப் பிரதேசம்",Tripura:"திரிபுரா",Meghalaya:"மேகாலயா",Manipur:"மணிப்பூர்",Nagaland:"நாகாலாந்து",Mizoram:"மிசோரம்",Arunachal_Pradesh:"அருணாசலப் பிரதேசம்",Sikkim:"சிக்கிம்",Jammu_Kashmir:"ஜம்மு காஷ்மீர்",Ladakh:"லடாக்",Puducherry:"புதுச்சேரி",Andaman_Nicobar:"அந்தமான் நிக்கோபார்",Rural_UP:"கிராமப்புற உத்தரப் பிரதேசம்",Rural_Bihar:"கிராமப்புற பீகார்",Rural_Rajasthan:"கிராமப்புற ராஜஸ்தான்",Rural_MP:"கிராமப்புற மத்தியப் பிரதேசம்",Rural_Odisha:"கிராமப்புற ஒடிசா",Rural_Assam:"கிராமப்புற அசாம்",Rural_WB:"கிராமப்புற மேற்கு வங்காளம்",Rural_Jharkhand:"கிராமப்புற ஜார்க்கண்ட்",Rural_Maharashtra:"கிராமப்புற மகாராஷ்டிரா",Rural_Karnataka:"கிராமப்புற கர்நாடகா",Rural_AP:"கிராமப்புற ஆந்திரப்பிரதேசம்",Rural_TN:"கிராமப்புற தமிழ்நாடு",Rural_Gujarat:"கிராமப்புற குஜராத் (கட்ச்)" },
+  gu: { Delhi:"દિલ્હી",Mumbai:"મુંબઈ",Bangalore:"બેંગલુરુ",Kolkata:"કોલકાતા",Chennai:"ચેન્નઈ",Chandigarh:"ચંડીગઢ",Pune:"પુણે",Patna:"પટના",Hyderabad:"હૈદરાબાદ",Kanpur:"કાનપુર",Jaipur:"જયપુર",Lucknow:"લખનૌ",Ahmedabad:"અમદાવાદ",Bhopal:"ભોપાલ",Bhubaneswar:"ભુવનેશ્વર",Guwahati:"ગુવાહાટી",Thiruvananthapuram:"તિરુવનંતપુરમ",Dehradun:"દેહરાદૂન",Raipur:"રાયપુર",Ranchi:"રાંચી",Srinagar:"શ્રીનગર",Nagpur:"નાગપુર",Kochi:"કોચી",Gurgaon:"ગુરુગ્રામ",Maharashtra:"મહારાષ્ટ્ર",Karnataka:"કર્ણાટક",Tamil_Nadu:"તમિલનાડુ",Telangana:"તેલંગાણા",Gujarat:"ગુજરાત",Haryana:"હરિયાણા",Punjab:"પંજાબ",Kerala:"કેરળ",Andhra_Pradesh:"આંધ્ર પ્રદેશ",West_Bengal:"પશ્ચિમ બંગાળ",Rajasthan:"રાજસ્થાન",Uttar_Pradesh:"ઉત્તર પ્રદેશ",Madhya_Pradesh:"મધ્ય પ્રદેશ",Bihar:"બિહાર",Odisha:"ઓડિશા",Assam:"આસામ",Jharkhand:"ઝારખંડ",Chhattisgarh:"છત્તીસગઢ",Uttarakhand:"ઉત્તરાખંડ",Goa:"ગોવા",Himachal_Pradesh:"હિમાચલ પ્રદેશ",Tripura:"ત્રિપુરા",Meghalaya:"મેઘાલય",Manipur:"મણિપુર",Nagaland:"નાગાલેન્ડ",Mizoram:"મિઝોરમ",Arunachal_Pradesh:"અરુણાચલ પ્રદેશ",Sikkim:"સિક્કિમ",Jammu_Kashmir:"જમ્મુ અને કાશ્મીર",Ladakh:"લદાખ",Puducherry:"પુદુચેરી",Andaman_Nicobar:"અંદામાન અને નિકોબાર",Rural_UP:"ગ્રામીણ ઉત્તર પ્રદેશ",Rural_Bihar:"ગ્રામીણ બિહાર",Rural_Rajasthan:"ગ્રામીણ રાજસ્થાન",Rural_MP:"ગ્રામીણ મધ્ય પ્રદેશ",Rural_Odisha:"ગ્રામીણ ઓડિશા",Rural_Assam:"ગ્રામીણ આસામ",Rural_WB:"ગ્રામીણ પશ્ચિમ બંગાળ",Rural_Jharkhand:"ગ્રામીણ ઝારખંડ",Rural_Maharashtra:"ગ્રામીણ મહારાષ્ટ્ર",Rural_Karnataka:"ગ્રામીણ કર્ણાટક",Rural_AP:"ગ્રામીણ આંધ્ર પ્રદેશ",Rural_TN:"ગ્રામીણ તમિલનાડુ",Rural_Gujarat:"ગ્રામીણ ગુજરાત (કચ્છ)" },
+  kn: { Delhi:"ದೆಹಲಿ",Mumbai:"ಮುಂಬೈ",Bangalore:"ಬೆಂಗಳೂರು",Kolkata:"ಕೋಲ್ಕತ್ತಾ",Chennai:"ಚೆನ್ನೈ",Chandigarh:"ಚಂಡೀಗಢ",Pune:"ಪುಣೆ",Patna:"ಪಾಟ್ನಾ",Hyderabad:"ಹೈದರಾಬಾದ್",Kanpur:"ಕಾನ್ಪುರ",Jaipur:"ಜೈಪುರ",Lucknow:"ಲಕ್ನೋ",Ahmedabad:"ಅಹಮದಾಬಾದ್",Bhopal:"ಭೋಪಾಲ",Bhubaneswar:"ಭುವನೇಶ್ವರ",Guwahati:"ಗುವಾಹಾಟಿ",Thiruvananthapuram:"ತಿರುವನಂತಪುರಂ",Dehradun:"ದೆಹ್ರದೂನ್",Raipur:"ರಾಯ್‌ಪುರ",Ranchi:"ರಾಂಚಿ",Srinagar:"ಶ್ರೀನಗರ",Nagpur:"ನಾಗಪುರ",Kochi:"ಕೊಚ್ಚಿ",Gurgaon:"ಗುರುಗ್ರಾಮ",Maharashtra:"ಮಹಾರಾಷ್ಟ್ರ",Karnataka:"ಕರ್ನಾಟಕ",Tamil_Nadu:"ತಮಿಳುನಾಡು",Telangana:"ತೆಲಂಗಾಣ",Gujarat:"ಗುಜರಾತ್",Haryana:"ಹರಿಯಾಣ",Punjab:"ಪಂಜಾಬ್",Kerala:"ಕೇರಳ",Andhra_Pradesh:"ಆಂಧ್ರಪ್ರದೇಶ",West_Bengal:"ಪಶ್ಚಿಮ ಬಂಗಾಳ",Rajasthan:"ರಾಜಸ್ಥಾನ",Uttar_Pradesh:"ಉತ್ತರ ಪ್ರದೇಶ",Madhya_Pradesh:"ಮಧ್ಯಪ್ರದೇಶ",Bihar:"ಬಿಹಾರ",Odisha:"ಒಡಿಶಾ",Assam:"ಅಸ್ಸಾಂ",Jharkhand:"ಝಾರ್ಖಂಡ್",Chhattisgarh:"ಛತ್ತೀಸ್‌ಗಢ",Uttarakhand:"ಉತ್ತರಾಖಂಡ",Goa:"ಗೋವಾ",Himachal_Pradesh:"ಹಿಮಾಚಲ ಪ್ರದೇಶ",Tripura:"ತ್ರಿಪುರ",Meghalaya:"ಮೇಘಾಲಯ",Manipur:"ಮಣಿಪುರ",Nagaland:"ನಾಗಾಲ್ಯಾಂಡ್",Mizoram:"ಮಿಜೋರಾಮ್",Arunachal_Pradesh:"ಅರುಣಾಚಲ ಪ್ರದೇಶ",Sikkim:"ಸಿಕ್ಕಿಂ",Jammu_Kashmir:"ಜಮ್ಮು ಮತ್ತು ಕಾಶ್ಮೀರ",Ladakh:"ಲಡಾಖ್",Puducherry:"ಪುದುಚೇರಿ",Andaman_Nicobar:"ಅಂಡಮಾನ್ ಮತ್ತು ನಿಕೋಬಾರ್",Rural_UP:"ಗ್ರಾಮೀಣ ಉತ್ತರ ಪ್ರದೇಶ",Rural_Bihar:"ಗ್ರಾಮೀಣ ಬಿಹಾರ",Rural_Rajasthan:"ಗ್ರಾಮೀಣ ರಾಜಸ್ಥಾನ",Rural_MP:"ಗ್ರಾಮೀಣ ಮಧ್ಯಪ್ರದೇಶ",Rural_Odisha:"ಗ್ರಾಮೀಣ ಒಡಿಶಾ",Rural_Assam:"ಗ್ರಾಮೀಣ ಅಸ್ಸಾಂ",Rural_WB:"ಗ್ರಾಮೀಣ ಪಶ್ಚಿಮ ಬಂಗಾಳ",Rural_Jharkhand:"ಗ್ರಾಮೀಣ ಝಾರ್ಖಂಡ್",Rural_Maharashtra:"ಗ್ರಾಮೀಣ ಮಹಾರಾಷ್ಟ್ರ",Rural_Karnataka:"ಗ್ರಾಮೀಣ ಕರ್ನಾಟಕ",Rural_AP:"ಗ್ರಾಮೀಣ ಆಂಧ್ರಪ್ರದೇಶ",Rural_TN:"ಗ್ರಾಮೀಣ ತಮಿಳುನಾಡು",Rural_Gujarat:"ಗ್ರಾಮೀಣ ಗುಜರಾತ್ (ಕಚ್ಛ)" },
 };
 
 function indName(val, lang) { return (IND_NAMES[lang] || {})[val] || null; }
@@ -97,7 +109,7 @@ function WageComparison({ wages, dwi, toUnit, unitLabel, lang }) {
   const lbl = unitLabel || "/mo";
   const tf = toUnit || (v => v);
   const bars = [
-    { label:tl(lang,'wc_dwiNeed'),  value:dwi.monthly,            color:"#0F2336", note: dwi.monthly === wages.effectiveMinWage ? '= legal min' : null },
+    { label:tl(lang,'wc_dwiNeed'),  value:dwi.monthly,            color:"#0F2336", note: dwi.monthly === wages.effectiveMinWage ? tl(lang,'wc_eqLegalMin') : null },
     { label:tl(lang,'wc_minWage'),  value:wages.effectiveMinWage, color:"#1A4F7A" },
     { label:tl(lang,'wc_p25'),      value:wages.realWageP25,      color:"#C47E17" },
     { label:tl(lang,'wc_p50'),      value:wages.realWageP50,      color:"#0E7C69" },
@@ -122,7 +134,7 @@ function WageComparison({ wages, dwi, toUnit, unitLabel, lang }) {
       ))}
       {dwi.monthly === wages.effectiveMinWage && (
         <div style={{ marginTop:12, padding:"8px 12px", background:"#EEF3F8", borderRadius:6, fontSize:11, color:"#4A6178" }}>
-          DLC equals the legal minimum here because the computed needs-based cost falls below the statutory wage floor — the law already mandates more.
+          {tl(lang,'wc_dlcEqualsLegal')}
         </div>
       )}
     </div>
@@ -180,9 +192,9 @@ function IncomeAnalysisPanel({ result, fmt, SYM, toUnit, ul, lang }) {
 
   // Include "Your income" in the list so sorting places it beside its natural Px neighbours
   const benchmarks = [
-    { key:'user',  label:'Your income', val:userMonthly,                     color:'#2563EB', bold:true },
+    { key:'user',  label: tl(lang,'income_your'), val:userMonthly,                     color:'#2563EB', bold:true },
     { key:'dlc',   label:'DLC',         val:result.dwi.monthly,              color:'#0F2336' },
-    { key:'legal', label:'Legal min',   val:result.wages.effectiveMinWage,   color:'#D97706' },
+    { key:'legal', label: tl(lang,'legalMin'),   val:result.wages.effectiveMinWage,   color:'#D97706' },
     { key:'p25',   label:'P25',         val:result.wages.realWageP25,        color:'#C4CEDE' },
     { key:'p50',   label:'P50',         val:result.wages.realWageP50,        color:'#9BA8B5' },
     { key:'p75',   label:'P75',         val:result.wages.realWageP75,        color:'#6B7F90' },
@@ -191,9 +203,9 @@ function IncomeAnalysisPanel({ result, fmt, SYM, toUnit, ul, lang }) {
   const maxCatScale = Math.max(...catList.map(c => Math.max(dlcAmt(c), userAmt(c))), 1);
 
   const allocViews = [
-    { key:'benchmark', label:'Income Benchmark' },
-    { key:'vs-dlc',    label:'DLC vs Actual'    },
-    { key:'vs-maslow', label:'Maslow Fit'       },
+    { key:'benchmark', label: tl(lang,'income_bench') },
+    { key:'vs-dlc',    label: tl(lang,'income_vs_dlc') },
+    { key:'vs-maslow', label: tl(lang,'income_maslow') },
   ];
 
   return (
@@ -205,12 +217,10 @@ function IncomeAnalysisPanel({ result, fmt, SYM, toUnit, ul, lang }) {
           cursor:"pointer", padding:0, fontFamily:"inherit", marginBottom: open ? 16 : 0 }}>
         <div style={{ textAlign:"left" }}>
           <div style={{ fontWeight:600, fontSize:13, color:"#0F2336" }}>
-            My Income Analysis
+            {tl(lang,'income_title')}
           </div>
           <div style={{ fontSize:11, color:"#9BA8B5", marginTop:2 }}>
-            {open
-              ? "Personalise with your actual income and spending distribution"
-              : "Enter your income to see how it compares to DLC and prevailing wages"}
+            {open ? tl(lang,'income_sub_open') : tl(lang,'income_sub_closed')}
           </div>
         </div>
         <span style={{ fontSize:14, color:"#9BA8B5", marginLeft:12,
@@ -221,7 +231,7 @@ function IncomeAnalysisPanel({ result, fmt, SYM, toUnit, ul, lang }) {
         <>
           {/* ── Income input ── */}
           <div style={{ background:"#F7F9FB", borderRadius:10, padding:"12px 14px", marginBottom:14 }}>
-            <div style={{ fontSize:11, color:"#6B7F90", marginBottom:8 }}>Your income</div>
+            <div style={{ fontSize:11, color:"#6B7F90", marginBottom:8 }}>{tl(lang,'income_your')}</div>
             <div style={{ display:"flex", gap:6, alignItems:"center" }}>
               <div style={{ display:"flex", alignItems:"center", flex:1,
                 background:"#fff", borderRadius:8,
@@ -236,7 +246,7 @@ function IncomeAnalysisPanel({ result, fmt, SYM, toUnit, ul, lang }) {
                     fontFamily:"inherit", minWidth:0 }} />
               </div>
               <div style={{ display:"flex", gap:2, background:"#EEF3F8", borderRadius:7, padding:2 }}>
-                {[['monthly','Mo'],['hourly','Hr'],['annual','Yr']].map(([k,l]) => (
+                {[['monthly', tl(lang,'income_mo')],['hourly', tl(lang,'income_hr')],['annual', tl(lang,'income_yr')]].map(([k,l]) => (
                   <button key={k} onClick={() => setIncomeUnit(k)}
                     style={{ padding:"5px 8px", borderRadius:5, border:"none", fontSize:11,
                       fontWeight:incomeUnit===k?600:400,
@@ -252,7 +262,7 @@ function IncomeAnalysisPanel({ result, fmt, SYM, toUnit, ul, lang }) {
             </div>
             {userMonthly > 0 && incomeUnit !== 'monthly' && (
               <div style={{ fontSize:11, color:"#6B7F90", marginTop:6 }}>
-                ≈ {uf(userMonthly)}/month
+                {tl(lang,'income_approx_mo').replace('{n}', uf(userMonthly))}
               </div>
             )}
           </div>
@@ -265,13 +275,13 @@ function IncomeAnalysisPanel({ result, fmt, SYM, toUnit, ul, lang }) {
                   alignItems:"center", marginBottom:8 }}>
                   <div style={{ fontSize:11, fontWeight:600, color:"#9BA8B5",
                     textTransform:"uppercase", letterSpacing:"0.06em" }}>
-                    Your spending allocation
+                    {tl(lang,'income_alloc')}
                   </div>
                   <button onClick={() => redistribute(userMonthly)}
                     style={{ fontSize:10, color:"#6B7F90", background:"transparent",
                       border:"1px solid #CBD5E1", borderRadius:5, padding:"3px 8px",
                       cursor:"pointer", fontFamily:"inherit" }}>
-                    Reset to recommended
+                    {tl(lang,'income_reset')}
                   </button>
                 </div>
 
@@ -332,10 +342,10 @@ function IncomeAnalysisPanel({ result, fmt, SYM, toUnit, ul, lang }) {
                 {/* Budget summary */}
                 <div style={{ marginTop:10, display:"flex", gap:8, flexWrap:"wrap" }}>
                   {[
-                    { label:"Total allocated", val:uf(totalAlloc),  col:"#0F2336" },
-                    { label:"Your income",      val:uf(userMonthly), col:"#2563EB" },
-                    { label: surplus >= 0 ? "Unallocated" : "Over-budget",
-                      val:(surplus>=0?"+":"")+uf(Math.abs(surplus))+(surplus<0?` over`:""),
+                    { label: tl(lang,'income_total_alloc'), val:uf(totalAlloc),  col:"#0F2336" },
+                    { label: tl(lang,'income_your'),      val:uf(userMonthly), col:"#2563EB" },
+                    { label: surplus >= 0 ? tl(lang,'income_unallocated') : tl(lang,'income_overbudget'),
+                      val:(surplus>=0?"+":"")+uf(Math.abs(surplus))+(surplus<0?` ${tl(lang,'income_over')}`:""),
                       col: surplus >= 0 ? "#0A5C4D" : "#B33A2A" },
                   ].map(c => (
                     <div key={c.label} style={{ flex:"1 1 100px", padding:"8px 10px",
@@ -372,11 +382,10 @@ function IncomeAnalysisPanel({ result, fmt, SYM, toUnit, ul, lang }) {
                       fontSize:12, lineHeight:1.6,
                       background: userMonthly >= result.dwi.monthly ? "#F0F9F6" : "#FEF2F0",
                       color: userMonthly >= result.dwi.monthly ? "#0A5C4D" : "#8A2010" }}>
-                      Your income is approximately at the&nbsp;
-                      <strong>P{userPx}</strong> of prevailing wages —&nbsp;
+                      {tl(lang,'income_at_p').replace('{p}', userPx)}
                       {userMonthly >= result.dwi.monthly
-                        ? `meets or exceeds DLC (${uf(result.dwi.monthly)}/mo)`
-                        : `below DLC by ${uf(result.dwi.monthly - userMonthly)}/mo`}
+                        ? tl(lang,'income_meets_dlc').replace('{n}', uf(result.dwi.monthly))
+                        : tl(lang,'income_below_dlc').replace('{n}', uf(result.dwi.monthly - userMonthly))}
                     </div>
                   )}
                   {benchmarks.map(b => (
@@ -408,9 +417,9 @@ function IncomeAnalysisPanel({ result, fmt, SYM, toUnit, ul, lang }) {
                 <div>
                   <div style={{ display:"flex", gap:14, marginBottom:12, flexWrap:"wrap" }}>
                     {[
-                      { color:"#9BA8B5", label:"Your allocation" },
-                      { color:"#B33A2A", label:"Gap to DLC" },
-                      { color:"#0E7C69", label:"Surplus above DLC" },
+                      { color:"#9BA8B5", label: tl(lang,'income_your_alloc') },
+                      { color:"#B33A2A", label: tl(lang,'income_gap_to') },
+                      { color:"#0E7C69", label: tl(lang,'income_surplus_above') },
                     ].map(l => (
                       <div key={l.label} style={{ display:"flex", alignItems:"center", gap:5 }}>
                         <span style={{ width:12, height:5, background:l.color,
@@ -480,7 +489,7 @@ function IncomeAnalysisPanel({ result, fmt, SYM, toUnit, ul, lang }) {
                         background: gap > 0 ? "#FEF2F0" : "#F0F9F6",
                         borderLeft:`3px solid ${gap > 0 ? "#B33A2A" : "#0E7C69"}` }}>
                         <span style={{ fontSize:12, color: gap > 0 ? "#8A2010" : "#0A5C4D" }}>
-                          {gap > 0 ? "Your allocation falls short of DLC" : "Your allocation meets or exceeds DLC"}
+                          {gap > 0 ? tl(lang,'income_short_of') : tl(lang,'income_meets_or')}
                         </span>
                         <span style={{ fontSize:13, fontWeight:700,
                           color: gap > 0 ? "#B33A2A" : "#0A5C4D" }}>
@@ -496,7 +505,7 @@ function IncomeAnalysisPanel({ result, fmt, SYM, toUnit, ul, lang }) {
               {allocView === 'vs-maslow' && (
                 <div>
                   <div style={{ fontSize:11, color:"#6B7F90", marginBottom:12 }}>
-                    Your <strong>% of income</strong> per category vs the DLC-recommended share.
+                    {tl(lang,'income_pct_vs')}
                     Orange = over-weighted · Blue = under-weighted.
                   </div>
                   {catList.map((cat, i) => {
@@ -1049,13 +1058,13 @@ function _unused_ActualSpendingEditor({ result, fmt, SYM, toUnit, ul, lang }) {
           <div style={{ marginTop:14, display:"grid",
             gridTemplateColumns:"repeat(auto-fit,minmax(130px,1fr))", gap:10 }}>
             {[
-              { label:"Total spending", val:uf(totalSpend),
-                sub: loans > 0 ? `incl. ${uf(loans)} loans` : "all categories",
+              { label: tl(lang,'income_total_spend'), val:uf(totalSpend),
+                sub: loans > 0 ? tl(lang,'income_incl_loans').replace('{n}', uf(loans)) : tl(lang,'income_all_cats'),
                 col:"#0F2336" },
-              { label:"Prevailing (P50)",  val:uf(p50), sub:"income baseline", col:"#0E7C69" },
-              { label: surplus >= 0 ? "Surplus" : "Shortfall",
+              { label: tl(lang,'income_p50'),  val:uf(p50), sub: tl(lang,'income_income_base'), col:"#0E7C69" },
+              { label: surplus >= 0 ? tl(lang,'income_surplus') : tl(lang,'income_shortfall'),
                 val: (surplus >= 0 ? "+" : "−") + uf(Math.abs(surplus)),
-                sub: surplus >= 0 ? "income covers spending" : "spending exceeds income",
+                sub: surplus >= 0 ? tl(lang,'income_covers') : tl(lang,'income_exceeds'),
                 col: surplus >= 0 ? "#0A5C4D" : "#B33A2A" },
             ].map(c => (
               <div key={c.label} style={{ padding:"10px 12px", background:"#F7F9FB", borderRadius:8 }}>
@@ -1070,7 +1079,7 @@ function _unused_ActualSpendingEditor({ result, fmt, SYM, toUnit, ul, lang }) {
           <div style={{ marginTop:16 }}>
             <div style={{ fontSize:11, fontWeight:600, color:"#9BA8B5",
               textTransform:"uppercase", letterSpacing:"0.06em", marginBottom:10 }}>
-              Your allocation vs DLC per tier
+              {tl(lang,'income_vs_tier')}
             </div>
             {tiers.map(tier => {
               const need   = tierDLC(tier);

@@ -48,29 +48,15 @@ export default function Methodology() {
           <div style={{ maxWidth:800, margin:"0 auto" }}>
 
             <p style={{ fontSize:15, color:"#4A6178", lineHeight:1.9, marginBottom:36 }}>
-              {lang==="hi"
-                ? "गरिमा वेतन सूचकांक एक तीन-चरणीय वैज्ञानिक मॉडल है। यह मास्लो की मानवीय आवश्यकताओं के पदानुक्रम पर आधारित एक आदर्शात्मक मानक है — केवल घरेलू व्यय डेटा पर नहीं। यह वेतन (जो लोग पाते हैं) से शुरू करने के बजाय जरूरतों (जो लोगों को खर्च करना होगा) से शुरू करता है।"
-                : "Dignity Index uses a three-stage scientific model to estimate what a dignified life actually costs. Rather than starting from wages (what people are paid), it starts from needs (what people must spend) and works backward to what income is required to meet those needs. Unlike methodologies that calibrate against observed household spending (which encodes deprivation as the target), the DI asks what workers should spend to meet their needs at their lifestyle level."}
+              {tl(lang, 'meth_intro')}
             </p>
 
             {/* Three stages */}
             <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))", gap:20, marginBottom:48 }}>
               {[
-                { num:"01", color:"#1A4F7A",
-                  title: lang==="hi" ? "उद्योग जीवनशैली वर्गीकरण" : "Industry Lifestyle Classification",
-                  body: lang==="hi"
-                    ? "प्रत्येक उद्योग को एक जीवनशैली स्कोर दिया जाता है जो उस क्षेत्र के श्रमिकों के औसत जीवन स्तर और खर्च करने की क्षमता को दर्शाता है। एक ईंट भट्ठे के मजदूर और एक सॉफ्टवेयर इंजीनियर को मूल रूप से अलग-अलग लागतों की आवश्यकता होती है, जिनमें मास्लो के विभिन्न स्तरों पर अलग-अलग अनुपात होते हैं; और इस प्रकार, उनका जीवनशैली स्कोर भी भिन्न होता है।"
-                    : "Every industry is assigned a lifestyle score reflecting the typical standard of living and spending capacity of workers in that sector. A brick kiln worker and a software engineer require fundamentally different cost baskets with different proportions across Maslow's tiers; and thus, different lifestyle score." },
-                { num:"02", color:"#0E7C69",
-                  title: lang==="hi" ? "मास्लो लागत अनुमान" : "Maslow Cost Estimation",
-                  body: lang==="hi"
-                    ? "खर्च की नौ कैटेगरी तय की गई हैं और उन्हें मैस्लो की ज़रूरतों की श्रेणी (हायरार्की) से जोड़ा गया है: खाना, ऊर्जा, घर, हेल्थकेयर, ट्रांसपोर्ट और मोबाइल/इंटरनेट (सुरक्षा का स्तर); सामाजिक भागीदारी (जुड़ाव); और फुर्सत के पल (सम्मान)। मध्यम और उच्च जीवन-शैली वाले स्तरों में, जहाँ बच्चे होते हैं, वहाँ बच्चों की देखभाल (चाइल्डकेयर) को भी शामिल किया जाता है। हर कैटेगरी को जीवन-शैली के हिसाब से एक फ़ंक्शन से बढ़ाया  जाता है, जिसमें शारीरिक ज़रूरतों की तुलना में उच्च-स्तरीय ज़रूरतों का दायरा तेज़ी से बढ़ता है।"
-                    : "Nine spending categories are computed and mapped to Maslow's hierarchy: food, energy, housing, healthcare, transport, and mobile/internet (Safety tier); social participation (Belonging); and leisure (Esteem). Childcare is added for Middle and higher lifestyle tiers when children are present. Each category is amplified by a lifestyle-specific function where higher-order needs scale more steeply than physiological needs. The per-worker's dignifed cost of living is then calculated based on total spending required across the family." },
-                { num:"03", color:"#7B52AB",
-                  title: lang==="hi" ? "आधार और निर्णय" : "Grounding & Verdict",
-                  body: lang==="hi"
-                    ? "प्रति श्रमिक लागत की तुलना विभिन्न प्रतिशत स्तरों पर प्रचलित वास्तविक मजदूरी और लागू कानूनी न्यूनतम मजदूरी से की जाती है, जिससे प्राथमिकता स्तर का निर्णय (1-4) प्राप्त होता है। हमारी नवीन गरिमा संकट पहचान प्रणाली अनौपचारिक क्षेत्रों में मजदूरी शोषण की पहचान करने के लिए जीवनशैली स्कोर का उपयोग करती है, जिससे सबसे कमजोर श्रमिकों के लिए मजदूरी अंतर के व्यवस्थित रूप से कम आंकलन को रोका जा सके। जब प्रचलित मजदूरी कानूनी न्यूनतम मजदूरी के 75% से कम हो जाती है, तो अनौपचारिकता का एक अलग संकेत मिलता है, जो गरिमा अंतर और प्रवर्तन विफलता दोनों को दर्शाता है।"
-                    : "The per-worker cost basket is compared against real prevailing wages at different percentile levels and the applicable legal minimum wage to produce a Priority Tier verdict (1–4). Our novel dignity crisis detection mechanism uses the lifestyle score to identify wage exploitation in informal sectors, preventing the systematic understatement of wage gaps for the most vulnerable workers. A separate informality flag is raised when prevailing wages fall below 75% of the legal minimum, indicating both a dignity gap and an enforcement failure." },
+                { num:"01", color:"#1A4F7A", title: tl(lang,'meth_s1t'), body: tl(lang,'meth_s1b') },
+                { num:"02", color:"#0E7C69", title: tl(lang,'meth_s2t'), body: tl(lang,'meth_s2b') },
+                { num:"03", color:"#7B52AB", title: tl(lang,'meth_s3t'), body: tl(lang,'meth_s3b') },
               ].map((s) => (
                 <div key={s.num} style={{ background:"#F7F9FB", borderRadius:12, padding:"24px 20px", borderTop:`3px solid ${s.color}` }}>
                   <div style={{ fontSize:32, fontWeight:700, color:"rgba(15,35,54,0.1)", fontFamily:"'DM Serif Display',serif", marginBottom:10 }}>{s.num}</div>
@@ -85,23 +71,16 @@ export default function Methodology() {
               {tl(lang, 'meth_h2_interpret')}
             </h2>
             <p style={{ fontSize:14, color:"#4A6178", lineHeight:1.8, marginBottom:16 }}>
-              {lang==="hi"
-                ? "प्रत्येक DI परिणाम में पाँच मुख्य आउटपुट हैं: गरिमा वेतन (प्रति-कर्मचारी टेक-होम), कानूनी न्यूनतम वेतन, प्रचलित बाजार वेतन (P25/P50/P75), प्राथमिकता स्तर (1–4), और डेटा कवरेज के अनुसार मॉडल विश्वास स्कोर।"
-                : "Every result shows five outputs: the Dignified Living Cost (per-earner monthly estimate), the Legal Minimum Wage (statutory floor), the Prevailing Market Wage (P25/P50/P75), a Priority Tier (1–4), and a model confidence score adjusted for data coverage. The household note shows how total family cost is divided by estimated earners to reach the per-person figure."}
+              {tl(lang, 'meth_interpretP')}
             </p>
 
             <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))", gap:12, marginBottom:32 }}>
-              {(lang==="hi" ? [
-                { tier:"स्तर 1", label:"गरिमा प्राप्त",    color:"#0E7C69", bg:"#F0F9F6", body:"प्रचलित वेतन DI के बराबर या उससे अधिक है।" },
-                { tier:"स्तर 2", label:"कानून सुरक्षित", color:"#1A4F7A", bg:"#EEF6FF", body:"कानूनी न्यूनतम पहले से ही मास्लो टोकरी से अधिक है।" },
-                { tier:"स्तर 3", label:"टोकरी न्यूनतम",  color:"#8A5600", bg:"#FFF8EC", body:"प्रचलित वेतन DI टोकरी से नीचे है।" },
-                { tier:"स्तर 4", label:"गरिमा संकट",     color:"#B33A2A", bg:"#FEF2F0", body:"प्रचलित वेतन DI और कानूनी न्यूनतम दोनों से नीचे है।" },
-              ] : [
-                { tier:"Tier 1", label:"Dignity Met",    color:"#0E7C69", bg:"#F0F9F6", body:"Prevailing wages meet or exceed the DI." },
-                { tier:"Tier 2", label:"Law Protecting", color:"#1A4F7A", bg:"#EEF6FF", body:"The legal minimum already exceeds the Maslow basket." },
-                { tier:"Tier 3", label:"Basket Minimum", color:"#8A5600", bg:"#FFF8EC", body:"Prevailing wages fall below the DI basket." },
-                { tier:"Tier 4", label:"Dignity Crisis", color:"#B33A2A", bg:"#FEF2F0", body:"Prevailing wages fall below both the DI and the legal minimum." },
-              ]).map(t => (
+              {[
+                { tier: tl(lang,'meth_t1'), label: tl(lang,'meth_t1label'), color:"#0E7C69", bg:"#F0F9F6", body: tl(lang,'meth_t1body') },
+                { tier: tl(lang,'meth_t2'), label: tl(lang,'meth_t2label'), color:"#1A4F7A", bg:"#EEF6FF", body: tl(lang,'meth_t2body') },
+                { tier: tl(lang,'meth_t3'), label: tl(lang,'meth_t3label'), color:"#8A5600", bg:"#FFF8EC", body: tl(lang,'meth_t3body') },
+                { tier: tl(lang,'meth_t4'), label: tl(lang,'meth_t4label'), color:"#B33A2A", bg:"#FEF2F0", body: tl(lang,'meth_t4body') },
+              ].map(t => (
                 <div key={t.tier} style={{ background:t.bg, borderRadius:10, padding:"14px 14px", borderLeft:`3px solid ${t.color}` }}>
                   <div style={{ fontSize:11, fontWeight:700, color:t.color, letterSpacing:"0.06em", marginBottom:4 }}>{t.tier} — {t.label}</div>
                   <div style={{ fontSize:12, color:"#4A6178", lineHeight:1.6 }}>{t.body}</div>
@@ -110,15 +89,9 @@ export default function Methodology() {
             </div>
 
             <div style={{ fontSize:13, color:"#6B7F90", lineHeight:1.7, padding:"14px 18px", background:"#F7F9FB", borderRadius:8, marginBottom:48 }}>
-              {lang==="hi" ? (
-                <>
-                  <strong style={{ color:"#4A6178" }}>महत्वपूर्ण:</strong> गरिमापूर्ण जीवन की लागत एक प्रति-कमाने वाले, कर-पश्चात मासिक आंकड़ा है — परिवार की जरूरतों को उनकी जीवनशैली के स्तर पर पूरा करने के लिए एक कमाने वाले सदस्य को वास्तव में कितना प्राप्त होना चाहिए। यह सकल CTC नहीं है। नियोक्ताओं को सकल CTC निकालने के लिए नियोक्ता-पक्ष PF (12%) और ESIC (3.25%) हेतु लगभग 24% तथा लागू आयकर जोड़ना चाहिए।
-                </>
-              ) : (
-                <>
-                  <strong style={{ color:"#4A6178" }}>Important:</strong> The Dignified Living Cost is a per-earner, post-tax monthly figure — what one earning member must actually receive to cover the household&apos;s needs at their lifestyle level. It is not a gross CTC. Employers should add ~24% for employer-side PF (12%) and ESIC (3.25%) plus applicable income tax to arrive at the gross CTC.
-                </>
-              )}
+              <>
+                <strong style={{ color:"#4A6178" }}>{tl(lang, 'meth_important')}</strong> {tl(lang, 'meth_importantBody')}
+              </>
             </div>
 
             {/* Data sources */}
@@ -126,20 +99,18 @@ export default function Methodology() {
               {tl(lang, 'meth_h2_data')}
             </h2>
             <p style={{ fontSize:14, color:"#4A6178", lineHeight:1.8, marginBottom:24 }}>
-              {lang==="hi"
-                ? "DI लागत टोकरी दिल्ली संदर्भ से शुरू होती है। प्रत्येक राज्य की राजधानी न्यूम्बियो कीमतों (नवंबर 2026) से मापी जाती है; राज्य के अन्य स्थान राजधानी से दूरी के आधार पर निकाले जाते हैं। यह सापेक्ष जीवन-लागत स्केलर है — अंकर/NSS पंक्तियाँ नहीं।"
-                : "DI cost baskets start from a Delhi reference. Each Indian state capital (and a few extra cities) is scaled from that basket with Numbeo crowd prices (November 2026). Other locations in the state are then derived from the capital using distance: housing falls faster than food and energy. This is a relative cost-of-living scaler — not Anker Methodology or NSS/rent/tariff line items. Minimum wage floors are sourced from official government notifications and updated biannually following Central Government VDA revision cycles (April and October)."}
+              {tl(lang, 'meth_dataP')}
             </p>
 
             {[
-              { flag:"🇮🇳", country:"India", sources:[
+              { flag:"🇮🇳", country: tl(lang,'meth_src_india'), sources:[
                 { label:"CLC Central Sphere — VDA Revision April 2026", desc:"Official minimum wage notification, CPI-IW 424.80, effective 01/04/2026.", url:"https://clc.gov.in/clc/min-wages" },
                 { label:"State Government Minimum Wage Notifications 2025–26", desc:"All 28 states + 8 Union Territories, covering industry-specific and area-specific rates.", url:"https://labour.gov.in/wagecell" },
                 { label:"Annual Survey of Industries (ASI) 2022–23", desc:"Industry-level wage distribution data (P25, P50, P75) from Ministry of Statistics.", url:"https://mospi.gov.in/web/mospi/annual-survey-of-industries" },
                 { label:"Code on Wages, 2019", desc:"Statutory framework for minimum wages, overtime, piece-rate floors, and wage definitions.", url:"https://labour.gov.in/sites/default/files/TheCodeonWages2019.pdf" },
                 { label:"Numbeo Cost of Living — India state capitals (Nov 2026)", desc:"Relative scaler for capital-city baskets. Each capital's food, energy, housing, healthcare, transport, social, and leisure lumps are the Delhi dignity basket × that city's Numbeo price ratio. Other locations in the state are derived from the capital with category-specific distance decay (housing falls fastest). Proxies where Numbeo has no capital page: Ahmedabad for Gandhinagar, Hyderabad for Amaravati, Dehradun for Shimla, Guwahati for other North-East capitals. Housing stays a modest dignified unit (~77% of 1BR outside centre). Crowd-sourced; thin samples are flagged. Not Anker or NSS line items.", url:"https://www.numbeo.com/cost-of-living/country_result.jsp?country=India" },
               ]},
-              { flag:"🌐", country:"Methodology Reference", sources:[
+              { flag:"🌐", country: tl(lang,'meth_src_ref'), sources:[
                 { label:"Anker & Anker (2017) — Living Wages Around the World", desc:"The Global Living Wage Coalition (GLWC) Anker Methodology. The DI is validated against GLWC published benchmarks for India.", url:"https://www.globallivingwage.org/anker-methodology/" },
                 { label:"MIT Living Wage Institute (2026) — Living Wage Benchmark Series", desc:"Technical framework for cost component selection. Informed the DI's addition of mobile/internet and childcare as separate basket components.", url:"https://livingwage.mit.edu" },
                 { label:"Maslow, A.H. (1943) — A Theory of Human Motivation", desc:"Theoretical foundation for the DI cost basket structure and lifestyle amplification model.", url:"https://psychclassics.yorku.ca/Maslow/motivation.htm" },
