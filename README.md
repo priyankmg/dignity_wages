@@ -160,11 +160,23 @@ npm run dev    # http://localhost:3000
 
 The app runs **without a database** — wage, region, and ASUSE fallbacks live in `pages/api/dwi.js` and `lib/*`.
 
-If the dev server returns 500 after a production build, remove the stale cache and restart:
+If the dev server returns **500** after a production build, remove the stale cache and restart:
 
 ```bash
 rm -rf .next && npm run dev
 ```
+
+If you see **`EADDRINUSE` / port 3000 already in use**, another process (often a previous `next dev`) is still running. Either stop it or use another port:
+
+```bash
+# macOS / Linux — free port 3000 (then npm run dev again)
+lsof -ti:3000 | xargs kill
+
+# or pick an explicit port
+npm run dev -- -p 3005
+```
+
+Next.js may auto-pick **3001, 3002, …** — check the terminal for the actual `Local:` URL.
 
 ### Environment variables (optional)
 
