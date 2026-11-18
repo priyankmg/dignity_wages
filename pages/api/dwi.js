@@ -2110,9 +2110,28 @@ function computeDWI({ country, industry, region, familySize, employmentType = 'w
 async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error:'Method not allowed' });
 
-  const { country, industry, region, familySize = 3, employment_type = 'wage_employed' } = req.body;
-  if (!country || !industry || !region)
-    return res.status(400).json({ error:'country, industry, and region are required' });
+  const { guardDwiRequest } = await import('../../lib/abuseGuard.js');
+  const { normalizeDwiInput } = await import('../../lib/dwiInput.js');
+
+  const parsed = normalizeDwiInput(req.body || {});
+  if (!parsed.ok) {
+    return res.status(parsed.status).json({ error: parsed.error });
+  }
+
+  const guard = guardDwiRequest(req, {
+    industry: parsed.industry,
+    region: parsed.region,
+  });
+  if (!guard.ok) {
+    res.setHeader('Retry-After', String(guard.retryAfterSec));
+    return res.status(guard.status).json({
+      error: guard.error,
+      message: 'Too many requests. Please wait before trying again.',
+      retryAfterSec: guard.retryAfterSec,
+    });
+  }
+
+  const { country, industry, region, familySize, employment_type } = parsed;
 
   let indData, regData, baseCosts, tierMults, asuseData = null, dataSource = 'fallback';
 
@@ -2163,7 +2182,7 @@ async function handler(req, res) {
     // asuseData stays null → resolveAsuse falls back to FB_ASUSE
   }
 
-  const result = computeDWI({ country, industry, region, familySize:parseInt(familySize), employmentType: employment_type, indData, regData, baseCosts, tierMults, asuseData });
+  const result = computeDWI({ country, industry, region, familySize, employmentType: employment_type, indData, regData, baseCosts, tierMults, asuseData });
   if (!result) {
     return res.status(400).json({
       error: 'Unknown combination — check country, industry, and region values',

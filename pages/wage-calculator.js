@@ -2,7 +2,7 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import Head from "next/head";
 import { INDUSTRIES } from "../lib/industries";
-import { STATES_IN, locationsForState, LOCATION_I18N } from "../lib/locations";
+import { STATES_IN, LOCATION_I18N } from "../lib/locations";
 import SiteNav from "../components/SiteNav";
 import { useLanguage } from "../components/LanguageProvider";
 import SiteFooter from "../components/SiteFooter";
@@ -13,6 +13,7 @@ import {
   TIER_ORDER, TIER_COLOR, classifyCategory,
 } from "../lib/maslowTiers";
 import SavingsAdvice from "../components/SavingsAdvice";
+import LocationCombobox from "../components/LocationCombobox";
 import { UI, tl } from "../lib/i18n";
 
 const COUNTRY = "IN";
@@ -1564,8 +1565,11 @@ export default function WageCalculator() {
   const [loading,        setLoading]        = useState(false);
   const [result,         setResult]         = useState(null);
   const [error,          setError]          = useState("");
+  const [geoNote,        setGeoNote]        = useState("");
+  const [locating,       setLocating]       = useState(false);
   const sessionRef   = useRef(null);
   const sessionStart = useRef(null);
+  const geoTriedRef  = useRef(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -1580,8 +1584,6 @@ export default function WageCalculator() {
   }, []);
 
   const availableIndustries = INDUSTRIES.filter(i => i.available.includes(COUNTRY));
-  const stateLocations = useMemo(() => locationsForState(state), [state]);
-
   const industryGroups = useMemo(() => [
     { label:tl(lang,'ig_knowledge'), items:availableIndustries.filter(i => i.lifestyle >= 7) },
     { label:tl(lang,'ig_services'),  items:availableIndustries.filter(i => i.lifestyle >= 4 && i.lifestyle < 7) },
@@ -1592,7 +1594,64 @@ export default function WageCalculator() {
     setRegion("");
     setResult(null);
     setError("");
+    setGeoNote("");
   }, [state]);
+
+  const applyGeoSuggestion = useCallback((data) => {
+    if (!data?.ok || !data.state) return;
+    setState((s) => s || data.state);
+    if (data.region) setRegion((r) => r || data.region);
+    setGeoNote(tl(lang, "calc_geoApplied"));
+  }, [lang]);
+
+  useEffect(() => {
+    if (geoTriedRef.current || typeof window === "undefined") return;
+    geoTriedRef.current = true;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/geo-hint");
+        const data = await res.json();
+        if (!cancelled) applyGeoSuggestion(data);
+      } catch { /* ignore */ }
+    })();
+    return () => { cancelled = true; };
+  }, [applyGeoSuggestion]);
+
+  const useDeviceLocation = useCallback(() => {
+    if (typeof window === "undefined" || !navigator.geolocation) {
+      setError(tl(lang, "calc_geoUnavailable"));
+      return;
+    }
+    setLocating(true);
+    setError("");
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        try {
+          const res = await fetch("/api/reverse-geo", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            setError(tl(lang, "calc_geoUnavailable"));
+          } else {
+            applyGeoSuggestion(data);
+          }
+        } catch {
+          setError(tl(lang, "calc_geoUnavailable"));
+        } finally {
+          setLocating(false);
+        }
+      },
+      () => {
+        setError(tl(lang, "calc_geoDenied"));
+        setLocating(false);
+      },
+      { enableHighAccuracy: false, timeout: 12000, maximumAge: 600000 },
+    );
+  }, [lang, applyGeoSuggestion]);
 
   const selectedIndustryMeta = useMemo(() => INDUSTRIES.find(i => i.value === industry), [industry]);
   const showEmpToggle = selectedIndustryMeta?.allows_own_account === true;
@@ -1611,9 +1670,12 @@ export default function WageCalculator() {
     if (showEmpToggle && employmentType === null) { setError(tl(lang,'calc_errEmpType')); return; }
     setError(""); setLoading(true); setResult(null);
     try {
-      const res = await fetch("/api/dwi", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({country:COUNTRY,industry,region,familySize:parseInt(family),employment_type:resolvedEmpType}) });
+      const headers = { "Content-Type": "application/json" };
+      if (sessionRef.current) headers["X-DI-Session"] = sessionRef.current;
+      const res = await fetch("/api/dwi", { method:"POST", headers, body:JSON.stringify({country:COUNTRY,industry,region,familySize:parseInt(family),employment_type:resolvedEmpType}) });
       const text = await res.text();
       let data; try { data=JSON.parse(text); } catch { throw new Error(`Server returned an unexpected response (status ${res.status}).`); }
+      if (res.status === 429) throw new Error(data.message || tl(lang, "calc_errRateLimit"));
       if (!res.ok) throw new Error(data.error||"Server error");
       setResult(data);
       if (sessionRef.current) sendAudit({session_id:sessionRef.current,event_type:"query",industry,region,family_size:parseInt(family),session_started_at:sessionStart.current});
@@ -1713,25 +1775,32 @@ export default function WageCalculator() {
             </div>
             <div>
               <label style={{ display:"block", fontSize:11, fontWeight:600, color:"#4A6178", letterSpacing:"0.06em", textTransform:"uppercase", marginBottom:8 }}>{tl(lang,'calc_location')}</label>
-              <select value={region} onChange={e => setRegion(e.target.value)} disabled={!state}
-                style={{ width:"100%", padding:"10px 12px", borderRadius:10, border:"1px solid rgba(15,35,54,0.2)", fontSize:13, color:region?"#0F2336":"#9BA8B5", background:state?"#fff":"#F7F9FB", fontFamily:"inherit", appearance:"none", cursor:state?"pointer":"not-allowed", outline:"none" }}>
-                <option value="">{tl(lang,'calc_selectLocation')}</option>
-                {stateLocations.cities.length > 0 && (
-                  <optgroup label={tl(lang,'loc_cities')}>
-                    {stateLocations.cities.map(c => (
-                      <option key={c.value} value={c.value}>{locName(c, lang)}</option>
-                    ))}
-                  </optgroup>
-                )}
-                {stateLocations.rural.length > 0 && (
-                  <optgroup label={tl(lang,'loc_rural')}>
-                    {stateLocations.rural.map(c => (
-                      <option key={c.value} value={c.value}>{locName(c, lang)}</option>
-                    ))}
-                  </optgroup>
-                )}
-              </select>
+              <LocationCombobox
+                lang={lang}
+                state={state}
+                region={region}
+                setRegion={setRegion}
+                locName={locName}
+                disabled={!state}
+              />
             </div>
+          </div>
+          <div style={{ display:"flex", flexWrap:"wrap", alignItems:"center", gap:10, marginBottom:16, marginTop:-4 }}>
+            <button
+              type="button"
+              onClick={useDeviceLocation}
+              disabled={locating}
+              style={{
+                padding:"8px 14px", borderRadius:8, border:"1px solid rgba(15,35,54,0.18)",
+                background:"#F7F9FB", fontSize:12, fontWeight:500, color:"#0F2336",
+                cursor:locating?"wait":"pointer", fontFamily:"inherit",
+              }}
+            >
+              {locating ? tl(lang, "calc_computing") : tl(lang, "calc_useLocation")}
+            </button>
+            {geoNote && (
+              <span style={{ fontSize:11, color:"#6B7F90", lineHeight:1.4 }}>{geoNote}</span>
+            )}
           </div>
 
           {/* Family size */}
