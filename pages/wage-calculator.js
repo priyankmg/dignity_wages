@@ -2,7 +2,12 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import Head from "next/head";
 import { INDUSTRIES } from "../lib/industries";
-import { STATES_IN, LOCATION_I18N } from "../lib/locations";
+import {
+  STATES_IN,
+  LOCATION_I18N,
+  resolveTypedLocation,
+  findLocationAcrossStates,
+} from "../lib/locations";
 import SiteNav from "../components/SiteNav";
 import { useLanguage } from "../components/LanguageProvider";
 import SiteFooter from "../components/SiteFooter";
@@ -1566,6 +1571,8 @@ export default function WageCalculator() {
   const [result,         setResult]         = useState(null);
   const [error,          setError]          = useState("");
   const [geoNote,        setGeoNote]        = useState("");
+  const [locHint,        setLocHint]        = useState("");
+  const [locQuery,       setLocQuery]       = useState("");
   const [locating,       setLocating]       = useState(false);
   const sessionRef   = useRef(null);
   const sessionStart = useRef(null);
@@ -1595,7 +1602,21 @@ export default function WageCalculator() {
     setResult(null);
     setError("");
     setGeoNote("");
+    setLocHint("");
   }, [state]);
+
+  const applyCrossStateLocation = useCallback(
+    (match) => {
+      setState(match.state);
+      setRegion(match.region);
+      const msg = tl(lang, "calc_locationAutoState")
+        .replace("{city}", match.cityLabel)
+        .replace("{state}", match.stateLabel);
+      setLocHint(msg);
+      setError("");
+    },
+    [lang],
+  );
 
   const applyGeoSuggestion = useCallback((data) => {
     if (!data?.ok || !data.state) return;
@@ -1666,21 +1687,49 @@ export default function WageCalculator() {
 
   const handleSubmit = useCallback(async (e) => {
     if (e?.preventDefault) e.preventDefault();
-    if (!industry || !state || !region) { setError(tl(lang,'calc_errBoth')); return; }
+    let stateVal = state;
+    let regionVal = region;
+    const q = locQuery.trim();
+
+    if (!regionVal && q) {
+      if (stateVal) regionVal = resolveTypedLocation(stateVal, q) || "";
+      if (!regionVal) {
+        const cross = findLocationAcrossStates(q);
+        if (cross) {
+          stateVal = cross.state;
+          regionVal = cross.region;
+          setState(cross.state);
+          setRegion(cross.region);
+          setLocHint(
+            tl(lang, "calc_locationAutoState")
+              .replace("{city}", cross.cityLabel)
+              .replace("{state}", cross.stateLabel),
+          );
+        }
+      } else {
+        setRegion(regionVal);
+      }
+    }
+
+    if (!industry || !stateVal || !regionVal) {
+      if (stateVal && q && !regionVal) setError(tl(lang, "calc_locationNoMatch"));
+      else setError(tl(lang, "calc_errBoth"));
+      return;
+    }
     if (showEmpToggle && employmentType === null) { setError(tl(lang,'calc_errEmpType')); return; }
     setError(""); setLoading(true); setResult(null);
     try {
       const headers = { "Content-Type": "application/json" };
       if (sessionRef.current) headers["X-DWI-Session"] = sessionRef.current;
-      const res = await fetch("/api/dwi", { method:"POST", headers, body:JSON.stringify({country:COUNTRY,industry,region,familySize:parseInt(family),employment_type:resolvedEmpType}) });
+      const res = await fetch("/api/dwi", { method:"POST", headers, body:JSON.stringify({country:COUNTRY,industry,region:regionVal,familySize:parseInt(family),employment_type:resolvedEmpType}) });
       const text = await res.text();
       let data; try { data=JSON.parse(text); } catch { throw new Error(`Server returned an unexpected response (status ${res.status}).`); }
       if (res.status === 429) throw new Error(data.message || tl(lang, "calc_errRateLimit"));
       if (!res.ok) throw new Error(data.error||"Server error");
       setResult(data);
-      if (sessionRef.current) sendAudit({session_id:sessionRef.current,event_type:"query",industry,region,family_size:parseInt(family),session_started_at:sessionStart.current});
+      if (sessionRef.current) sendAudit({session_id:sessionRef.current,event_type:"query",industry,region:regionVal,family_size:parseInt(family),session_started_at:sessionStart.current});
     } catch(err) { setError(err.message); } finally { setLoading(false); }
-  }, [industry, state, region, family, lang, resolvedEmpType, showEmpToggle, employmentType]);
+  }, [industry, state, region, locQuery, family, lang, resolvedEmpType, showEmpToggle, employmentType]);
 
   useEffect(() => { if (result && industry && region) handleSubmit(null); }, [family]); // eslint-disable-line
 
@@ -1782,6 +1831,8 @@ export default function WageCalculator() {
                 setRegion={setRegion}
                 locName={locName}
                 disabled={!state}
+                onQueryChange={setLocQuery}
+                onCrossStateMatch={applyCrossStateLocation}
               />
             </div>
           </div>
@@ -1800,6 +1851,9 @@ export default function WageCalculator() {
             </button>
             {geoNote && (
               <span style={{ fontSize:11, color:"#6B7F90", lineHeight:1.4 }}>{geoNote}</span>
+            )}
+            {locHint && (
+              <span style={{ fontSize:11, color:"#1A5C4A", lineHeight:1.4 }}>{locHint}</span>
             )}
           </div>
 
