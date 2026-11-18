@@ -9,8 +9,9 @@ import DwiSummary from "../components/DwiSummary";
 import MaslowCoverage from "../components/MaslowCoverage";
 import {
   CATEGORY_TIER, CATEGORY_META, CATEGORY_ORDER,
-  TIER_ORDER, TIER_COLOR,
+  TIER_ORDER, TIER_COLOR, classifyCategory,
 } from "../lib/maslowTiers";
+import SavingsAdvice from "../components/SavingsAdvice";
 import { UI, tl } from "../lib/i18n";
 
 const COUNTRY = "IN";
@@ -298,6 +299,13 @@ function IncomeAnalysisPanel({ result, fmt, SYM, toUnit, ul, lang }) {
                             whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>
                             {tl(lang,'cat_'+cat)}
                           </span>
+                          <span style={{
+                            fontSize:8, fontWeight:700, letterSpacing:"0.05em",
+                            textTransform:"uppercase",
+                            color: classifyCategory(cat, result.lifestyle?.score) === 'want' ? "#C47E17" : "#1A4F7A",
+                          }}>
+                            {classifyCategory(cat, result.lifestyle?.score) === 'want' ? tl(lang,'sav_want') : tl(lang,'sav_need')}
+                          </span>
                           <span style={{ width:6, height:6, background:color,
                             borderRadius:"50%", flexShrink:0, display:"block" }} />
                         </div>
@@ -355,6 +363,12 @@ function IncomeAnalysisPanel({ result, fmt, SYM, toUnit, ul, lang }) {
                     </div>
                   ))}
                 </div>
+                {surplus > 0 && (
+                  <div style={{ marginTop:10, padding:"8px 12px", background:"#F0F9F6",
+                    borderRadius:8, fontSize:12, color:"#0A5C4D", lineHeight:1.6 }}>
+                    {tl(lang,'sav_unallocated').replace('{n}', uf(surplus))}
+                  </div>
+                )}
               </div>
 
               {/* ── Three analysis views ── */}
@@ -709,6 +723,13 @@ function SpendingStory({ result, fmt, SYM, toUnit, ul, lang }) {
                 <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:5 }}>
                   <div style={{ fontSize:11, color:"#4A6178", width:90, flexShrink:0 }}>
                     {tl(lang,'cat_'+cat)}
+                    <span style={{
+                      display:"block", fontSize:9, fontWeight:700, letterSpacing:"0.05em",
+                      textTransform:"uppercase", marginTop:1,
+                      color: classifyCategory(cat, result.lifestyle?.score) === 'want' ? "#C47E17" : "#1A4F7A",
+                    }}>
+                      {classifyCategory(cat, result.lifestyle?.score) === 'want' ? tl(lang,'sav_want') : tl(lang,'sav_need')}
+                    </span>
                   </div>
                   <div style={{ flex:1, height:7, background:"#EEF3F8", borderRadius:4, overflow:"hidden" }}>
                     <div style={{ height:"100%", width:`${catPct}%`, background:color, borderRadius:4, transition:"width 0.5s ease" }} />
@@ -1396,6 +1417,13 @@ function ResultPanel({ result, lang }) {
 
       {/* Spending story — DLC vs Prevailing breakdown */}
       <SpendingStory result={result} fmt={fmt} SYM={SYM} toUnit={toUnit} ul={ul} lang={lang} />
+
+      {result.savingsAdvice && (
+        <SavingsAdvice
+          advice={result.savingsAdvice}
+          fmt={fmt} sym={SYM} lang={lang}
+        />
+      )}
 
       {/* My Income Analysis — standalone card */}
       <IncomeAnalysisPanel result={result} fmt={fmt} SYM={SYM} toUnit={toUnit} ul={ul} lang={lang} />

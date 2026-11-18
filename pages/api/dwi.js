@@ -14,7 +14,7 @@
 
 import { resolveWageFloor } from '../../lib/wageFloor';
 import { buildConfidence } from '../../lib/confidenceSummary';
-import { computeSpendingShares, computeTierCoverage } from '../../lib/maslowTiers';
+import { computeSpendingShares, computeTierCoverage, buildSavingsAdvice } from '../../lib/maslowTiers';
 import {
   CITY_COSTS, CITY_PARENT, CITY_TIER_UNITY, COST_CATS, pickCostCats,
   resolveLocationBasket,
@@ -1927,6 +1927,13 @@ function computeDWI({ country, industry, region, familySize, employmentType = 'w
     const surplus          = Math.max(0, Math.round(effectiveMin - finalDWI));
 
     const { spendingShares, maslowTierShares } = computeSpendingShares(costs, totalRaw);
+    const savingsAdvice = buildSavingsAdvice({
+      lifestyleScore: ls,
+      costs,
+      dwiMonthly: finalDWI,
+      prevailingWage: realWage,
+      workersPerHousehold: asuseWorkers,
+    });
 
     // Which tiers does actual enterprise income fund, walked bottom-up?
     // Normalised by ASUSE enterprise workers, matching costWithBuffer above.
@@ -1965,6 +1972,7 @@ function computeDWI({ country, industry, region, familySize, employmentType = 'w
       spendingShares,
       maslowTierShares,
       maslowCoverage,
+      savingsAdvice,
       wages: {
         effectiveMinWage:   effectiveMin,
         realWageP25:        Math.round(p25 * wageIdx),  // wage-path signals kept for reference
@@ -2010,6 +2018,13 @@ function computeDWI({ country, industry, region, familySize, employmentType = 'w
   // As lifestyle score rises: food share falls, leisure share rises —
   // the pyramid grows taller AND changes shape. This is a first-class output.
   const { spendingShares, maslowTierShares } = computeSpendingShares(costs, totalRaw);
+  const savingsAdvice = buildSavingsAdvice({
+    lifestyleScore: ls,
+    costs,
+    dwiMonthly: finalDWI,
+    prevailingWage: realWage,
+    workersPerHousehold,
+  });
 
   // ── Tier coverage: which tiers does the prevailing wage actually fund? ────
   // Shares describe the shape of the basket; coverage describes what the
@@ -2046,6 +2061,7 @@ function computeDWI({ country, industry, region, familySize, employmentType = 'w
     spendingShares,        // category % of total pre-buffer basket
     maslowTierShares,      // tier % of total (Physiological, Safety, Belonging, Esteem)
     maslowCoverage,        // which tiers the prevailing wage actually funds
+    savingsAdvice,
     wages: {
       effectiveMinWage: effectiveMin,
       realWageP25:      Math.round(p25 * wageIdx),

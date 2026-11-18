@@ -41,7 +41,7 @@ function StatBadge({ number, label, color = "#0E7C69" }) {
   );
 }
 
-function UserCard({ icon, title, desc }) {
+function UserCard({ icon, title, desc, quote, quoteAttr }) {
   return (
     <div style={{
       background: "#fff", border: "1px solid rgba(15,35,54,0.1)", borderRadius: 14,
@@ -53,9 +53,28 @@ function UserCard({ icon, title, desc }) {
       }}>
         {icon}
       </div>
-      <div>
+      <div style={{ minWidth: 0 }}>
         <div style={{ fontSize: 14, fontWeight: 600, color: "#0F2336", marginBottom: 6 }}>{title}</div>
         <div style={{ fontSize: 13, color: "#6B7F90", lineHeight: 1.65 }}>{desc}</div>
+        {quote && (
+          <blockquote style={{
+            margin: "12px 0 0", padding: "10px 14px",
+            borderLeft: "3px solid #5BB8A0", background: "#F7FBF9",
+            borderRadius: "0 10px 10px 0",
+          }}>
+            <p style={{
+              fontSize: 13, fontStyle: "italic", color: "#0F2336",
+              lineHeight: 1.7, margin: 0,
+            }}>
+              “{quote}”
+            </p>
+            {quoteAttr && (
+              <footer style={{ fontSize: 11, color: "#6B7F90", marginTop: 6, fontStyle: "normal" }}>
+                {quoteAttr}
+              </footer>
+            )}
+          </blockquote>
+        )}
       </div>
     </div>
   );
@@ -229,6 +248,56 @@ export default function HomePage() {
         </div>
       </div>
 
+      {/* ── WHAT DOES DIGNITY INDEX DO ──────────────────────────────────────── */}
+      <div style={{ background: "#E8F0F6", padding: "64px 0" }}>
+        <div className="container">
+          <SectionLabel color="#1A4F7A" bg="rgba(26,79,122,0.1)">{tl(lang, 'home_doesLabel')}</SectionLabel>
+          <h2 style={{ fontFamily: "'DM Serif Display',serif", fontSize: "clamp(22px,4vw,34px)", color: "#0F2336", marginBottom: 14, fontWeight: 400, maxWidth: 640 }}>
+            {tl(lang, 'home_doesH2')}
+          </h2>
+          <p style={{ fontSize: 15, color: "#4A6178", lineHeight: 1.85, maxWidth: 680, marginBottom: 40 }}>
+            {tl(lang, 'home_doesP')}
+          </p>
+
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(280px,1fr))", gap: 20 }}>
+            {[
+              { num: "01", color: "#1A4F7A", title: "home_does_u1t", lead: "home_does_u1lead", items: ["home_does_u1a", "home_does_u1b", "home_does_u1c"] },
+              { num: "02", color: "#0E7C69", title: "home_does_u2t", lead: "home_does_u2lead", items: ["home_does_u2a", "home_does_u2b", "home_does_u2c"] },
+            ].map((uc) => (
+              <div key={uc.num} style={{
+                background: "#F7F9FB", borderRadius: 16, padding: "28px 24px",
+                borderTop: `3px solid ${uc.color}`,
+              }}>
+                <div style={{ fontSize: 32, fontWeight: 700, color: `${uc.color}22`, fontFamily: "'DM Serif Display',serif", lineHeight: 1, marginBottom: 10 }}>
+                  {uc.num}
+                </div>
+                <div style={{ fontSize: 16, fontWeight: 600, color: "#0F2336", marginBottom: 8 }}>
+                  {tl(lang, uc.title)}
+                </div>
+                <p style={{ fontSize: 14, color: "#4A6178", lineHeight: 1.75, margin: "0 0 16px" }}>
+                  {tl(lang, uc.lead)}
+                </p>
+                <ul style={{ margin: 0, padding: "0 0 0 18px", display: "flex", flexDirection: "column", gap: 8 }}>
+                  {uc.items.map((k) => (
+                    <li key={k} style={{ fontSize: 13, color: "#4A6178", lineHeight: 1.7 }}>
+                      {tl(lang, k)}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+
+          <div style={{ textAlign: "center", marginTop: 36 }}>
+            <Link href="/wage-calculator" style={{ textDecoration: "none" }}>
+              <button style={{ padding: "12px 28px", borderRadius: 10, background: "#0F2336", border: "none", color: "#fff", fontSize: 14, fontWeight: 500, cursor: "pointer", fontFamily: "inherit" }}>
+                {tl(lang, 'home_does_cta')}
+              </button>
+            </Link>
+          </div>
+        </div>
+      </div>
+
       {/* ── WHO ARE THE USERS ───────────────────────────────────────────────── */}
       <div style={{ background:"#fff", padding:"64px 0" }}>
         <div className="container">
@@ -236,15 +305,18 @@ export default function HomePage() {
           <h2 style={{ fontFamily:"'DM Serif Display',serif", fontSize:"clamp(22px,4vw,34px)", color:"#0F2336", marginBottom:14, fontWeight:400 }}>
             {tl(lang,'home_whoH2')}
           </h2>
-          <p style={{ fontSize:15, color:"#6B7F90", lineHeight:1.8, maxWidth:600, marginBottom:40 }}>
+          <p style={{ fontSize:15, color:"#6B7F90", lineHeight:1.8, maxWidth:600, marginBottom:12 }}>
             {tl(lang,'home_whoP')}
+          </p>
+          <p style={{ fontSize:12, color:"#9BA8B5", marginBottom:40 }}>
+            {tl(lang,'home_who_quoteNote')}
           </p>
 
           <div style={{ display:"flex", flexDirection:"column", gap:12 }}>
-            <UserCard icon="👷" title={tl(lang,'home_who_u1t')} desc={tl(lang,'home_who_u1d')} />
-            <UserCard icon="🏢" title={tl(lang,'home_who_u2t')} desc={tl(lang,'home_who_u2d')} />
-            <UserCard icon="🏛️" title={tl(lang,'home_who_u3t')} desc={tl(lang,'home_who_u3d')} />
-            <UserCard icon="📰" title={tl(lang,'home_who_u4t')} desc={tl(lang,'home_who_u4d')} />
+            <UserCard icon="👷" title={tl(lang,'home_who_u1t')} desc={tl(lang,'home_who_u1d')} quote={tl(lang,'home_who_u1q')} quoteAttr={tl(lang,'home_who_u1qa')} />
+            <UserCard icon="🏢" title={tl(lang,'home_who_u2t')} desc={tl(lang,'home_who_u2d')} quote={tl(lang,'home_who_u2q')} quoteAttr={tl(lang,'home_who_u2qa')} />
+            <UserCard icon="🏛️" title={tl(lang,'home_who_u3t')} desc={tl(lang,'home_who_u3d')} quote={tl(lang,'home_who_u3q')} quoteAttr={tl(lang,'home_who_u3qa')} />
+            <UserCard icon="📰" title={tl(lang,'home_who_u4t')} desc={tl(lang,'home_who_u4d')} quote={tl(lang,'home_who_u4q')} quoteAttr={tl(lang,'home_who_u4qa')} />
           </div>
         </div>
       </div>
