@@ -34,20 +34,77 @@ body {
 /* Layout */
 .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
 
-.hero-lockup {
-  flex: 0 0 min(42%, 400px);
-  background: #fff;
-  border-radius: 18px;
-  padding: 22px 20px;
-  box-shadow: 0 18px 40px rgba(0,0,0,0.22);
+.hero-split {
+  display: flex;
+  align-items: stretch;
+  min-height: min(520px, 85vh);
 }
-.hero-lockup img {
+.hero-brand-panel {
+  flex: 0 0 min(44%, 480px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  padding: 48px 40px;
+  border-right: 1px solid rgba(15, 35, 54, 0.08);
+}
+.hero-brand-panel img {
   width: 100%;
+  max-width: 400px;
   height: auto;
   display: block;
 }
-@media (max-width: 800px) {
-  .hero-lockup { flex: none; width: 100%; max-width: 420px; }
+.hero-copy-panel {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  padding: 56px 48px;
+  background: linear-gradient(135deg, #0A2235 0%, #0F2F4A 50%, #0A3D2E 100%);
+  color: #fff;
+}
+.hero-copy-panel .hero-glow-a {
+  position: absolute;
+  top: -60px;
+  right: -80px;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(91, 184, 160, 0.12) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.hero-copy-panel .hero-glow-b {
+  position: absolute;
+  bottom: -40px;
+  left: -60px;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(26, 79, 122, 0.2) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.hero-copy-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 640px;
+}
+@media (max-width: 900px) {
+  .hero-split {
+    flex-direction: column;
+    min-height: unset;
+  }
+  .hero-brand-panel {
+    flex: none;
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid rgba(15, 35, 54, 0.08);
+    padding: 40px 24px;
+  }
+  .hero-copy-panel {
+    padding: 48px 24px 56px;
+  }
 }
 
 /* Typography */

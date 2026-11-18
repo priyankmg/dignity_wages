@@ -18,10 +18,6 @@ const GLOBAL_STYLE = `
     display: flex; align-items: center; gap: 28px;
   }
   .vm-card img { width: 220px; height: 220px; object-fit: contain; flex-shrink: 0; }
-  .hero-row { display: flex; align-items: center; gap: 40px; }
-  @media (max-width: 800px) {
-    .hero-row { flex-direction: column; align-items: flex-start; gap: 28px; }
-  }
   @media (max-width: 640px) {
     .vm-card { flex-direction: column; text-align: center; padding: 24px 20px; gap: 16px; }
     .vm-card img { width: 200px; height: 200px; }
@@ -117,34 +113,28 @@ export default function HomePage() {
       <SiteNav />
 
       {/* ── HERO ─────────────────────────────────────────────────────────────── */}
-      <div style={{
-        background: "linear-gradient(135deg, #0A2235 0%, #0F2F4A 50%, #0A3D2E 100%)",
-        color: "#fff", padding: "72px 0 64px", position: "relative", overflow: "hidden"
-      }}>
-        <div style={{ position:"absolute", top:-60, right:-80, width:400, height:400, background:"radial-gradient(circle, rgba(91,184,160,0.12) 0%, transparent 70%)", borderRadius:"50%", pointerEvents:"none" }} />
-        <div style={{ position:"absolute", bottom:-40, left:-60, width:300, height:300, background:"radial-gradient(circle, rgba(26,79,122,0.2) 0%, transparent 70%)", borderRadius:"50%", pointerEvents:"none" }} />
+      <div className="hero-split">
+        <div className="hero-brand-panel">
+          <img src="/logo-dignity-index.png" alt="Dignity Index — estimating the cost of a dignified life" />
+        </div>
+        <div className="hero-copy-panel">
+          <div className="hero-glow-a" aria-hidden="true" />
+          <div className="hero-glow-b" aria-hidden="true" />
+          <div className="hero-copy-inner">
+            <h1 style={{ fontFamily:"'DM Serif Display',serif", fontSize:"clamp(28px,5vw,50px)", lineHeight:1.15, fontWeight:400, marginBottom:20, marginTop:0 }}>
+              {tl(lang,'home_heroH1')}
+            </h1>
 
-        <div className="container" style={{ position:"relative", zIndex:1 }}>
-          <div className="hero-row">
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <h1 style={{ fontFamily:"'DM Serif Display',serif", fontSize:"clamp(28px,6vw,54px)", lineHeight:1.15, fontWeight:400, marginBottom:20, maxWidth:700 }}>
-                {tl(lang,'home_heroH1')}
-              </h1>
+            <p style={{ fontSize:17, color:"rgba(255,255,255,0.78)", lineHeight:1.8, maxWidth:580, marginBottom:36 }}>
+              {tl(lang,'home_heroDesc')}
+            </p>
 
-              <p style={{ fontSize:17, color:"rgba(255,255,255,0.78)", lineHeight:1.8, maxWidth:580, marginBottom:36 }}>
-                {tl(lang,'home_heroDesc')}
-              </p>
-
-              <div style={{ display:"flex", gap:12, flexWrap:"wrap" }}>
-                <Link href="/wage-calculator" style={{ textDecoration:"none" }}>
-                  <button style={{ padding:"14px 28px", borderRadius:10, background:"#5BB8A0", border:"none", color:"#fff", fontSize:15, fontWeight:600, cursor:"pointer", fontFamily:"inherit", display:"flex", alignItems:"center", gap:8, boxShadow:"0 4px 20px rgba(91,184,160,0.35)", transition:"all 0.2s" }}>
-                    {tl(lang,'home_heroCTA')}
-                  </button>
-                </Link>
-              </div>
-            </div>
-            <div className="hero-lockup">
-              <img src="/logo-dignity-index.png" alt="Dignity Index — estimating the cost of a dignified life" />
+            <div style={{ display:"flex", gap:12, flexWrap:"wrap" }}>
+              <Link href="/wage-calculator" style={{ textDecoration:"none" }}>
+                <button style={{ padding:"14px 28px", borderRadius:10, background:"#5BB8A0", border:"none", color:"#fff", fontSize:15, fontWeight:600, cursor:"pointer", fontFamily:"inherit", display:"flex", alignItems:"center", gap:8, boxShadow:"0 4px 20px rgba(91,184,160,0.35)", transition:"all 0.2s" }}>
+                  {tl(lang,'home_heroCTA')}
+                </button>
+              </Link>
             </div>
           </div>
         </div>
