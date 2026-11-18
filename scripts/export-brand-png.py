@@ -10,7 +10,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = Path("/home/ubuntu/.cursor/projects/workspace/assets")
-HEADER_SRC = ASSETS / "ef1f304f-2075-4766-ad8a-5fd644fc71b8.jpg"
+HEADER_SRC = ASSETS / "3d9a86e2-6459-494a-9884-4cc52e13d9f7.jpg"
 LOGO_LOCKUP_PNG = ASSETS / "44b58467-6ba0-46bf-b32e-c611a023c530.png"
 LOGO_CANDIDATES = [
     ASSETS / "e1824f21-be41-4ce2-ba06-5d779c3da119.jpg",
