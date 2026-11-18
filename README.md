@@ -4,7 +4,6 @@
 
 [![Next.js](https://img.shields.io/badge/Next.js-14-black.svg)](https://nextjs.org)
 [![Vercel](https://img.shields.io/badge/Deploy-Vercel-black.svg)](https://vercel.com)
-[![Patent Pending](https://img.shields.io/badge/Patent-Pending-blue.svg)]()
 
 **Live site:** https://dignity-wages.vercel.app
 
