@@ -11,6 +11,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = Path("/home/ubuntu/.cursor/projects/workspace/assets")
 HEADER_SRC = ASSETS / "05d33967-b2da-4a9c-ac6b-752728c4bec4.jpg"
+LOGO_LOCKUP_PNG = ASSETS / "44b58467-6ba0-46bf-b32e-c611a023c530.png"
 LOGO_CANDIDATES = [
     ASSETS / "e1824f21-be41-4ce2-ba06-5d779c3da119.jpg",
     ASSETS / "1888e913-5927-4a07-9dc8-26c19b2ffd40.jpg",
@@ -112,17 +113,83 @@ def process_header() -> None:
     print("header", rgba.size, OUT_HEADER.stat().st_size // 1024, "KB")
 
 
-def process_logo() -> None:
+def white_exterior_matte(rgb: np.ndarray) -> np.ndarray:
+    g = rgb.mean(axis=2)
+    c = chroma(rgb)
+    matte = (g > 246) | ((g > 238) & (c < 10))
+    h, w = matte.shape
+    exterior = np.zeros_like(matte, dtype=bool)
+    q: deque[tuple[int, int]] = deque()
+
+    def seed(r: int, col: int) -> None:
+        if matte[r, col] and not exterior[r, col]:
+            exterior[r, col] = True
+            q.append((r, col))
+
+    for col in range(w):
+        seed(0, col)
+        seed(h - 1, col)
+    for r in range(h):
+        seed(r, 0)
+        seed(r, w - 1)
+
+    while q:
+        r, col = q.popleft()
+        for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            nr, nc = r + dr, col + dc
+            if 0 <= nr < h and 0 <= nc < w and matte[nr, nc] and not exterior[nr, nc]:
+                exterior[nr, nc] = True
+                q.append((nr, nc))
+
+    return exterior
+
+
+def split_globe_column(alpha: np.ndarray) -> int:
+    """Column index separating the globe from the wordmark on the lockup PNG."""
+    h, w = alpha.shape
+    col = (alpha > 20).sum(axis=0).astype(np.float64)
+    win = max(15, w // 80)
+    kernel = np.ones(win) / win
+    sm = np.convolve(col, kernel, mode="same")
+    lo, hi = int(w * 0.28), int(w * 0.58)
+    if hi <= lo + 10:
+        return int(w * 0.42)
+    return lo + int(np.argmin(sm[lo:hi]))
+
+
+def process_logo_from_lockup() -> Image.Image:
+    im = Image.open(LOGO_LOCKUP_PNG)
+    rgb = rgb_to_arr(im)
+    exterior = white_exterior_matte(rgb)
+    alpha = np.where(exterior, 0, 255).astype(np.uint8)
+    split = split_globe_column(alpha)
+    split = min(split + 8, rgb.shape[1] - 1)
+    rgba = Image.fromarray(
+        np.dstack([rgb[:, :split], alpha[:, :split]]),
+        "RGBA",
+    )
+    return soften_alpha_fringe(crop_opaque(rgba))
+
+
+def process_logo_checker() -> Image.Image:
     im = Image.open(LOGO_SRC)
     rgb = rgb_to_arr(im)
     transparent = flood_checker_transparent(is_checker_pixel(rgb), chroma(rgb))
-    rgba = soften_alpha_fringe(crop_opaque(to_rgba(im, transparent)))
-    # Cap longest side for retina hero display (~420px CSS ≈ 840@2x)
+    return soften_alpha_fringe(crop_opaque(to_rgba(im, transparent)))
+
+
+def process_logo() -> None:
+    if LOGO_LOCKUP_PNG.exists():
+        rgba = process_logo_from_lockup()
+        source = LOGO_LOCKUP_PNG.name
+    else:
+        rgba = process_logo_checker()
+        source = LOGO_SRC.name
     max_side = 840
     if max(rgba.size) > max_side:
         rgba.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
     rgba.save(OUT_LOGO, optimize=True)
-    print("logo", rgba.size, "from", LOGO_SRC.name, OUT_LOGO.stat().st_size // 1024, "KB")
+    print("logo", rgba.size, "from", source, OUT_LOGO.stat().st_size // 1024, "KB")
 
 
 if __name__ == "__main__":
