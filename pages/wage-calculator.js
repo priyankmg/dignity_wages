@@ -2,12 +2,7 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import Head from "next/head";
 import { INDUSTRIES } from "../lib/industries";
-import {
-  STATES_IN,
-  LOCATION_I18N,
-  resolveTypedLocation,
-  findLocationAcrossStates,
-} from "../lib/locations";
+import { STATES_IN, LOCATION_I18N } from "../lib/locations";
 import SiteNav from "../components/SiteNav";
 import { useLanguage } from "../components/LanguageProvider";
 import SiteFooter from "../components/SiteFooter";
@@ -1574,6 +1569,9 @@ export default function WageCalculator() {
   const [locHint,        setLocHint]        = useState("");
   const [locQuery,       setLocQuery]       = useState("");
   const locQueryLive     = useRef("");
+  const [citySuggestions, setCitySuggestions] = useState([]);
+  const [otherStateHint,  setOtherStateHint]  = useState(null);
+  const [resolvingCity,   setResolvingCity]   = useState(false);
   const [locating,       setLocating]       = useState(false);
   const sessionRef   = useRef(null);
   const sessionStart = useRef(null);
@@ -1688,41 +1686,75 @@ export default function WageCalculator() {
 
   const handleSubmit = useCallback(async (e) => {
     if (e?.preventDefault) e.preventDefault();
-    let stateVal = state;
+    const stateVal = state;
     let regionVal = region;
     const q = (locQueryLive.current || locQuery).trim();
 
-    if (!regionVal && q) {
-      if (stateVal) regionVal = resolveTypedLocation(stateVal, q) || "";
-      if (!regionVal) {
-        const cross = findLocationAcrossStates(q);
-        if (cross) {
-          stateVal = cross.state;
-          regionVal = cross.region;
-          setState(cross.state);
-          setRegion(cross.region);
-          setLocHint(
-            tl(lang, "calc_locationAutoState")
-              .replace("{city}", cross.cityLabel)
-              .replace("{state}", cross.stateLabel),
-          );
+    setCitySuggestions([]);
+    setOtherStateHint(null);
+
+    if (!industry || !stateVal) {
+      setError(tl(lang, "calc_errBoth"));
+      return;
+    }
+    if (showEmpToggle && employmentType === null) {
+      setError(tl(lang, "calc_errEmpType"));
+      return;
+    }
+
+    if (q) {
+      setResolvingCity(true);
+      setError("");
+      try {
+        const headers = { "Content-Type": "application/json" };
+        if (sessionRef.current) headers["X-DWI-Session"] = sessionRef.current;
+        const lookup = await fetch("/api/resolve-city", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ state: stateVal, query: q }),
+        });
+        const picked = await lookup.json();
+        if (!picked.ok) {
+          setCitySuggestions(picked.suggestions || []);
+          setOtherStateHint(picked.maybeOtherState || null);
+          setError(picked.error || tl(lang, "calc_cityNotFound"));
+          return;
         }
-      } else {
+        regionVal = picked.region;
         setRegion(regionVal);
+        if (picked.message) setLocHint(picked.message);
+      } catch {
+        setError(tl(lang, "calc_geoUnavailable"));
+        return;
+      } finally {
+        setResolvingCity(false);
       }
     }
 
-    if (!industry || !stateVal || !regionVal) {
-      if (stateVal && q && !regionVal) setError(tl(lang, "calc_locationNoMatch"));
-      else setError(tl(lang, "calc_errBoth"));
+    if (!regionVal) {
+      setError(tl(lang, "calc_errBoth"));
       return;
     }
-    if (showEmpToggle && employmentType === null) { setError(tl(lang,'calc_errEmpType')); return; }
-    setError(""); setLoading(true); setResult(null);
+
+    setError("");
+    setLoading(true);
+    setResult(null);
     try {
       const headers = { "Content-Type": "application/json" };
       if (sessionRef.current) headers["X-DWI-Session"] = sessionRef.current;
-      const res = await fetch("/api/dwi", { method:"POST", headers, body:JSON.stringify({country:COUNTRY,industry,region:regionVal,familySize:parseInt(family),employment_type:resolvedEmpType}) });
+      const res = await fetch("/api/dwi", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          country: COUNTRY,
+          industry,
+          region: regionVal,
+          state: stateVal,
+          locationQuery: q || undefined,
+          familySize: parseInt(family, 10),
+          employment_type: resolvedEmpType,
+        }),
+      });
       const text = await res.text();
       let data; try { data=JSON.parse(text); } catch { throw new Error(`Server returned an unexpected response (status ${res.status}).`); }
       if (res.status === 429) throw new Error(data.message || tl(lang, "calc_errRateLimit"));
@@ -1879,9 +1911,50 @@ export default function WageCalculator() {
               </div>
             </div>
             <div>
-              {error && <div style={{ fontSize:12, color:"#B33A2A", marginBottom:8, padding:"8px 12px", background:"#FEF2F0", borderRadius:8 }}>{error}</div>}
-              <button onClick={handleSubmit} disabled={loading} style={{ width:"100%", height:44, borderRadius:10, background:loading?"#4A6178":"#0F2336", color:"#fff", border:"none", fontSize:14, fontWeight:500, cursor:loading?"not-allowed":"pointer", fontFamily:"inherit", transition:"background 0.2s", display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
-                {loading
+              {error && (
+                <div style={{ fontSize:12, color:"#B33A2A", marginBottom:8, padding:"8px 12px", background:"#FEF2F0", borderRadius:8 }}>
+                  {error}
+                  {otherStateHint?.state && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setState(otherStateHint.state);
+                        if (otherStateHint.region) setRegion(otherStateHint.region);
+                        setOtherStateHint(null);
+                        setError("");
+                      }}
+                      style={{ display:"block", marginTop:8, fontSize:12, color:"#1A4F7A", background:"none", border:"none", padding:0, cursor:"pointer", fontFamily:"inherit", textDecoration:"underline" }}
+                    >
+                      {tl(lang, "calc_switchState").replace("{state}", otherStateHint.stateLabel || otherStateHint.state)}
+                    </button>
+                  )}
+                  {citySuggestions.length > 0 && (
+                    <ul style={{ margin:"8px 0 0", paddingLeft:18, color:"#4A6178" }}>
+                      {citySuggestions.map((s) => (
+                        <li key={s.value} style={{ marginBottom:4 }}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setRegion(s.value);
+                              setLocQuery(s.label);
+                              locQueryLive.current = s.label;
+                              setCitySuggestions([]);
+                              setError("");
+                            }}
+                            style={{ fontSize:12, color:"#1A4F7A", background:"none", border:"none", padding:0, cursor:"pointer", fontFamily:"inherit", textDecoration:"underline" }}
+                          >
+                            {s.label}{s.kind === "rural" ? ` (${tl(lang, "loc_rural")})` : ""}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+              <button onClick={handleSubmit} disabled={loading || resolvingCity} style={{ width:"100%", height:44, borderRadius:10, background:loading || resolvingCity?"#4A6178":"#0F2336", color:"#fff", border:"none", fontSize:14, fontWeight:500, cursor:loading || resolvingCity?"not-allowed":"pointer", fontFamily:"inherit", transition:"background 0.2s", display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
+                {resolvingCity
+                  ? tl(lang, "calc_validatingCity")
+                  : loading
                   ? (<><span style={{ width:13, height:13, border:"2px solid rgba(255,255,255,0.3)", borderTopColor:"#fff", borderRadius:"50%", animation:"spin 0.7s linear infinite", display:"inline-block" }}/>{s.calc_computing}</>)
                   : s.calc_estimate}
               </button>

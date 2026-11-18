@@ -20,6 +20,8 @@ import {
   resolveLocationBasket,
 } from '../../lib/cityCosts';
 import { EXTRA_RURAL_REGIONS } from '../../lib/locations';
+import { getDynamicRegionBasket } from '../../lib/dynamicRegions.js';
+import { resolveCityOnline } from '../../lib/resolveCity.js';
 
 // ── In-memory cache ───────────────────────────────────────────────────────────
 // Reduces DB calls on warm serverless instances. TTL: 1 hour.
@@ -1843,8 +1845,12 @@ function assignVerdict(ratio, lifestyle) {
 
 function computeDWI({ country, industry, region, familySize, employmentType = 'wage_employed', indData, regData, baseCosts, tierMults, asuseData }) {
   const ind  = indData?.[country]?.[industry];
-  const reg  = regData?.[country]?.[region];
+  let reg  = regData?.[country]?.[region];
   const cityBasket = country === 'IN' ? resolveLocationBasket(region) : null;
+  if (!reg && cityBasket && country === 'IN' && String(region).startsWith('Dyn_')) {
+    const parent = cityBasket.parentState;
+    if (parent) reg = regData?.[country]?.[parent];
+  }
   const base = cityBasket ? pickCostCats(cityBasket) : baseCosts?.[country];
   if (!ind || !reg || !base) return null;
 
@@ -2114,7 +2120,18 @@ async function handler(req, res) {
   const { guardDwiRequest } = await import('../../lib/abuseGuard.js');
   const { normalizeDwiInput } = await import('../../lib/dwiInput.js');
 
-  const parsed = normalizeDwiInput(req.body || {});
+  const body = req.body || {};
+  const { state: pickerState, locationQuery } = body;
+
+  if (typeof body.region === 'string' && body.region.startsWith('Dyn_') && locationQuery && pickerState) {
+  try {
+    await resolveCityOnline({ state: pickerState, query: String(locationQuery).trim() });
+  } catch {
+    /* rehydrate best-effort */
+  }
+  }
+
+  const parsed = normalizeDwiInput(body);
   if (!parsed.ok) {
     return res.status(parsed.status).json({ error: parsed.error });
   }
