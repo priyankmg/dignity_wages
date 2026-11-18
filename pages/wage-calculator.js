@@ -1671,7 +1671,7 @@ export default function WageCalculator() {
     setError(""); setLoading(true); setResult(null);
     try {
       const headers = { "Content-Type": "application/json" };
-      if (sessionRef.current) headers["X-DI-Session"] = sessionRef.current;
+      if (sessionRef.current) headers["X-DWI-Session"] = sessionRef.current;
       const res = await fetch("/api/dwi", { method:"POST", headers, body:JSON.stringify({country:COUNTRY,industry,region,familySize:parseInt(family),employment_type:resolvedEmpType}) });
       const text = await res.text();
       let data; try { data=JSON.parse(text); } catch { throw new Error(`Server returned an unexpected response (status ${res.status}).`); }
@@ -1687,7 +1687,7 @@ export default function WageCalculator() {
   return (
     <>
       <Head>
-        <title>DI Calculator — Dignity Index</title>
+        <title>DWI Calculator — Dignity Wage Index</title>
         <meta name="description" content="Estimate the Dignified Living Cost for any industry and state across India." />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/favicon.ico" />

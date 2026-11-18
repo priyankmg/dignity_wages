@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export DI-Header and DI-Logo as tight PNGs with transparency (no checkerboard)."""
+"""Export DWI-Header and DWI-Logo as tight PNGs with transparency (no checkerboard)."""
 from __future__ import annotations
 
 from collections import deque
@@ -17,8 +17,8 @@ LOGO_CANDIDATES = [
     ASSETS / "1888e913-5927-4a07-9dc8-26c19b2ffd40.jpg",
 ]
 LOGO_SRC = next((p for p in LOGO_CANDIDATES if p.exists()), LOGO_CANDIDATES[-1])
-OUT_HEADER = ROOT / "public" / "DI-Header.png"
-OUT_LOGO = ROOT / "public" / "DI-Logo.png"
+OUT_HEADER = ROOT / "public" / "DWI-Header.png"
+OUT_LOGO = ROOT / "public" / "DWI-Logo.png"
 
 
 def rgb_to_arr(im: Image.Image) -> np.ndarray:

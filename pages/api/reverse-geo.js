@@ -6,7 +6,7 @@ import {
   STATES_IN,
 } from '../../lib/locations.js';
 
-const UA = 'DignityIndex/1.0 (https://dignity-wages.vercel.app; dignity wage research)';
+const UA = 'DignityWageIndex/1.0 (https://dignity-wages.vercel.app; dignity wage research)';
 
 function inIndia(lat, lon) {
   return lat >= 6 && lat <= 38 && lon >= 67 && lon <= 98;

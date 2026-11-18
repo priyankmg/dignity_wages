@@ -13,6 +13,7 @@ import {
   DISCLAIMER,
   DISCLAIMER_VERSION,
   DISCLAIMER_LS_KEY,
+  DISCLAIMER_LS_KEY_LEGACY,
 } from "../lib/disclaimer";
 import { useLanguage } from "./LanguageProvider";
 import LangSelect from "./LangSelect";
@@ -23,8 +24,17 @@ function readAck() {
   try {
     // Migrate away from old persistent localStorage acks
     try { localStorage.removeItem(DISCLAIMER_LS_KEY); } catch {}
+    try { localStorage.removeItem(DISCLAIMER_LS_KEY_LEGACY); } catch {}
 
-    const raw = sessionStorage.getItem(DISCLAIMER_LS_KEY);
+    let raw = sessionStorage.getItem(DISCLAIMER_LS_KEY);
+    if (!raw) {
+      const legacy = sessionStorage.getItem(DISCLAIMER_LS_KEY_LEGACY);
+      if (legacy) {
+        sessionStorage.setItem(DISCLAIMER_LS_KEY, legacy);
+        sessionStorage.removeItem(DISCLAIMER_LS_KEY_LEGACY);
+        raw = legacy;
+      }
+    }
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (!parsed?.status || parsed.version !== DISCLAIMER_VERSION) return null;
@@ -46,7 +56,9 @@ function writeAck(status) {
 
 function clearAck() {
   try { sessionStorage.removeItem(DISCLAIMER_LS_KEY); } catch {}
+  try { sessionStorage.removeItem(DISCLAIMER_LS_KEY_LEGACY); } catch {}
   try { localStorage.removeItem(DISCLAIMER_LS_KEY); } catch {}
+  try { localStorage.removeItem(DISCLAIMER_LS_KEY_LEGACY); } catch {}
 }
 
 function getSessionId() {

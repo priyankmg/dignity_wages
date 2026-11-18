@@ -1,4 +1,4 @@
-# Dignity Index
+# Dignity Wage Index
 
 > **An interactive web tool and API that estimates the monthly cost of a dignified life for any industry and location across India — grounded in Maslow's hierarchy of human needs, calibrated against official wage data, and updated biannually following Central Government VDA revision cycles.**
 
@@ -13,7 +13,7 @@
 
 India's minimum wage system is fragmented across 36 states/UTs, hundreds of scheduled employment categories, and four skill tiers. Existing tools report the legal floor — which may not cover basic needs — or compute national averages that mask extreme variation.
 
-Dignity Index answers a different question: **given where a worker lives, what industry they work in, and how they earn their income, what does it actually cost to live with dignity — and does their wage meet that bar?**
+Dignity Wage Index answers a different question: **given where a worker lives, what industry they work in, and how they earn their income, what does it actually cost to live with dignity — and does their wage meet that bar?**
 
 Key outputs per query:
 
@@ -24,7 +24,7 @@ Key outputs per query:
 - **Verdict & confidence** — model grounding + data coverage
 - **Savings advice** (calculator UI) — needs vs wants by lifestyle band; surplus routed to savings
 
-The **homepage** explains use cases and persona stories. The **DI Calculator** (`/wage-calculator`) runs estimates with a **state → city/rural** picker (typeahead), optional **IP geo hint**, and **device location** (with permission).
+The **homepage** explains use cases and persona stories. The **DWI Calculator** (`/wage-calculator`) runs estimates with a **state → city/rural** picker (typeahead), optional **IP geo hint**, and **device location** (with permission).
 
 ---
 
@@ -33,7 +33,7 @@ The **homepage** explains use cases and persona stories. The **DI Calculator** (
 | Route | Purpose |
 |---|---|
 | `/` | Homepage — vision/mission, use cases, personas, methodology teaser |
-| `/wage-calculator` | DI Calculator — industry, state, city/rural, family size, employment type |
+| `/wage-calculator` | DWI Calculator — industry, state, city/rural, family size, employment type |
 | `/why-it-matters` | Editorial |
 | `/methodology` | Methodology |
 | `/about` | About the project |
@@ -42,7 +42,7 @@ The **homepage** explains use cases and persona stories. The **DI Calculator** (
 
 **Languages:** English, Hindi, Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada (`lib/i18n.js`, `lib/i18nExtra.js`).
 
-**Branding:** transparent PNG header wordmark (`public/DI-Header.png`) in the nav; optional globe asset in `public/` (hero emblem currently disabled). Regenerate from source art with `python3 scripts/export-brand-png.py`.
+**Branding:** transparent PNG header wordmark (`public/DWI-Header.png`) in the nav; optional globe asset in `public/` (hero emblem currently disabled). Regenerate from source art with `python3 scripts/export-brand-png.py`.
 
 ---
 
@@ -103,7 +103,7 @@ dignity_wages/
 │   └── test-*.mjs               # Local model checks
 ├── model/                       # Offline Python DWI pipelines (research)
 ├── db/schema.sql                # Optional Neon Postgres
-├── public/                      # DI-Header.png, vision.jpg, mission.jpg, …
+├── public/                      # DWI-Header.png, vision.jpg, mission.jpg, …
 └── styles/globals.css
 ```
 
@@ -113,7 +113,7 @@ dignity_wages/
 
 ### `POST /api/dwi`
 
-Compute a DWI estimate. Body must use allowlisted `industry` and `region` IDs (picker catalog). `familySize` clamped 1–6. Optional header `X-DI-Session` (calculator session UUID) helps distinguish manual use from rapid enumeration.
+Compute a DWI estimate. Body must use allowlisted `industry` and `region` IDs (picker catalog). `familySize` clamped 1–6. Optional header `X-DWI-Session` (calculator session UUID) helps distinguish manual use from rapid enumeration.
 
 ```json
 {
@@ -211,7 +211,7 @@ MIT — see [LICENSE](LICENSE)
 ## Citation
 
 ```
-Dignity Index (2026)
+Dignity Wage Index (2026)
 Maslow-grounded dignified living cost estimator for India
 Minimum wages: CLC VDA Order April 2026; state Labour Dept notifications 2025–26
 Household enterprise income: ASUSE 2023-24 (MoSPI / NSO)

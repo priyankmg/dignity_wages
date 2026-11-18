@@ -7,7 +7,7 @@
 // Vercel env (optional for email):
 //   RESEND_API_KEY=re_...
 //   CONTACT_TO_EMAIL=mg.priyank@gmail.com
-//   CONTACT_FROM_EMAIL=Dignity Index <onboarding@resend.dev>  (or your verified domain)
+//   CONTACT_FROM_EMAIL=Dignity Wage Index <onboarding@resend.dev>  (or your verified domain)
 
 import { getClientIp, resolveRequestGeo, parseBrowser, isMobileUserAgent } from '../../lib/geo';
 
@@ -28,7 +28,7 @@ async function sendEmailViaResend({ to, from, replyTo, subject, text }) {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      from: from || 'Dignity Index <onboarding@resend.dev>',
+      from: from || 'Dignity Wage Index <onboarding@resend.dev>',
       to: [to],
       reply_to: replyTo,
       subject,
@@ -69,8 +69,8 @@ export default async function handler(req, res) {
 
   const to = process.env.CONTACT_TO_EMAIL || DEFAULT_TO;
   const mailSubject = subjectVal
-    ? `[Dignity Index] ${subjectVal}`
-    : `[Dignity Index] Message from ${nameVal}`;
+    ? `[Dignity Wage Index] ${subjectVal}`
+    : `[Dignity Wage Index] Message from ${nameVal}`;
   const mailText = [
     `Name: ${nameVal}`,
     `Email: ${emailVal}`,
