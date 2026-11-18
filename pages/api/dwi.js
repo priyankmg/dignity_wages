@@ -247,6 +247,7 @@ const FB_REGIONS = {
     Ranchi:           { minWage:13050, tier:'city',  costIdx:1.00, currency:'INR' }, // JH
     Srinagar:         { minWage:8086,  tier:'city',  costIdx:1.00, currency:'INR' }, // JK
     Nagpur:           { minWage:13921, tier:'city',  costIdx:1.00, currency:'INR' }, // MH
+    Nashik:           { minWage:13921, tier:'city',  costIdx:1.00, currency:'INR' }, // MH Zone II proxy
     Kochi:            { minWage:14500, tier:'city',  costIdx:1.00, currency:'INR' }, // KL
     Gurgaon:          { minWage:14000, tier:'city',  costIdx:1.00, currency:'INR' }, // HR / NCR
     Maharashtra:      { minWage:13921, tier:'metro', costIdx:0.97, currency:'INR' }, // Jan 2026 Zone I

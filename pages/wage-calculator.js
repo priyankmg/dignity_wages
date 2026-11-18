@@ -1573,6 +1573,7 @@ export default function WageCalculator() {
   const [geoNote,        setGeoNote]        = useState("");
   const [locHint,        setLocHint]        = useState("");
   const [locQuery,       setLocQuery]       = useState("");
+  const locQueryLive     = useRef("");
   const [locating,       setLocating]       = useState(false);
   const sessionRef   = useRef(null);
   const sessionStart = useRef(null);
@@ -1689,7 +1690,7 @@ export default function WageCalculator() {
     if (e?.preventDefault) e.preventDefault();
     let stateVal = state;
     let regionVal = region;
-    const q = locQuery.trim();
+    const q = (locQueryLive.current || locQuery).trim();
 
     if (!regionVal && q) {
       if (stateVal) regionVal = resolveTypedLocation(stateVal, q) || "";
@@ -1831,7 +1832,10 @@ export default function WageCalculator() {
                 setRegion={setRegion}
                 locName={locName}
                 disabled={!state}
-                onQueryChange={setLocQuery}
+                onQueryChange={(q) => {
+                  locQueryLive.current = q;
+                  setLocQuery(q);
+                }}
                 onCrossStateMatch={applyCrossStateLocation}
               />
             </div>
@@ -1864,7 +1868,6 @@ export default function WageCalculator() {
                 <span>{s.calc_familySize}</span>
                 <span style={{ fontSize:13, fontWeight:700, color:"#0F2336", textTransform:"none", letterSpacing:0 }}>
                   {family} {family==="1" ? s.calc_person : s.calc_people}
-                  {family==="3" && <span style={{ fontWeight:400, color:"#6B7F90", fontSize:11 }}> · {s.calc_ankerRef}</span>}
                 </span>
               </label>
               <div style={{ position:"relative", paddingBottom:16 }}>

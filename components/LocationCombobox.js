@@ -48,8 +48,10 @@ export default function LocationCombobox({
   }, []);
 
   const pick = (loc) => {
+    const label = locName(loc, lang);
     setRegion(loc.value);
-    setQuery(locName(loc, lang));
+    setQuery(label);
+    onQueryChange?.(label);
     setOpen(false);
   };
 
