@@ -18,7 +18,8 @@ export default async function handler(req, res) {
   const user_agent = req.headers['user-agent'] || null;
   const browser = parseBrowser(user_agent);
   const is_mobile = isMobileUserAgent(user_agent);
-  const langVal = lang === 'hi' ? 'hi' : 'en';
+  const ALLOWED_LANGS = new Set(['en', 'hi', 'bn', 'mr', 'te', 'ta', 'gu', 'kn']);
+  const langVal = ALLOWED_LANGS.has(lang) ? lang : 'en';
   const version = String(disclaimer_version || DISCLAIMER_VERSION).slice(0, 20);
 
   if (!process.env.DATABASE_URL) {

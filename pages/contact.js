@@ -36,7 +36,6 @@ const labelStyle = {
 
 export default function Contact() {
   const { lang } = useLanguage();
-  const hi = lang === "hi";
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -191,9 +190,7 @@ export default function Contact() {
                 </button>
 
                 <p style={{ fontSize:12, color:"#6B7F90", lineHeight:1.6, margin:0 }}>
-                  {hi
-                    ? "आपका संदेश सुरक्षित रूप से दर्ज किया जाता है। हम व्यक्तिगत जानकारी का दुरुपयोग नहीं करते।"
-                    : "Your message is stored securely. We do not sell or misuse personal information."}
+                  {tl(lang, 'contact_privacy')}
                 </p>
               </form>
             )}

@@ -15,6 +15,8 @@ import {
   DISCLAIMER_LS_KEY,
 } from "../lib/disclaimer";
 import { useLanguage } from "./LanguageProvider";
+import LangSelect from "./LangSelect";
+import { tl } from "../lib/i18n";
 
 function readAck() {
   if (typeof window === "undefined") return null;
@@ -165,24 +167,8 @@ function DisclaimerModal({ lang, setLang, onAccept, onDeny }) {
             }}>
               {copy.modalTitle}
             </h2>
-            <div style={{ display: "flex", gap: 4, flexShrink: 0 }} aria-label={copy.langLabel}>
-              {["en", "hi"].map((l) => (
-                <button
-                  key={l}
-                  type="button"
-                  onClick={() => setLang(l)}
-                  style={{
-                    padding: "5px 10px", borderRadius: 6, border: "1px solid",
-                    borderColor: lang === l ? "#0F2336" : "rgba(15,35,54,0.2)",
-                    background: lang === l ? "#0F2336" : "transparent",
-                    color: lang === l ? "#fff" : "#4A6178",
-                    fontSize: 12, fontWeight: lang === l ? 700 : 400,
-                    cursor: "pointer", fontFamily: "inherit",
-                  }}
-                >
-                  {l === "en" ? "EN" : "हिं"}
-                </button>
-              ))}
+            <div style={{ flexShrink: 0 }} aria-label={copy.langLabel || tl(lang, "nav_langLabel")}>
+              <LangSelect lang={lang} setLang={setLang} variant="modal" />
             </div>
           </div>
           <p style={{ fontSize: 13, color: "#4A6178", lineHeight: 1.65, margin: 0, whiteSpace: "pre-line" }}>
