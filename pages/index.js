@@ -18,6 +18,10 @@ const GLOBAL_STYLE = `
     display: flex; align-items: center; gap: 28px;
   }
   .vm-card img { width: 220px; height: 220px; object-fit: contain; flex-shrink: 0; }
+  .hero-row { display: flex; align-items: center; gap: 40px; }
+  @media (max-width: 800px) {
+    .hero-row { flex-direction: column; align-items: flex-start; gap: 28px; }
+  }
   @media (max-width: 640px) {
     .vm-card { flex-direction: column; text-align: center; padding: 24px 20px; gap: 16px; }
     .vm-card img { width: 200px; height: 200px; }
@@ -57,12 +61,9 @@ function UserCard({ icon, title, desc, quote, quoteAttr }) {
       background: "#fff", border: "1px solid rgba(15,35,54,0.1)", borderRadius: 14,
       padding: "20px 24px", display: "flex", gap: 18, alignItems: "flex-start"
     }}>
-      <div style={{
-        width: 44, height: 44, borderRadius: 12, background: "#F0F4F8",
-        display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, flexShrink: 0
-      }}>
+      <span style={{ fontSize: 52, lineHeight: 1, flexShrink: 0, marginTop: 4 }} aria-hidden="true">
         {icon}
-      </div>
+      </span>
       <div style={{ minWidth: 0 }}>
         <div style={{ fontSize: 14, fontWeight: 600, color: "#0F2336", marginBottom: 6 }}>{title}</div>
         <div style={{ fontSize: 13, color: "#6B7F90", lineHeight: 1.65 }}>{desc}</div>
@@ -124,20 +125,27 @@ export default function HomePage() {
         <div style={{ position:"absolute", bottom:-40, left:-60, width:300, height:300, background:"radial-gradient(circle, rgba(26,79,122,0.2) 0%, transparent 70%)", borderRadius:"50%", pointerEvents:"none" }} />
 
         <div className="container" style={{ position:"relative", zIndex:1 }}>
-          <h1 style={{ fontFamily:"'DM Serif Display',serif", fontSize:"clamp(28px,6vw,54px)", lineHeight:1.15, fontWeight:400, marginBottom:20, maxWidth:700 }}>
-            {tl(lang,'home_heroH1')}
-          </h1>
+          <div className="hero-row">
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <h1 style={{ fontFamily:"'DM Serif Display',serif", fontSize:"clamp(28px,6vw,54px)", lineHeight:1.15, fontWeight:400, marginBottom:20, maxWidth:700 }}>
+                {tl(lang,'home_heroH1')}
+              </h1>
 
-          <p style={{ fontSize:17, color:"rgba(255,255,255,0.78)", lineHeight:1.8, maxWidth:580, marginBottom:36 }}>
-            {tl(lang,'home_heroDesc')}
-          </p>
+              <p style={{ fontSize:17, color:"rgba(255,255,255,0.78)", lineHeight:1.8, maxWidth:580, marginBottom:36 }}>
+                {tl(lang,'home_heroDesc')}
+              </p>
 
-          <div style={{ display:"flex", gap:12, flexWrap:"wrap" }}>
-            <Link href="/wage-calculator" style={{ textDecoration:"none" }}>
-              <button style={{ padding:"14px 28px", borderRadius:10, background:"#5BB8A0", border:"none", color:"#fff", fontSize:15, fontWeight:600, cursor:"pointer", fontFamily:"inherit", display:"flex", alignItems:"center", gap:8, boxShadow:"0 4px 20px rgba(91,184,160,0.35)", transition:"all 0.2s" }}>
-                {tl(lang,'home_heroCTA')}
-              </button>
-            </Link>
+              <div style={{ display:"flex", gap:12, flexWrap:"wrap" }}>
+                <Link href="/wage-calculator" style={{ textDecoration:"none" }}>
+                  <button style={{ padding:"14px 28px", borderRadius:10, background:"#5BB8A0", border:"none", color:"#fff", fontSize:15, fontWeight:600, cursor:"pointer", fontFamily:"inherit", display:"flex", alignItems:"center", gap:8, boxShadow:"0 4px 20px rgba(91,184,160,0.35)", transition:"all 0.2s" }}>
+                    {tl(lang,'home_heroCTA')}
+                  </button>
+                </Link>
+              </div>
+            </div>
+            <div className="hero-lockup">
+              <img src="/logo-dignity-index.png" alt="Dignity Index — estimating the cost of a dignified life" />
+            </div>
           </div>
         </div>
       </div>

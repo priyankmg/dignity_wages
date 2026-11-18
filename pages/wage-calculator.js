@@ -1,7 +1,8 @@
 // pages/wage-calculator.js — Full 8-language support via lib/i18n
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import Head from "next/head";
-import { INDUSTRIES, REGIONS_BY_COUNTRY } from "../lib/industries";
+import { INDUSTRIES } from "../lib/industries";
+import { STATES_IN, locationsForState, LOCATION_I18N } from "../lib/locations";
 import SiteNav from "../components/SiteNav";
 import { useLanguage } from "../components/LanguageProvider";
 import SiteFooter from "../components/SiteFooter";
@@ -73,6 +74,11 @@ const REG_NAMES = {
 
 function indName(val, lang) { return (IND_NAMES[lang] || {})[val] || null; }
 function regName(val, lang) { return (REG_NAMES[lang] || {})[val] || null; }
+function stateName(val, lang) { return (REG_NAMES[lang] || {})[val] || STATES_IN.find(s => s.value === val)?.label || val; }
+function locName(loc, lang) {
+  const key = loc.nameKey || loc.value;
+  return (LOCATION_I18N[lang] || {})[key] || (REG_NAMES[lang] || {})[key] || loc.label;
+}
 
 // ── Sub-components ────────────────────────────────────────────────────────────
 
@@ -1551,6 +1557,7 @@ export default function WageCalculator() {
   const { lang } = useLanguage();
   const s = UI[lang] || UI.en;
   const [industry,       setIndustry]       = useState("");
+  const [state,          setState]          = useState("");
   const [region,         setRegion]         = useState("");
   const [family,         setFamily]         = useState("3");
   const [employmentType, setEmploymentType] = useState(null);
@@ -1572,8 +1579,8 @@ export default function WageCalculator() {
     return () => window.removeEventListener("beforeunload", onUnload);
   }, []);
 
-  const regions = REGIONS_BY_COUNTRY[COUNTRY] || [];
   const availableIndustries = INDUSTRIES.filter(i => i.available.includes(COUNTRY));
+  const stateLocations = useMemo(() => locationsForState(state), [state]);
 
   const industryGroups = useMemo(() => [
     { label:tl(lang,'ig_knowledge'), items:availableIndustries.filter(i => i.lifestyle >= 7) },
@@ -1581,12 +1588,11 @@ export default function WageCalculator() {
     { label:tl(lang,'ig_informal'),  items:availableIndustries.filter(i => i.lifestyle < 4) },
   ], [lang]);
 
-  const regionGroups = useMemo(() => {
-    const grpMap = { city:tl(lang,'rg_cities'), metro:tl(lang,'rg_metro'), tier1:tl(lang,'rg_tier1'), tier2:tl(lang,'rg_tier2'), tier3:tl(lang,'rg_tier3') };
-    const groups = {};
-    for (const r of regions) { if (!groups[r.tier]) groups[r.tier]=[]; groups[r.tier].push(r); }
-    return Object.entries(groups).map(([tier,items]) => ({ label:grpMap[tier]||tier, items }));
-  }, [lang]);
+  useEffect(() => {
+    setRegion("");
+    setResult(null);
+    setError("");
+  }, [state]);
 
   const selectedIndustryMeta = useMemo(() => INDUSTRIES.find(i => i.value === industry), [industry]);
   const showEmpToggle = selectedIndustryMeta?.allows_own_account === true;
@@ -1601,7 +1607,7 @@ export default function WageCalculator() {
 
   const handleSubmit = useCallback(async (e) => {
     if (e?.preventDefault) e.preventDefault();
-    if (!industry || !region) { setError(tl(lang,'calc_errBoth')); return; }
+    if (!industry || !state || !region) { setError(tl(lang,'calc_errBoth')); return; }
     if (showEmpToggle && employmentType === null) { setError(tl(lang,'calc_errEmpType')); return; }
     setError(""); setLoading(true); setResult(null);
     try {
@@ -1612,7 +1618,7 @@ export default function WageCalculator() {
       setResult(data);
       if (sessionRef.current) sendAudit({session_id:sessionRef.current,event_type:"query",industry,region,family_size:parseInt(family),session_started_at:sessionStart.current});
     } catch(err) { setError(err.message); } finally { setLoading(false); }
-  }, [industry, region, family, lang, resolvedEmpType, showEmpToggle, employmentType]);
+  }, [industry, state, region, family, lang, resolvedEmpType, showEmpToggle, employmentType]);
 
   useEffect(() => { if (result && industry && region) handleSubmit(null); }, [family]); // eslint-disable-line
 
@@ -1694,17 +1700,36 @@ export default function WageCalculator() {
             </div>
           )}
 
-          {/* State */}
-          <div className="form-row" style={{ display:"grid", gridTemplateColumns:"1fr", gap:12, marginBottom:16 }}>
+          {/* State, then city / rural */}
+          <div className="form-row" style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12, marginBottom:16 }}>
             <div>
               <label style={{ display:"block", fontSize:11, fontWeight:600, color:"#4A6178", letterSpacing:"0.06em", textTransform:"uppercase", marginBottom:8 }}>{s.calc_state}</label>
-              <select value={region} onChange={e => setRegion(e.target.value)} style={{ width:"100%", padding:"10px 12px", borderRadius:10, border:"1px solid rgba(15,35,54,0.2)", fontSize:13, color:region?"#0F2336":"#9BA8B5", background:"#fff", fontFamily:"inherit", appearance:"none", cursor:"pointer", outline:"none" }}>
+              <select value={state} onChange={e => setState(e.target.value)} style={{ width:"100%", padding:"10px 12px", borderRadius:10, border:"1px solid rgba(15,35,54,0.2)", fontSize:13, color:state?"#0F2336":"#9BA8B5", background:"#fff", fontFamily:"inherit", appearance:"none", cursor:"pointer", outline:"none" }}>
                 <option value="">{s.calc_selectState}</option>
-                {regionGroups.map(g => (
-                  <optgroup key={g.label} label={g.label}>
-                    {g.items.map(r => <option key={r.value} value={r.value}>{regName(r.value, lang) || r.label}</option>)}
-                  </optgroup>
+                {STATES_IN.map(st => (
+                  <option key={st.value} value={st.value}>{stateName(st.value, lang)}</option>
                 ))}
+              </select>
+            </div>
+            <div>
+              <label style={{ display:"block", fontSize:11, fontWeight:600, color:"#4A6178", letterSpacing:"0.06em", textTransform:"uppercase", marginBottom:8 }}>{tl(lang,'calc_location')}</label>
+              <select value={region} onChange={e => setRegion(e.target.value)} disabled={!state}
+                style={{ width:"100%", padding:"10px 12px", borderRadius:10, border:"1px solid rgba(15,35,54,0.2)", fontSize:13, color:region?"#0F2336":"#9BA8B5", background:state?"#fff":"#F7F9FB", fontFamily:"inherit", appearance:"none", cursor:state?"pointer":"not-allowed", outline:"none" }}>
+                <option value="">{tl(lang,'calc_selectLocation')}</option>
+                {stateLocations.cities.length > 0 && (
+                  <optgroup label={tl(lang,'loc_cities')}>
+                    {stateLocations.cities.map(c => (
+                      <option key={c.value} value={c.value}>{locName(c, lang)}</option>
+                    ))}
+                  </optgroup>
+                )}
+                {stateLocations.rural.length > 0 && (
+                  <optgroup label={tl(lang,'loc_rural')}>
+                    {stateLocations.rural.map(c => (
+                      <option key={c.value} value={c.value}>{locName(c, lang)}</option>
+                    ))}
+                  </optgroup>
+                )}
               </select>
             </div>
           </div>

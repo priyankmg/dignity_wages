@@ -41,7 +41,8 @@ export function BurgerDrawer({ open, onClose, lang, setLang }) {
         {/* Header */}
         <div style={{ background:"#0F2336", padding:"18px 20px", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
           <div style={{ display:"flex", alignItems:"center", gap:8 }}>
-            <img src="/logo-mark.png" alt="" className="site-logo-mark" />
+            <div style={{ width:28, height:28, background:"rgba(255,255,255,0.15)", borderRadius:6,
+              display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontSize:11, fontWeight:700 }}>DI</div>
             <span style={{ fontFamily:"'DM Serif Display',serif", fontSize:15, color:"#fff" }}>Dignity Index</span>
           </div>
           <button onClick={onClose}
@@ -103,22 +104,24 @@ export default function SiteNav() {
       <BurgerDrawer open={menuOpen} onClose={() => setMenuOpen(false)} lang={lang} setLang={setLang} />
 
       <nav style={{ borderBottom:"1px solid rgba(15,35,54,0.1)", background:"#fff", position:"sticky", top:0, zIndex:100 }}>
-        <div className="container" style={{ display:"flex", alignItems:"center", justifyContent:"space-between", minHeight:64, height:64, gap:8 }}>
+        <div className="container" style={{ display:"flex", alignItems:"center", justifyContent:"space-between", height:52, gap:8 }}>
 
-          {/* Left: hamburger + logo */}
-          <div style={{ display:"flex", alignItems:"center", gap:10, flexShrink:1, minWidth:0 }}>
+          {/* Left: hamburger + wordmark */}
+          <div style={{ display:"flex", alignItems:"center", gap:10, flexShrink:0 }}>
             <button onClick={() => setMenuOpen(true)} aria-label={tl(lang, "nav_openMenu")}
               style={{ width:36, height:36, border:"none", background:"none", cursor:"pointer",
                 display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center",
-                gap:5, padding:0, borderRadius:6, flexShrink:0 }}
+                gap:5, padding:0, borderRadius:6 }}
               onMouseEnter={e => e.currentTarget.style.background="#F0F4F8"}
               onMouseLeave={e => e.currentTarget.style.background="none"}>
               <span style={{ display:"block", width:20, height:2, background:"#0F2336", borderRadius:2 }} />
               <span style={{ display:"block", width:20, height:2, background:"#0F2336", borderRadius:2 }} />
               <span style={{ display:"block", width:20, height:2, background:"#0F2336", borderRadius:2 }} />
             </button>
-            <Link href="/" style={{ display:"flex", alignItems:"center", textDecoration:"none", minWidth:0 }}>
-              <img src="/logo-dignity-index.png" alt="Dignity Index" className="site-logo" />
+            <Link href="/" style={{ display:"flex", alignItems:"center", gap:8, textDecoration:"none" }}>
+              <div style={{ width:28, height:28, background:"#0F2336", borderRadius:7,
+                display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontSize:11, fontWeight:700 }}>DI</div>
+              <span style={{ fontFamily:"'DM Serif Display',serif", fontSize:16, color:"#0F2336", whiteSpace:"nowrap" }}>Dignity Index</span>
             </Link>
           </div>
 

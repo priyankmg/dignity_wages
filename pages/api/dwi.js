@@ -19,6 +19,7 @@ import {
   CITY_COSTS, CITY_PARENT, CITY_TIER_UNITY, COST_CATS, pickCostCats,
   resolveLocationBasket,
 } from '../../lib/cityCosts';
+import { EXTRA_RURAL_REGIONS } from '../../lib/locations';
 
 // ── In-memory cache ───────────────────────────────────────────────────────────
 // Reduces DB calls on warm serverless instances. TTL: 1 hour.
@@ -327,6 +328,12 @@ const FB_REGIONS = {
     Dak_Lak:     { minWage:3700000, tier:'tier3', costIdx:0.55, currency:'VND' },
   },
 };
+
+for (const r of EXTRA_RURAL_REGIONS) {
+  FB_REGIONS.IN[r.value] = {
+    minWage: r.minWage, tier: 'tier3', costIdx: r.costIdx, currency: 'INR',
+  };
+}
 
 // India industry minDay: Central Sphere VDA Order April 2026, Area A rates
 // Construction/General: Unskilled=821, Semi-skilled=918, Skilled=1008, Highly-skilled=1094
