@@ -34,38 +34,23 @@ body {
 /* Layout */
 .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
 
-.hero-split {
-  display: flex;
-  align-items: stretch;
-  min-height: min(520px, 85vh);
-}
-.hero-brand-panel {
-  flex: 0 0 min(44%, 480px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #fff;
-  padding: 48px 40px;
-  border-right: 1px solid rgba(15, 35, 54, 0.08);
-}
-.hero-brand-panel img {
-  width: 100%;
-  max-width: 400px;
-  height: auto;
+.site-header-logo {
   display: block;
+  height: 38px;
+  width: auto;
+  max-width: min(52vw, 280px);
+  object-fit: contain;
+  object-position: left center;
 }
-.hero-copy-panel {
-  flex: 1;
-  min-width: 0;
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  padding: 56px 48px;
+
+.hero-dark {
   background: linear-gradient(135deg, #0A2235 0%, #0F2F4A 50%, #0A3D2E 100%);
   color: #fff;
+  padding: 64px 0 56px;
+  position: relative;
+  overflow: hidden;
 }
-.hero-copy-panel .hero-glow-a {
+.hero-dark .hero-glow-a {
   position: absolute;
   top: -60px;
   right: -80px;
@@ -75,7 +60,7 @@ body {
   border-radius: 50%;
   pointer-events: none;
 }
-.hero-copy-panel .hero-glow-b {
+.hero-dark .hero-glow-b {
   position: absolute;
   bottom: -40px;
   left: -60px;
@@ -85,25 +70,34 @@ body {
   border-radius: 50%;
   pointer-events: none;
 }
-.hero-copy-inner {
+.hero-dark-row {
+  display: flex;
+  align-items: center;
+  gap: 36px;
   position: relative;
   z-index: 1;
-  max-width: 640px;
 }
-@media (max-width: 900px) {
-  .hero-split {
+.hero-dark-copy {
+  flex: 1;
+  min-width: 0;
+}
+.hero-dark-logo img {
+  width: min(42vw, 340px);
+  height: auto;
+  display: block;
+  flex-shrink: 0;
+}
+@media (max-width: 800px) {
+  .hero-dark-row {
     flex-direction: column;
-    min-height: unset;
+    align-items: flex-start;
+    gap: 28px;
   }
-  .hero-brand-panel {
-    flex: none;
-    width: 100%;
-    border-right: none;
-    border-bottom: 1px solid rgba(15, 35, 54, 0.08);
-    padding: 40px 24px;
+  .hero-dark-logo {
+    align-self: center;
   }
-  .hero-copy-panel {
-    padding: 48px 24px 56px;
+  .hero-dark-logo img {
+    width: min(72vw, 320px);
   }
 }
 

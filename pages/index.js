@@ -113,14 +113,11 @@ export default function HomePage() {
       <SiteNav />
 
       {/* ── HERO ─────────────────────────────────────────────────────────────── */}
-      <div className="hero-split">
-        <div className="hero-brand-panel">
-          <img src="/logo-dignity-index.png" alt="Dignity Index — estimating the cost of a dignified life" />
-        </div>
-        <div className="hero-copy-panel">
-          <div className="hero-glow-a" aria-hidden="true" />
-          <div className="hero-glow-b" aria-hidden="true" />
-          <div className="hero-copy-inner">
+      <div className="hero-dark">
+        <div className="hero-glow-a" aria-hidden="true" />
+        <div className="hero-glow-b" aria-hidden="true" />
+        <div className="container hero-dark-row">
+          <div className="hero-dark-copy">
             <h1 style={{ fontFamily:"'DM Serif Display',serif", fontSize:"clamp(28px,5vw,50px)", lineHeight:1.15, fontWeight:400, marginBottom:20, marginTop:0 }}>
               {tl(lang,'home_heroH1')}
             </h1>
@@ -136,6 +133,9 @@ export default function HomePage() {
                 </button>
               </Link>
             </div>
+          </div>
+          <div className="hero-dark-logo">
+            <img src="/DI-Logo.png" alt="Dignity Index emblem" />
           </div>
         </div>
       </div>

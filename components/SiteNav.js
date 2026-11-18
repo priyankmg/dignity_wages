@@ -39,12 +39,8 @@ export function BurgerDrawer({ open, onClose, lang, setLang }) {
         display:"flex", flexDirection:"column", boxShadow:"4px 0 20px rgba(0,0,0,0.15)" }}>
 
         {/* Header */}
-        <div style={{ background:"#0F2336", padding:"18px 20px", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
-          <div style={{ display:"flex", alignItems:"center", gap:8 }}>
-            <div style={{ width:28, height:28, background:"rgba(255,255,255,0.15)", borderRadius:6,
-              display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontSize:11, fontWeight:700 }}>DI</div>
-            <span style={{ fontFamily:"'DM Serif Display',serif", fontSize:15, color:"#fff" }}>Dignity Index</span>
-          </div>
+        <div style={{ background:"#0F2336", padding:"16px 20px", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
+          <img src="/DI-Header.jpg" alt="Dignity Index" style={{ height:32, width:"auto", maxWidth:200, objectFit:"contain" }} />
           <button onClick={onClose}
             style={{ background:"none", border:"none", color:"#A8C4D8", fontSize:20, cursor:"pointer", padding:"0 4px", lineHeight:1 }}
             aria-label={tl(lang, "nav_closeMenu")}>✕</button>
@@ -118,10 +114,8 @@ export default function SiteNav() {
               <span style={{ display:"block", width:20, height:2, background:"#0F2336", borderRadius:2 }} />
               <span style={{ display:"block", width:20, height:2, background:"#0F2336", borderRadius:2 }} />
             </button>
-            <Link href="/" style={{ display:"flex", alignItems:"center", gap:8, textDecoration:"none" }}>
-              <div style={{ width:28, height:28, background:"#0F2336", borderRadius:7,
-                display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontSize:11, fontWeight:700 }}>DI</div>
-              <span style={{ fontFamily:"'DM Serif Display',serif", fontSize:16, color:"#0F2336", whiteSpace:"nowrap" }}>Dignity Index</span>
+            <Link href="/" style={{ display:"flex", alignItems:"center", textDecoration:"none" }}>
+              <img src="/DI-Header.jpg" alt="Dignity Index" className="site-header-logo" />
             </Link>
           </div>
 
