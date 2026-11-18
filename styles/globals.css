@@ -34,5 +34,22 @@ body {
 /* Layout */
 .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
 
+.site-logo {
+  height: 48px;
+  width: auto;
+  display: block;
+  max-width: min(280px, 62vw);
+  object-fit: contain;
+}
+.site-logo-mark {
+  width: 30px;
+  height: 30px;
+  display: block;
+  object-fit: contain;
+}
+@media (max-width: 420px) {
+  .site-logo { height: 34px; }
+}
+
 /* Typography */
 .serif { font-family: var(--serif); }

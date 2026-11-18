@@ -12,6 +12,16 @@ const GLOBAL_STYLE = `
   .container { max-width: 960px; margin: 0 auto; padding: 0 16px; }
   .nav-link:hover { color: #0F2336 !important; background: #F0F4F8; }
   @media (max-width: 640px) { .nav-links { display: none !important; } }
+  .vm-grid { display: flex; flex-direction: column; gap: 20px; }
+  .vm-card {
+    background: #fff; border-radius: 16px; padding: 28px 28px;
+    display: flex; align-items: center; gap: 28px;
+  }
+  .vm-card img { width: 220px; height: 220px; object-fit: contain; flex-shrink: 0; }
+  @media (max-width: 640px) {
+    .vm-card { flex-direction: column; text-align: center; padding: 24px 20px; gap: 16px; }
+    .vm-card img { width: 200px; height: 200px; }
+  }
   @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 `;
@@ -135,26 +145,30 @@ export default function HomePage() {
       {/* ── VISION & MISSION ────────────────────────────────────────────────── */}
       <div style={{ background:"#E8F2EE", padding:"64px 0" }}>
         <div className="container">
-          <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(280px,1fr))", gap:20 }}>
-            <div style={{ background:"#fff", borderRadius:16, padding:"28px 26px",
-              border:"1px solid rgba(14,124,105,0.12)", borderTop:"3px solid #0E7C69" }}>
-              <SectionLabel color="#0E7C69" bg="rgba(14,124,105,0.1)">{tl(lang,'home_visionLabel')}</SectionLabel>
-              <h2 style={{ fontFamily:"'DM Serif Display',serif", fontSize:"clamp(20px,3.5vw,28px)", color:"#0F2336", marginBottom:12, fontWeight:400, lineHeight:1.3 }}>
-                {tl(lang,'home_visionH2')}
-              </h2>
-              <p style={{ fontSize:15, color:"#4A6178", lineHeight:1.85, margin:0 }}>
-                {tl(lang,'home_visionP')}
-              </p>
+          <div className="vm-grid">
+            <div className="vm-card" style={{ border:"1px solid rgba(14,124,105,0.12)", borderTop:"3px solid #0E7C69" }}>
+              <img src="/vision.jpg" alt="Workers, a nurse, and a farmer on a path toward a dignified life" />
+              <div>
+                <SectionLabel color="#0E7C69" bg="rgba(14,124,105,0.1)">{tl(lang,'home_visionLabel')}</SectionLabel>
+                <h2 style={{ fontFamily:"'DM Serif Display',serif", fontSize:"clamp(20px,3.5vw,28px)", color:"#0F2336", marginBottom:12, fontWeight:400, lineHeight:1.3 }}>
+                  {tl(lang,'home_visionH2')}
+                </h2>
+                <p style={{ fontSize:15, color:"#4A6178", lineHeight:1.85, margin:0 }}>
+                  {tl(lang,'home_visionP')}
+                </p>
+              </div>
             </div>
-            <div style={{ background:"#fff", borderRadius:16, padding:"28px 26px",
-              border:"1px solid rgba(26,79,122,0.12)", borderTop:"3px solid #1A4F7A" }}>
-              <SectionLabel color="#1A4F7A" bg="rgba(26,79,122,0.1)">{tl(lang,'home_missionLabel')}</SectionLabel>
-              <h2 style={{ fontFamily:"'DM Serif Display',serif", fontSize:"clamp(20px,3.5vw,28px)", color:"#0F2336", marginBottom:12, fontWeight:400, lineHeight:1.3 }}>
-                {tl(lang,'home_missionH2')}
-              </h2>
-              <p style={{ fontSize:15, color:"#4A6178", lineHeight:1.85, margin:0 }}>
-                {tl(lang,'home_missionP')}
-              </p>
+            <div className="vm-card" style={{ border:"1px solid rgba(26,79,122,0.12)", borderTop:"3px solid #1A4F7A" }}>
+              <img src="/mission.jpg" alt="People using maps, charts, and wage data around a globe" />
+              <div>
+                <SectionLabel color="#1A4F7A" bg="rgba(26,79,122,0.1)">{tl(lang,'home_missionLabel')}</SectionLabel>
+                <h2 style={{ fontFamily:"'DM Serif Display',serif", fontSize:"clamp(20px,3.5vw,28px)", color:"#0F2336", marginBottom:12, fontWeight:400, lineHeight:1.3 }}>
+                  {tl(lang,'home_missionH2')}
+                </h2>
+                <p style={{ fontSize:15, color:"#4A6178", lineHeight:1.85, margin:0 }}>
+                  {tl(lang,'home_missionP')}
+                </p>
+              </div>
             </div>
           </div>
         </div>
@@ -286,14 +300,6 @@ export default function HomePage() {
                 </ul>
               </div>
             ))}
-          </div>
-
-          <div style={{ textAlign: "center", marginTop: 36 }}>
-            <Link href="/wage-calculator" style={{ textDecoration: "none" }}>
-              <button style={{ padding: "12px 28px", borderRadius: 10, background: "#0F2336", border: "none", color: "#fff", fontSize: 14, fontWeight: 500, cursor: "pointer", fontFamily: "inherit" }}>
-                {tl(lang, 'home_does_cta')}
-              </button>
-            </Link>
           </div>
         </div>
       </div>
