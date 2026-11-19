@@ -364,9 +364,6 @@ export default function HomePage() {
                 {tl(lang,'home_ctaCTA')}
               </button>
             </Link>
-            <div style={{ marginTop:20, fontSize:12, color:"rgba(255,255,255,0.4)" }}>
-              {tl(lang,'home_ctaFine')}
-            </div>
           </div>
         </div>
       </div>
