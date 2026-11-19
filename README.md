@@ -38,7 +38,7 @@ The **homepage** explains use cases and persona stories. The **DWI Calculator** 
 | `/methodology` | Methodology |
 | `/about` | About the project |
 | `/contact` | Contact form |
-| `/disclaimer` | Legal disclaimer (gated on first visit via `DisclaimerGate`) |
+| `/disclaimer` | Legal disclaimer |
 
 **Languages:** English, Hindi, Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada (`lib/i18n.js`, `lib/i18nExtra.js`).
 
@@ -84,7 +84,7 @@ dignity_wages/
 │   ├── index.js                 # Homepage
 │   ├── wage-calculator.js       # Calculator (8-language UI)
 │   ├── about.js, contact.js, disclaimer.js, methodology.js, why-it-matters.js
-│   ├── _app.js                  # LanguageProvider + DisclaimerGate
+│   ├── _app.js                  # LanguageProvider
 │   └── api/
 │       ├── dwi.js               # Core estimate (validated inputs + abuse guard)
 │       ├── geo-hint.js          # GET — coarse state/city from IP

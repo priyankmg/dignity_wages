@@ -1,6 +1,7 @@
 // pages/wage-calculator.js — Full 8-language support via lib/i18n
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import Head from "next/head";
+import Link from "next/link";
 import { INDUSTRIES } from "../lib/industries";
 import { STATES_IN, LOCATION_I18N } from "../lib/locations";
 import SiteNav from "../components/SiteNav";
@@ -1965,6 +1966,16 @@ export default function WageCalculator() {
         {loading && <div style={{ textAlign:"center", padding:"60px 0" }}><div style={{ width:44, height:44, border:"3px solid #EEF3F8", borderTopColor:"#0F2336", borderRadius:"50%", animation:"spin 0.8s linear infinite", margin:"0 auto 16px" }}/><div style={{ fontSize:15, color:"#0F2336" }}>Calculating…</div></div>}
         {result && !loading && <DwiSummary result={result} lang={lang} />}
         {result && !loading && <ResultPanel result={result} lang={lang} />}
+        {result && !loading && (
+          <div style={{ marginTop:20, marginBottom:8, textAlign:"center", fontSize:12, color:"#6B7F90", lineHeight:1.6 }}>
+            <Link
+              href="/disclaimer"
+              style={{ color:"#1A4F7A", fontWeight:500, textDecoration:"underline", textUnderlineOffset:3 }}
+            >
+              {tl(lang, "footer_link")}
+            </Link>
+          </div>
+        )}
 
         {result && <FeedbackPanel result={result} lang={lang} sessionId={sessionRef.current} />}
       </div>
