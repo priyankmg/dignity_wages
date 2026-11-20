@@ -2,19 +2,20 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import Head from "next/head";
 import Link from "next/link";
+import { useRouter } from "next/router";
 import { INDUSTRIES } from "../lib/industries";
 import { STATES_IN, LOCATION_I18N } from "../lib/locations";
 import SiteNav from "../components/SiteNav";
 import { useLanguage } from "../components/LanguageProvider";
 import SiteFooter from "../components/SiteFooter";
 import DwiSummary from "../components/DwiSummary";
-import MaslowCoverage from "../components/MaslowCoverage";
 import {
   CATEGORY_TIER, CATEGORY_META, CATEGORY_ORDER,
   TIER_ORDER, TIER_COLOR, classifyCategory,
 } from "../lib/maslowTiers";
 import SavingsAdvice from "../components/SavingsAdvice";
-import LocationCombobox from "../components/LocationCombobox";
+import LocationStatePicker from "../components/location/LocationStatePicker";
+import ResultPanelV2 from "../components/calculator/ResultPanelV2";
 import { UI, tl } from "../lib/i18n";
 
 const COUNTRY = "IN";
@@ -1176,7 +1177,7 @@ function _unused_ActualSpendingEditor({ result, fmt, SYM, toUnit, ul, lang }) {
   );
 }
 
-function ResultPanel({ result, lang }) {
+function ResultPanelLegacy({ result, lang }) {
   const [unit, setUnit]           = useState("monthly");
   const [tierOpen, setTierOpen]   = useState(false);
   const s = UI[lang] || UI.en;
@@ -1209,6 +1210,11 @@ function ResultPanel({ result, lang }) {
 
   return (
     <div style={{ animation:"fadeUp 0.4s ease" }}>
+      <p style={{ fontSize:11, color:"#9BA8B5", marginBottom:12, textAlign:"right" }}>
+        <Link href="/wage-calculator" style={{ color:"#1A4F7A" }}>
+          {tl(lang, "results_v2_link") || "Try the new results layout"}
+        </Link>
+      </p>
       {/* Verdict banner + Dignity Tier collapsible */}
       <div style={{ border:`1.5px solid ${ht.border}`, borderRadius:14, overflow:"hidden", marginBottom:24 }}>
         <div style={{ background:ht.bg, padding:"20px 24px" }}>
@@ -1454,6 +1460,14 @@ function ResultPanel({ result, lang }) {
       <style>{`@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}`}</style>
     </div>
   );
+}
+
+function ResultPanel({ result, lang }) {
+  const router = useRouter();
+  const legacy =
+    router?.query?.layout === "legacy" || process.env.NEXT_PUBLIC_LEGACY_RESULTS === "1";
+  if (legacy) return <ResultPanelLegacy result={result} lang={lang} />;
+  return <ResultPanelV2 result={result} lang={lang} />;
 }
 
 // ── Feedback Panel ────────────────────────────────────────────────────────────
@@ -1858,7 +1872,7 @@ export default function WageCalculator() {
             </div>
             <div>
               <label style={{ display:"block", fontSize:11, fontWeight:600, color:"#4A6178", letterSpacing:"0.06em", textTransform:"uppercase", marginBottom:8 }}>{tl(lang,'calc_location')}</label>
-              <LocationCombobox
+              <LocationStatePicker
                 lang={lang}
                 state={state}
                 region={region}
