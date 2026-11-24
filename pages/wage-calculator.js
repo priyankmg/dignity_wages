@@ -1717,7 +1717,7 @@ export default function WageCalculator() {
       return;
     }
 
-    if (q) {
+    if (!regionVal && q) {
       setResolvingCity(true);
       setError("");
       try {
