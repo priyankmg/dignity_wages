@@ -12,6 +12,8 @@ export default function Collapsible({
   const pad = level === 0 ? "20px 24px" : "14px 18px";
   const border =
     level === 0 ? "1px solid rgba(15,35,54,0.1)" : "1px solid rgba(15,35,54,0.08)";
+  const affordanceSize = level === 0 ? 40 : 34;
+  const affordanceFont = level === 0 ? 22 : 18;
 
   return (
     <section
@@ -28,12 +30,12 @@ export default function Collapsible({
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
+        aria-label={open ? "Collapse section" : "Expand section"}
         style={{
           width: "100%",
           display: "flex",
-          justifyContent: "space-between",
           alignItems: "flex-start",
-          gap: 12,
+          gap: 14,
           background: "transparent",
           border: "none",
           cursor: "pointer",
@@ -42,7 +44,34 @@ export default function Collapsible({
           textAlign: "left",
         }}
       >
-        <div>
+        <span
+          style={{
+            width: affordanceSize,
+            height: affordanceSize,
+            minWidth: affordanceSize,
+            borderRadius: 10,
+            border: "1px solid rgba(15,35,54,0.18)",
+            background: open ? "#0F2336" : "#F7F9FB",
+            color: open ? "#fff" : "#0F2336",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontSize: affordanceFont,
+            fontWeight: 600,
+            lineHeight: 1,
+            flexShrink: 0,
+            transition: "background 0.2s, color 0.2s, border-color 0.2s",
+            boxShadow: open ? "none" : "0 1px 2px rgba(15,35,54,0.06)",
+          }}
+          aria-hidden
+        >
+          {open ? (
+            <span style={{ fontSize: affordanceFont + 4, lineHeight: 1 }}>▾</span>
+          ) : (
+            <span style={{ fontSize: affordanceFont + 2, lineHeight: 1 }}>+</span>
+          )}
+        </span>
+        <div style={{ flex: 1, minWidth: 0, paddingTop: 2 }}>
           <div
             style={{
               fontWeight: 600,
@@ -58,19 +87,6 @@ export default function Collapsible({
             </div>
           ) : null}
         </div>
-        <span
-          style={{
-            fontSize: 14,
-            color: "#9BA8B5",
-            transform: open ? "rotate(180deg)" : "none",
-            transition: "transform 0.2s",
-            flexShrink: 0,
-            marginTop: 2,
-          }}
-          aria-hidden
-        >
-          ▾
-        </span>
       </button>
       {open ? <div style={{ marginTop: 16 }}>{children}</div> : null}
     </section>
