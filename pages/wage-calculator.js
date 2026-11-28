@@ -1,19 +1,21 @@
 // pages/wage-calculator.js — Full 8-language support via lib/i18n
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import Head from "next/head";
+import Link from "next/link";
+import { useRouter } from "next/router";
 import { INDUSTRIES } from "../lib/industries";
 import { STATES_IN, LOCATION_I18N } from "../lib/locations";
 import SiteNav from "../components/SiteNav";
 import { useLanguage } from "../components/LanguageProvider";
 import SiteFooter from "../components/SiteFooter";
 import DwiSummary from "../components/DwiSummary";
-import MaslowCoverage from "../components/MaslowCoverage";
 import {
   CATEGORY_TIER, CATEGORY_META, CATEGORY_ORDER,
   TIER_ORDER, TIER_COLOR, classifyCategory,
 } from "../lib/maslowTiers";
 import SavingsAdvice from "../components/SavingsAdvice";
-import LocationCombobox from "../components/LocationCombobox";
+import LocationStatePicker from "../components/location/LocationStatePicker";
+import ResultPanelV2 from "../components/calculator/ResultPanelV2";
 import { UI, tl } from "../lib/i18n";
 
 const COUNTRY = "IN";
@@ -1175,7 +1177,7 @@ function _unused_ActualSpendingEditor({ result, fmt, SYM, toUnit, ul, lang }) {
   );
 }
 
-function ResultPanel({ result, lang }) {
+function ResultPanelLegacy({ result, lang }) {
   const [unit, setUnit]           = useState("monthly");
   const [tierOpen, setTierOpen]   = useState(false);
   const s = UI[lang] || UI.en;
@@ -1208,6 +1210,11 @@ function ResultPanel({ result, lang }) {
 
   return (
     <div style={{ animation:"fadeUp 0.4s ease" }}>
+      <p style={{ fontSize:11, color:"#9BA8B5", marginBottom:12, textAlign:"right" }}>
+        <Link href="/wage-calculator" style={{ color:"#1A4F7A" }}>
+          {tl(lang, "results_v2_link") || "Try the new results layout"}
+        </Link>
+      </p>
       {/* Verdict banner + Dignity Tier collapsible */}
       <div style={{ border:`1.5px solid ${ht.border}`, borderRadius:14, overflow:"hidden", marginBottom:24 }}>
         <div style={{ background:ht.bg, padding:"20px 24px" }}>
@@ -1455,6 +1462,14 @@ function ResultPanel({ result, lang }) {
   );
 }
 
+function ResultPanel({ result, lang }) {
+  const router = useRouter();
+  const legacy =
+    router?.query?.layout === "legacy" || process.env.NEXT_PUBLIC_LEGACY_RESULTS === "1";
+  if (legacy) return <ResultPanelLegacy result={result} lang={lang} />;
+  return <ResultPanelV2 result={result} lang={lang} />;
+}
+
 // ── Feedback Panel ────────────────────────────────────────────────────────────
 
 function FeedbackPanel({ result, lang, sessionId }) {
@@ -1566,6 +1581,9 @@ export default function WageCalculator() {
   const [result,         setResult]         = useState(null);
   const [error,          setError]          = useState("");
   const [geoNote,        setGeoNote]        = useState("");
+  const [locHint,        setLocHint]        = useState("");
+  const [locQuery,       setLocQuery]       = useState("");
+  const locQueryLive     = useRef("");
   const [locating,       setLocating]       = useState(false);
   const sessionRef   = useRef(null);
   const sessionStart = useRef(null);
@@ -1595,6 +1613,7 @@ export default function WageCalculator() {
     setResult(null);
     setError("");
     setGeoNote("");
+    setLocHint("");
   }, [state]);
 
   const applyGeoSuggestion = useCallback((data) => {
@@ -1666,28 +1685,53 @@ export default function WageCalculator() {
 
   const handleSubmit = useCallback(async (e) => {
     if (e?.preventDefault) e.preventDefault();
-    if (!industry || !state || !region) { setError(tl(lang,'calc_errBoth')); return; }
-    if (showEmpToggle && employmentType === null) { setError(tl(lang,'calc_errEmpType')); return; }
-    setError(""); setLoading(true); setResult(null);
+    const stateVal = state;
+    const regionVal = region;
+    const q = (locQueryLive.current || locQuery).trim();
+
+    if (!industry || !stateVal || !regionVal) {
+      setError(tl(lang, "calc_errBoth"));
+      return;
+    }
+    if (showEmpToggle && employmentType === null) {
+      setError(tl(lang, "calc_errEmpType"));
+      return;
+    }
+
+    setError("");
+    setLoading(true);
+    setResult(null);
     try {
       const headers = { "Content-Type": "application/json" };
-      if (sessionRef.current) headers["X-DI-Session"] = sessionRef.current;
-      const res = await fetch("/api/dwi", { method:"POST", headers, body:JSON.stringify({country:COUNTRY,industry,region,familySize:parseInt(family),employment_type:resolvedEmpType}) });
+      if (sessionRef.current) headers["X-DWI-Session"] = sessionRef.current;
+      const res = await fetch("/api/dwi", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          country: COUNTRY,
+          industry,
+          region: regionVal,
+          state: stateVal,
+          locationQuery: q || undefined,
+          familySize: parseInt(family, 10),
+          employment_type: resolvedEmpType,
+        }),
+      });
       const text = await res.text();
       let data; try { data=JSON.parse(text); } catch { throw new Error(`Server returned an unexpected response (status ${res.status}).`); }
       if (res.status === 429) throw new Error(data.message || tl(lang, "calc_errRateLimit"));
       if (!res.ok) throw new Error(data.error||"Server error");
       setResult(data);
-      if (sessionRef.current) sendAudit({session_id:sessionRef.current,event_type:"query",industry,region,family_size:parseInt(family),session_started_at:sessionStart.current});
+      if (sessionRef.current) sendAudit({session_id:sessionRef.current,event_type:"query",industry,region:regionVal,family_size:parseInt(family),session_started_at:sessionStart.current});
     } catch(err) { setError(err.message); } finally { setLoading(false); }
-  }, [industry, state, region, family, lang, resolvedEmpType, showEmpToggle, employmentType]);
+  }, [industry, state, region, locQuery, family, lang, resolvedEmpType, showEmpToggle, employmentType]);
 
   useEffect(() => { if (result && industry && region) handleSubmit(null); }, [family]); // eslint-disable-line
 
   return (
     <>
       <Head>
-        <title>DI Calculator — Dignity Index</title>
+        <title>DWI Calculator — Dignity Wage Index</title>
         <meta name="description" content="Estimate the Dignified Living Cost for any industry and state across India." />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/favicon.ico" />
@@ -1775,13 +1819,17 @@ export default function WageCalculator() {
             </div>
             <div>
               <label style={{ display:"block", fontSize:11, fontWeight:600, color:"#4A6178", letterSpacing:"0.06em", textTransform:"uppercase", marginBottom:8 }}>{tl(lang,'calc_location')}</label>
-              <LocationCombobox
+              <LocationStatePicker
                 lang={lang}
                 state={state}
                 region={region}
                 setRegion={setRegion}
                 locName={locName}
                 disabled={!state}
+                onQueryChange={(q) => {
+                  locQueryLive.current = q;
+                  setLocQuery(q);
+                }}
               />
             </div>
           </div>
@@ -1801,6 +1849,9 @@ export default function WageCalculator() {
             {geoNote && (
               <span style={{ fontSize:11, color:"#6B7F90", lineHeight:1.4 }}>{geoNote}</span>
             )}
+            {locHint && (
+              <span style={{ fontSize:11, color:"#1A5C4A", lineHeight:1.4 }}>{locHint}</span>
+            )}
           </div>
 
           {/* Family size */}
@@ -1810,7 +1861,6 @@ export default function WageCalculator() {
                 <span>{s.calc_familySize}</span>
                 <span style={{ fontSize:13, fontWeight:700, color:"#0F2336", textTransform:"none", letterSpacing:0 }}>
                   {family} {family==="1" ? s.calc_person : s.calc_people}
-                  {family==="3" && <span style={{ fontWeight:400, color:"#6B7F90", fontSize:11 }}> · {s.calc_ankerRef}</span>}
                 </span>
               </label>
               <div style={{ position:"relative", paddingBottom:16 }}>
@@ -1822,7 +1872,11 @@ export default function WageCalculator() {
               </div>
             </div>
             <div>
-              {error && <div style={{ fontSize:12, color:"#B33A2A", marginBottom:8, padding:"8px 12px", background:"#FEF2F0", borderRadius:8 }}>{error}</div>}
+              {error && (
+                <div style={{ fontSize:12, color:"#B33A2A", marginBottom:8, padding:"8px 12px", background:"#FEF2F0", borderRadius:8 }}>
+                  {error}
+                </div>
+              )}
               <button onClick={handleSubmit} disabled={loading} style={{ width:"100%", height:44, borderRadius:10, background:loading?"#4A6178":"#0F2336", color:"#fff", border:"none", fontSize:14, fontWeight:500, cursor:loading?"not-allowed":"pointer", fontFamily:"inherit", transition:"background 0.2s", display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
                 {loading
                   ? (<><span style={{ width:13, height:13, border:"2px solid rgba(255,255,255,0.3)", borderTopColor:"#fff", borderRadius:"50%", animation:"spin 0.7s linear infinite", display:"inline-block" }}/>{s.calc_computing}</>)
@@ -1835,6 +1889,16 @@ export default function WageCalculator() {
         {loading && <div style={{ textAlign:"center", padding:"60px 0" }}><div style={{ width:44, height:44, border:"3px solid #EEF3F8", borderTopColor:"#0F2336", borderRadius:"50%", animation:"spin 0.8s linear infinite", margin:"0 auto 16px" }}/><div style={{ fontSize:15, color:"#0F2336" }}>Calculating…</div></div>}
         {result && !loading && <DwiSummary result={result} lang={lang} />}
         {result && !loading && <ResultPanel result={result} lang={lang} />}
+        {result && !loading && (
+          <div style={{ marginTop:20, marginBottom:8, textAlign:"center", fontSize:12, color:"#6B7F90", lineHeight:1.6 }}>
+            <Link
+              href="/disclaimer"
+              style={{ color:"#1A4F7A", fontWeight:500, textDecoration:"underline", textUnderlineOffset:3 }}
+            >
+              {tl(lang, "footer_link")}
+            </Link>
+          </div>
+        )}
 
         {result && <FeedbackPanel result={result} lang={lang} sessionId={sessionRef.current} />}
       </div>

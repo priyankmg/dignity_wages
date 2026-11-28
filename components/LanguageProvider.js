@@ -6,7 +6,8 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { VALID_LANGS } from "../lib/i18n";
 
-export const LANG_SESSION_KEY = "di_lang";
+export const LANG_SESSION_KEY = "dwi_lang";
+const LANG_SESSION_KEY_LEGACY = "di_lang";
 
 const LanguageContext = createContext({
   lang: "en",
@@ -37,7 +38,15 @@ export function LanguageProvider({ children }) {
 
   useEffect(() => {
     try {
-      const stored = sessionStorage.getItem(LANG_SESSION_KEY);
+      let stored = sessionStorage.getItem(LANG_SESSION_KEY);
+      if (!stored) {
+        const legacy = sessionStorage.getItem(LANG_SESSION_KEY_LEGACY);
+        if (legacy && VALID_LANGS.has(legacy)) {
+          sessionStorage.setItem(LANG_SESSION_KEY, legacy);
+          sessionStorage.removeItem(LANG_SESSION_KEY_LEGACY);
+          stored = legacy;
+        }
+      }
       if (stored && VALID_LANGS.has(stored)) {
         // User explicitly chose a language in this session — honour it
         setLangState(stored);

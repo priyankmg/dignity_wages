@@ -1,5 +1,9 @@
 import { useState, useEffect, useMemo, useRef } from "react";
-import { searchLocationsInState, resolveTypedLocation } from "../lib/locations";
+import {
+  searchLocationsInState,
+  resolveTypedLocation,
+  findLocationAcrossStates,
+} from "../lib/locations";
 import { tl } from "../lib/i18n";
 
 export default function LocationCombobox({
@@ -9,6 +13,8 @@ export default function LocationCombobox({
   setRegion,
   locName,
   disabled,
+  onQueryChange,
+  onCrossStateMatch,
 }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -42,19 +48,30 @@ export default function LocationCombobox({
   }, []);
 
   const pick = (loc) => {
+    const label = locName(loc, lang);
     setRegion(loc.value);
-    setQuery(locName(loc, lang));
+    setQuery(label);
+    onQueryChange?.(label);
     setOpen(false);
   };
 
   const onBlurResolve = () => {
-    if (!state || !query.trim()) return;
-    const id = resolveTypedLocation(state, query);
-    if (id) {
-      setRegion(id);
-      const loc = searchLocationsInState(state, "").find((c) => c.value === id);
-      if (loc) setQuery(locName(loc, lang));
-    } else if (region) {
+    if (!query.trim()) return;
+    if (state) {
+      const id = resolveTypedLocation(state, query);
+      if (id) {
+        setRegion(id);
+        const loc = searchLocationsInState(state, "").find((c) => c.value === id);
+        if (loc) setQuery(locName(loc, lang));
+        return;
+      }
+    }
+    const cross = findLocationAcrossStates(query);
+    if (cross && cross.state !== state && onCrossStateMatch) {
+      onCrossStateMatch(cross);
+      return;
+    }
+    if (state && region) {
       const cur = searchLocationsInState(state, "").find((c) => c.value === region);
       if (cur) setQuery(locName(cur, lang));
     }
@@ -69,10 +86,12 @@ export default function LocationCombobox({
         placeholder={tl(lang, "calc_locationSearch")}
         autoComplete="off"
         onChange={(e) => {
-          setQuery(e.target.value);
+          const v = e.target.value;
+          setQuery(v);
+          onQueryChange?.(v);
           setOpen(true);
           setActive(0);
-          if (!e.target.value.trim()) setRegion("");
+          if (!v.trim()) setRegion("");
         }}
         onFocus={() => state && setOpen(true)}
         onBlur={() => {

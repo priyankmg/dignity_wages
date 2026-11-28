@@ -103,8 +103,8 @@ export default function HomePage() {
   return (
     <>
       <Head>
-        <title>Dignity Index</title>
-        <meta name="description" content="Dignity Index: Discover what a dignified life actually costs across every industry and state in India." />
+        <title>Dignity Wage Index</title>
+        <meta name="description" content="Dignity Wage Index: Discover what a dignified life actually costs across every industry and state in India." />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
@@ -364,9 +364,6 @@ export default function HomePage() {
                 {tl(lang,'home_ctaCTA')}
               </button>
             </Link>
-            <div style={{ marginTop:20, fontSize:12, color:"rgba(255,255,255,0.4)" }}>
-              {tl(lang,'home_ctaFine')}
-            </div>
           </div>
         </div>
       </div>

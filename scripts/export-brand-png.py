@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export DI-Header and DI-Logo as tight PNGs with transparency (no checkerboard)."""
+"""Export DWI-Header and DWI-Logo as tight PNGs with transparency (no checkerboard)."""
 from __future__ import annotations
 
 from collections import deque
@@ -10,15 +10,15 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = Path("/home/ubuntu/.cursor/projects/workspace/assets")
-HEADER_SRC = ASSETS / "05d33967-b2da-4a9c-ac6b-752728c4bec4.jpg"
+HEADER_SRC = ASSETS / "3d9a86e2-6459-494a-9884-4cc52e13d9f7.jpg"
 LOGO_LOCKUP_PNG = ASSETS / "44b58467-6ba0-46bf-b32e-c611a023c530.png"
 LOGO_CANDIDATES = [
     ASSETS / "e1824f21-be41-4ce2-ba06-5d779c3da119.jpg",
     ASSETS / "1888e913-5927-4a07-9dc8-26c19b2ffd40.jpg",
 ]
 LOGO_SRC = next((p for p in LOGO_CANDIDATES if p.exists()), LOGO_CANDIDATES[-1])
-OUT_HEADER = ROOT / "public" / "DI-Header.png"
-OUT_LOGO = ROOT / "public" / "DI-Logo.png"
+OUT_HEADER = ROOT / "public" / "DWI-Header.png"
+OUT_LOGO = ROOT / "public" / "DWI-Logo.png"
 
 
 def rgb_to_arr(im: Image.Image) -> np.ndarray:
@@ -104,7 +104,7 @@ def process_header() -> None:
     im = Image.open(HEADER_SRC)
     rgb = rgb_to_arr(im)
     transparent = flood_checker_transparent(is_checker_pixel(rgb), chroma(rgb))
-    rgba = crop_opaque(to_rgba(im, transparent))
+    rgba = soften_alpha_fringe(crop_opaque(to_rgba(im, transparent)))
     max_w = 720
     if rgba.width > max_w:
         nh = int(rgba.height * max_w / rgba.width)
