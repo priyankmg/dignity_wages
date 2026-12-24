@@ -22,7 +22,7 @@ export default function About() {
         <meta name="description" content={tl(lang, 'about_heroDesc')} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
-      <style>{GLOBAL_STYLE}</style>
+      <style dangerouslySetInnerHTML={{ __html: GLOBAL_STYLE }} />
 
       <SiteNav />
 

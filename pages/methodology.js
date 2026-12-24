@@ -23,7 +23,7 @@ export default function Methodology() {
         <meta name="description" content={tl(lang, 'meth_heroDesc')} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
-      <style>{GLOBAL_STYLE}</style>
+      <style dangerouslySetInnerHTML={{ __html: GLOBAL_STYLE }} />
 
       <SiteNav />
 

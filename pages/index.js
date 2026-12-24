@@ -8,7 +8,7 @@ import { tl } from "../lib/i18n";
 
 const GLOBAL_STYLE = `
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
   .container { max-width: 960px; margin: 0 auto; padding: 0 16px; }
   .nav-link:hover { color: #0F2336 !important; background: #F0F4F8; }
   @media (max-width: 640px) { .nav-links { display: none !important; } }
@@ -50,6 +50,17 @@ function StatBadge({ number, label, color = "#0E7C69" }) {
     </div>
   );
 }
+
+const ANKER_2026 = [
+  { placeKey: "home_anker_delhi", family: "4", wage: "₹23,939" },
+  { placeKey: "home_anker_tiruppur", family: "4", wage: "₹20,770" },
+  { placeKey: "home_anker_ap", family: "4", wage: "₹19,043" },
+  { placeKey: "home_anker_ratlam", family: "4.5", wage: "₹16,070" },
+  { placeKey: "home_anker_nilgiris", family: "4", wage: "₹15,747" },
+  { placeKey: "home_anker_assam", family: "4", wage: "₹15,631" },
+  { placeKey: "home_anker_bhadohi", family: "5", wage: "₹15,317" },
+  { placeKey: "home_anker_chhindwara", family: "4.5", wage: "₹15,120" },
+];
 
 function UserCard({ icon, title, desc, quote, quoteAttr }) {
   return (
@@ -108,7 +119,7 @@ export default function HomePage() {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
-      <style>{GLOBAL_STYLE}</style>
+      <style dangerouslySetInnerHTML={{ __html: GLOBAL_STYLE }} />
 
       <SiteNav />
 
@@ -184,11 +195,17 @@ export default function HomePage() {
           </div>
 
           <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))", gap:16, marginTop:48 }}>
-            <StatBadge number="93%" label={tl(lang,'home_stat1')} color="#B33A2A" />
-            <StatBadge number="₹20K" label={tl(lang,'home_stat2')} color="#C47E17" />
+            <StatBadge number="73%" label={tl(lang,'home_stat1')} color="#B33A2A" />
+            <StatBadge number="₹14.9K" label={tl(lang,'home_stat2')} color="#C47E17" />
             <StatBadge number="10s" label={tl(lang,'home_stat3')} color="#0E7C69" />
             <StatBadge number="4" label={tl(lang,'home_stat4')} color="#1A4F7A" />
           </div>
+          <p style={{ fontSize:12, color:"#6B7F90", lineHeight:1.7, margin:"16px 0 0", textAlign:"center" }}>
+            {tl(lang,'home_statSource')}{" "}
+            <a href="https://mospi.gov.in/uploads/publications%5Freports/publications%5Freports1780040415321%5F0624fb13-fb47-40bc-b470-7c7e9635c3ef%5FPLFS%5F2025%5FF%5FREV%5F29052026.pdf" target="_blank" rel="noopener noreferrer" style={{ color:"#1A4F7A" }}>
+              {tl(lang,'home_statSourceLink')}
+            </a>
+          </p>
         </div>
       </div>
 
@@ -336,6 +353,37 @@ export default function HomePage() {
             <MethodCard num="01" color="#1A4F7A" title={tl(lang,'home_meth_c1t')} body={tl(lang,'home_meth_c1b')} />
             <MethodCard num="02" color="#0E7C69" title={tl(lang,'home_meth_c2t')} body={tl(lang,'home_meth_c2b')} />
             <MethodCard num="03" color="#7B52AB" title={tl(lang,'home_meth_c3t')} body={tl(lang,'home_meth_c3b')} />
+          </div>
+
+          <div style={{ background:"#fff", border:"1px solid rgba(15,35,54,0.1)", borderRadius:14, padding:"22px 22px 18px", marginBottom:36 }}>
+            <div style={{ fontSize:15, fontWeight:600, color:"#0F2336", marginBottom:8 }}>{tl(lang,'home_ankerH')}</div>
+            <p style={{ fontSize:13, color:"#4A6178", lineHeight:1.75, margin:"0 0 16px" }}>{tl(lang,'home_ankerP')}</p>
+            <div style={{ overflowX:"auto" }}>
+              <table style={{ width:"100%", borderCollapse:"collapse", fontSize:13 }}>
+                <thead>
+                  <tr>
+                    <th style={{ textAlign:"left", padding:"8px 10px", borderBottom:"1px solid rgba(15,35,54,0.12)", color:"#6B7F90", fontWeight:600 }}>{tl(lang,'home_ankerColPlace')}</th>
+                    <th style={{ textAlign:"right", padding:"8px 10px", borderBottom:"1px solid rgba(15,35,54,0.12)", color:"#6B7F90", fontWeight:600 }}>{tl(lang,'home_ankerColFamily')}</th>
+                    <th style={{ textAlign:"right", padding:"8px 10px", borderBottom:"1px solid rgba(15,35,54,0.12)", color:"#6B7F90", fontWeight:600 }}>{tl(lang,'home_ankerColWage')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ANKER_2026.map((row) => (
+                    <tr key={row.placeKey}>
+                      <td style={{ padding:"8px 10px", borderBottom:"1px solid rgba(15,35,54,0.06)", color:"#0F2336" }}>{tl(lang, row.placeKey)}</td>
+                      <td style={{ padding:"8px 10px", borderBottom:"1px solid rgba(15,35,54,0.06)", color:"#4A6178", textAlign:"right" }}>{row.family}</td>
+                      <td style={{ padding:"8px 10px", borderBottom:"1px solid rgba(15,35,54,0.06)", color:"#0F2336", textAlign:"right", fontWeight:600 }}>{row.wage}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p style={{ fontSize:12, color:"#6B7F90", lineHeight:1.7, margin:"14px 0 0" }}>
+              {tl(lang,'home_ankerNote')}{" "}
+              <a href="https://www.ankerresearchinstitute.org/india-home" target="_blank" rel="noopener noreferrer" style={{ color:"#1A4F7A" }}>
+                {tl(lang,'home_ankerLink')}
+              </a>
+            </p>
           </div>
 
           <div style={{ textAlign:"center" }}>

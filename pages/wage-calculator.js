@@ -1451,7 +1451,7 @@ function ResultPanel({ result, lang }) {
       <div style={{ marginTop:16, padding:"10px 14px", background:"#F7F9FB", borderRadius:8 }}>
         <div style={{ fontSize:10, color:"#9BA8B5", lineHeight:1.7 }}><strong style={{ color:"#6B7F90" }}>{s.forRefOnly}</strong> {s.forRefBody}</div>
       </div>
-      <style>{`@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}`}</style>
+      <style dangerouslySetInnerHTML={{ __html: `@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}` }} />
     </div>
   );
 }
@@ -1982,7 +1982,7 @@ export default function WageCalculator() {
 
       <SiteFooter lang={lang} />
 
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         * { box-sizing: border-box; }
         body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
         .container { max-width: 960px; margin: 0 auto; padding: 0 16px; }
@@ -1995,7 +1995,7 @@ export default function WageCalculator() {
           .detail-grid { grid-template-columns: 1fr !important; }
         }
         @media (max-width: 400px) { .tier-grid { grid-template-columns: 1fr !important; } }
-      `}</style>
+      ` }} />
     </>
   );
 }

@@ -50,7 +50,7 @@ export default function DisclaimerPage() {
         />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
-      <style>{GLOBAL_STYLE}</style>
+      <style dangerouslySetInnerHTML={{ __html: GLOBAL_STYLE }} />
 
       <SiteNav />
 
