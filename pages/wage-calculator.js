@@ -1222,7 +1222,7 @@ function ResultPanel({ result, lang }) {
             </div>
             <p style={{ fontSize:13, color:ht.text, lineHeight:1.7, marginBottom:6 }}>{ht.description}</p>
             <p style={{ fontSize:12, color:"#6B7F90", lineHeight:1.6 }}>{result.verdict.policy}</p>
-            {(result.costBasketSource?.type === 'city_numbeo_scaled' || result.costBasketSource?.type === 'derived_from_capital') && (
+            {(result.costBasketSource?.type === 'city_numbeo_scaled' || result.costBasketSource?.type === 'derived_from_capital' || result.costBasketSource?.type === 'derived_from_observed_city') && (
               <p style={{ fontSize:11, color:"#6B7F90", lineHeight:1.5, marginTop:6 }}>
                 {result.costBasketSource.note}
               </p>

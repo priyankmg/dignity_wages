@@ -252,6 +252,25 @@ const FB_REGIONS = {
     Nashik:           { minWage:13921, tier:'city',  costIdx:1.00, currency:'INR' }, // MH Zone II proxy
     Kochi:            { minWage:14500, tier:'city',  costIdx:1.00, currency:'INR' }, // KL
     Gurgaon:          { minWage:14000, tier:'city',  costIdx:1.00, currency:'INR' }, // HR / NCR
+    Coimbatore:      { minWage:13500, tier:'city',  costIdx:1.00, currency:'INR' }, // TN state rate
+    Surat:           { minWage:13076, tier:'city',  costIdx:1.00, currency:'INR' }, // GJ state rate
+    Noida:           { minWage:11314, tier:'city',  costIdx:1.00, currency:'INR' }, // UP state rate
+    Indore:          { minWage:12425, tier:'city',  costIdx:1.00, currency:'INR' }, // MP state rate
+    Agra:            { minWage:11314, tier:'city',  costIdx:1.00, currency:'INR' }, // UP state rate
+    Vijayawada:      { minWage:13650, tier:'city',  costIdx:1.00, currency:'INR' }, // AP state rate
+    Tiruppur:        { minWage:13500, tier:'city',  costIdx:1.00, currency:'INR' }, // TN state rate
+    Erode:           { minWage:13500, tier:'city',  costIdx:1.00, currency:'INR' }, // TN state rate
+    Karur:           { minWage:13500, tier:'city',  costIdx:1.00, currency:'INR' }, // TN state rate
+    Madurai:         { minWage:13500, tier:'city',  costIdx:1.00, currency:'INR' }, // TN state rate
+    Ambur:           { minWage:13500, tier:'city',  costIdx:1.00, currency:'INR' }, // TN state rate
+    Sivakasi:        { minWage:13500, tier:'city',  costIdx:1.00, currency:'INR' }, // TN state rate
+    Bhadohi:         { minWage:11314, tier:'city',  costIdx:1.00, currency:'INR' }, // UP state rate
+    Varanasi:        { minWage:11314, tier:'city',  costIdx:1.00, currency:'INR' }, // UP state rate
+    Moradabad:       { minWage:11314, tier:'city',  costIdx:1.00, currency:'INR' }, // UP state rate
+    Ludhiana:        { minWage:11726, tier:'city',  costIdx:1.00, currency:'INR' }, // PB state rate
+    Panipat:         { minWage:14000, tier:'city',  costIdx:1.00, currency:'INR' }, // HR state rate
+    Vapi:            { minWage:13076, tier:'city',  costIdx:1.00, currency:'INR' }, // GJ state rate
+    Ichalkaranji:    { minWage:13921, tier:'city',  costIdx:1.00, currency:'INR' }, // MH state rate
     Maharashtra:      { minWage:13921, tier:'metro', costIdx:0.97, currency:'INR' }, // Jan 2026 Zone I
     Karnataka:        { minWage:23376, tier:'metro', costIdx:0.96, currency:'INR' }, // May 2026 Zone I
     Tamil_Nadu:       { minWage:13500, tier:'metro', costIdx:0.88, currency:'INR' }, // Apr 2026
