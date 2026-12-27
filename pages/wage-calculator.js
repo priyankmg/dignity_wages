@@ -1693,6 +1693,7 @@ export default function WageCalculator() {
 
     setCitySuggestions([]);
     setOtherStateHint(null);
+    setLocHint("");
 
     if (!industry || !stateVal) {
       setError(tl(lang, "calc_errBoth"));
@@ -1719,6 +1720,7 @@ export default function WageCalculator() {
           setCitySuggestions(picked.suggestions || []);
           setOtherStateHint(picked.maybeOtherState || null);
           setError(picked.error || tl(lang, "calc_cityNotFound"));
+          setResult(null);
           return;
         }
         regionVal = picked.region;

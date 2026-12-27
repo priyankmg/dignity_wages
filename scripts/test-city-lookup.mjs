@@ -58,3 +58,9 @@ assert(inferStateFromGeoText('', 'Goalpara') !== 'Goa', 'Goalpara must not infer
 assert(inferStateFromGeoText('Andhra Pradesh', 'Visakhapatnam') === 'Andhra_Pradesh', 'Andhra Pradesh still infers');
 
 console.log('All city-lookup checks passed.');
+
+// 5. A listed city found through another script must give the listed entry, not a new estimate.
+reply('Tiruppur', 'Tamil Nadu', 10.9, 77.5);
+r = await resolveCityOnline({ state: 'Tamil_Nadu', query: 'திருப்பூர்' });
+assert(r.ok && r.region === 'Tiruppur', `Tamil-script Tiruppur -> ${JSON.stringify(r)}`);
+console.log('Other-script lookup check passed.');

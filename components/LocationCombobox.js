@@ -21,10 +21,16 @@ export default function LocationCombobox({
   const [active, setActive] = useState(0);
   const wrapRef = useRef(null);
 
-  const options = useMemo(
-    () => (state ? searchLocationsInState(state, query) : []),
-    [state, query],
-  );
+  const options = useMemo(() => {
+    if (!state) return [];
+    const hits = searchLocationsInState(state, query);
+    const q = query.trim().toLowerCase();
+    if (!q) return hits;
+    // Also match the names shown in the current language (e.g. Tamil, Hindi).
+    return searchLocationsInState(state, "").filter(
+      (c) => hits.includes(c) || locName(c, lang).toLowerCase().includes(q),
+    );
+  }, [state, query, lang, locName]);
 
   useEffect(() => {
     if (!state) {
@@ -51,13 +57,24 @@ export default function LocationCombobox({
     const label = locName(loc, lang);
     setRegion(loc.value);
     setQuery(label);
-    onQueryChange?.(label);
+    // The region id is already known, so clear the free text: sending a
+    // translated label to the online lookup makes listed places fail.
+    onQueryChange?.("");
     setOpen(false);
   };
 
   const onBlurResolve = () => {
     if (!query.trim()) return;
     if (state) {
+      const typed = query.trim().toLowerCase();
+      const native = searchLocationsInState(state, "").find(
+        (c) => locName(c, lang).toLowerCase() === typed,
+      );
+      if (native) {
+        setRegion(native.value);
+        onQueryChange?.("");
+        return;
+      }
       const id = resolveTypedLocation(state, query);
       if (id) {
         setRegion(id);
@@ -69,12 +86,8 @@ export default function LocationCombobox({
     const cross = findLocationAcrossStates(query);
     if (cross && cross.state !== state && onCrossStateMatch) {
       onCrossStateMatch(cross);
-      return;
     }
-    if (state && region) {
-      const cur = searchLocationsInState(state, "").find((c) => c.value === region);
-      if (cur) setQuery(locName(cur, lang));
-    }
+    // Unlisted name: keep what the user typed; the lookup runs on submit.
   };
 
   return (
