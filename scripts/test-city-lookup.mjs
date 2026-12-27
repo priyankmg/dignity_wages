@@ -2,7 +2,7 @@
 // Uses a fake geocoder reply, so it needs no network.
 import { resolveCityOnline } from '../lib/resolveCity.js';
 import { resolveLocationBasket, CITY_COSTS } from '../lib/cityCosts.js';
-import { LOCATIONS_BY_STATE } from '../lib/locations.js';
+import { LOCATIONS_BY_STATE, findLocationAcrossStates, inferStateFromGeoText } from '../lib/locations.js';
 import { HUB_CITIES } from '../lib/hubCities.js';
 
 const assert = (ok, msg) => { if (!ok) throw new Error(msg); };
@@ -46,4 +46,15 @@ for (const [st, q, want] of [
   r = await resolveCityOnline({ state: st, query: q });
   assert(r.ok && r.region === want, `${q} -> ${JSON.stringify(r)}`);
 }
+// 5. A longer name that merely contains another city must not jump states.
+for (const q of ['Visakhapatnam', 'Goalpara', 'Suratgarh', 'Jagraon']) {
+  const cross = findLocationAcrossStates(q);
+  assert(!cross, `${q} falsely matched ${JSON.stringify(cross)}`);
+}
+assert(findLocationAcrossStates('Patna')?.region === 'Patna', 'Patna should still resolve');
+assert(findLocationAcrossStates('Goa')?.state === 'Goa', 'Goa should still resolve');
+assert(inferStateFromGeoText('', 'Visakhapatnam') !== 'Bihar', 'Visakhapatnam must not infer Bihar');
+assert(inferStateFromGeoText('', 'Goalpara') !== 'Goa', 'Goalpara must not infer Goa');
+assert(inferStateFromGeoText('Andhra Pradesh', 'Visakhapatnam') === 'Andhra_Pradesh', 'Andhra Pradesh still infers');
+
 console.log('All city-lookup checks passed.');
