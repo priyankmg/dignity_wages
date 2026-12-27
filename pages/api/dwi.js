@@ -392,6 +392,9 @@ const FB_INDUSTRIES = {
     Gems_Jewellery:       { lifestyle:3.0, p25:7000,   p50:12000,  p75:20000,  minDay:821  },
     Salt_Farming:         { lifestyle:1.6, p25:4000,   p50:7000,   p75:11000,  minDay:530  },
     Beedi_Manufacturing:  { lifestyle:2.0, p25:5000,   p50:8500,   p75:13000,  minDay:530  },
+    // India leather/footwear wage band: informal manufacturing, CLC unskilled floor.
+    // Coverage for Tamil Nadu / Ambur is already in COVERAGE_MATRIX.
+    Footwear_Leather:     { lifestyle:3.2, p25:7000,   p50:12000,  p75:20000,  minDay:821  },
   },
   BD: {
     IT_Software:          { lifestyle:9.2, p25:45000,  p50:75000,  p75:140000, minDay:650  },
@@ -1955,9 +1958,15 @@ function computeDWI({ country, industry, region, familySize, employmentType = 'w
     const realWage         = asuseGva;                     // per enterprise worker
     const ratio            = realWage / costWithBuffer;
     const { verdict, scale } = assignVerdict(ratio, ls);
-    const finalDWI         = Math.max(costWithBuffer * scale, effectiveMin);
+    // Show the model's own dignity-cost estimate. The legal minimum stays a
+    // separate comparison figure and is not used to raise the displayed cost.
+    const modelMonthly     = Math.round(costWithBuffer * scale);
+    const finalDWI         = modelMonthly;
     const gap              = Math.max(0, Math.round(finalDWI - effectiveMin));
     const surplus          = Math.max(0, Math.round(effectiveMin - finalDWI));
+    const wageP25          = Math.round(p25 * wageIdx);
+    const wageP50          = Math.round(p50 * wageIdx);
+    const wageP75          = Math.round(p75 * wageIdx);
 
     const { spendingShares, maslowTierShares } = computeSpendingShares(costs, totalRaw);
     const savingsAdvice = buildSavingsAdvice({
@@ -2008,9 +2017,14 @@ function computeDWI({ country, industry, region, familySize, employmentType = 'w
       savingsAdvice,
       wages: {
         effectiveMinWage:   effectiveMin,
-        realWageP25:        Math.round(p25 * wageIdx),  // wage-path signals kept for reference
-        realWageP50:        Math.round(realWage),        // repurposed: household GVA per worker
-        realWageP75:        Math.round(p75 * wageIdx),
+        // Wage percentiles stay on one wage-worker source so p25 ≤ p50 ≤ p75.
+        wageP25,
+        wageP50,
+        wageP75,
+        realWageP25:        wageP25,
+        realWageP50:        Math.round(realWage),        // household GVA per worker
+        realWageP75:        wageP75,
+        enterpriseIncome:   Math.round(realWage),
         ratio:              +ratio.toFixed(3),
         informality:        null,                        // not applicable for self-employed
         informality_note:   'not_applicable_self_employed',
@@ -2021,7 +2035,7 @@ function computeDWI({ country, industry, region, familySize, employmentType = 'w
         wageFloorConfidence,
         verifiedDayRate:    verified?.rate ?? null,
       },
-      dwi:     { monthly:Math.round(finalDWI), hourly:+(finalDWI/208).toFixed(2), annual:Math.round(finalDWI*12), gap, surplus, meetsMinimum:gap===0 },
+      dwi:     { monthly:Math.round(finalDWI), hourly:+(finalDWI/208).toFixed(2), annual:Math.round(finalDWI*12), gap, surplus, meetsMinimum:finalDWI>=effectiveMin, modelMonthly, belowLegalMin:finalDWI<effectiveMin },
       verdict: { assessment:verdict, confidence:verdictConfidence, policy:POLICY[verdict]??'', severity:SEVERITY[verdict]??'unknown' },
       dataCoverage: { level:dataCoverage, factor:coverageFactor, note: dataCoverage==='none'?'This industry does not typically operate in this region.':dataCoverage==='low'?'Limited data — treat with caution.':dataCoverage==='high'?'Good data coverage.':'Moderate data coverage.' },
       confidence: buildConfidence({
@@ -2041,7 +2055,10 @@ function computeDWI({ country, industry, region, familySize, employmentType = 'w
   const ratio          = realWage / costWithBuffer;
   const { verdict, scale } = assignVerdict(ratio, ls);
   const informality    = realWage < effectiveMin * 0.75;
-  const finalDWI       = Math.max(costWithBuffer * scale, effectiveMin);
+  // Show the model's own dignity-cost estimate. The legal minimum stays a
+  // separate comparison figure and is not used to raise the displayed cost.
+  const modelMonthly   = Math.round(costWithBuffer * scale);
+  const finalDWI       = modelMonthly;
   const gap            = Math.max(0, Math.round(finalDWI - effectiveMin));
   const surplus        = Math.max(0, Math.round(effectiveMin - finalDWI));
 
@@ -2100,6 +2117,9 @@ function computeDWI({ country, industry, region, familySize, employmentType = 'w
       realWageP25:      Math.round(p25 * wageIdx),
       realWageP50:      Math.round(realWage),
       realWageP75:      Math.round(p75 * wageIdx),
+      wageP25:          Math.round(p25 * wageIdx),
+      wageP50:          Math.round(p50 * wageIdx),
+      wageP75:          Math.round(p75 * wageIdx),
       ratio:            +ratio.toFixed(3),
       informality,
       wagesBelowLegal:  realWage < effectiveMin,
@@ -2118,7 +2138,7 @@ function computeDWI({ country, industry, region, familySize, employmentType = 'w
         ? 'Piece-rate industry. Prevailing wages reflect unit-based earnings. Code on Wages S.12 mandates time-rate minimum as floor, but enforcement varies.'
         : null,
     },
-    dwi: { monthly:Math.round(finalDWI), hourly:+(finalDWI/208).toFixed(2), annual:Math.round(finalDWI*12), gap, surplus, meetsMinimum:gap===0 },
+    dwi: { monthly:Math.round(finalDWI), hourly:+(finalDWI/208).toFixed(2), annual:Math.round(finalDWI*12), gap, surplus, meetsMinimum:finalDWI>=effectiveMin, modelMonthly, belowLegalMin:finalDWI<effectiveMin },
     verdict: { assessment:verdict, confidence:verdictConfidence, policy:POLICY[verdict]??'', severity:SEVERITY[verdict]??'unknown' },
     dataCoverage: { level:dataCoverage, factor:coverageFactor, note: dataCoverage==='none' ? 'This industry does not typically operate in this region — results are estimates only.' : dataCoverage==='low' ? 'Limited data available for this industry-region combination — treat with caution.' : dataCoverage==='medium' ? 'Moderate data coverage — estimate derived from regional analogues.' : 'Good data coverage for this industry-region combination.' },
     confidence: buildConfidence({

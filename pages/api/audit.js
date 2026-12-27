@@ -1,9 +1,10 @@
 // pages/api/audit.js
 // Internal audit trail — not exposed in the UI.
-// Logs: session start/end, query parameters, IP address + geolocation.
+// Logs: session start/end, query parameters, approximate city, and a short
+// browser label. Raw IP addresses and full user-agent strings are not stored.
 // Client calls this from pages/index.js on mount and on each DWI query.
 
-import { getClientIp, resolveRequestGeo, parseBrowser, isMobileUserAgent } from '../../lib/geo';
+import { resolveRequestGeo, browserLabel, isMobileUserAgent } from '../../lib/geo';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
@@ -12,9 +13,8 @@ export default async function handler(req, res) {
 
   if (!session_id || !event_type) return res.status(400).json({ error: 'session_id and event_type required' });
 
-  const ip = getClientIp(req);
   const user_agent = req.headers['user-agent'] || null;
-  const browser = parseBrowser(user_agent);
+  const browser = browserLabel(user_agent);
   const is_mobile = isMobileUserAgent(user_agent);
 
   if (!process.env.DATABASE_URL) {
@@ -30,14 +30,14 @@ export default async function handler(req, res) {
 
     await sql`
       INSERT INTO dwi_audit_log
-        (session_id, event_type, ip_address, ip_country, ip_region, ip_city,
-         industry, region, family_size, user_agent, browser, is_mobile, session_started_at)
+        (session_id, event_type, ip_country, ip_region, ip_city,
+         industry, region, family_size, browser, is_mobile, session_started_at)
       VALUES
-        (${session_id}, ${event_type}, ${ip}, ${geo.ip_country ?? null},
+        (${session_id}, ${event_type}, ${geo.ip_country ?? null},
          ${geo.ip_region ?? null}, ${geo.ip_city ?? null},
          ${industry ?? null}, ${region ?? null},
          ${family_size ? parseInt(family_size) : null},
-         ${user_agent}, ${browser}, ${is_mobile}, ${session_started_at ?? null})
+         ${browser}, ${is_mobile}, ${session_started_at ?? null})
     `;
 
     return res.status(200).json({ ok: true });

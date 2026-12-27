@@ -187,15 +187,20 @@ function CostBar({ label, icon, value, total, maslow }) {
   );
 }
 
-function WageComparison({ wages, dwi, toUnit, unitLabel, lang }) {
-  const lbl = unitLabel || "/mo";
+function WageComparison({ wages, dwi, toUnit, unitLabel, lang, isOA }) {
+  const lbl = unitLabel || tl(lang, "unit_mo");
   const tf = toUnit || (v => v);
+  const p25 = wages.wageP25 ?? wages.realWageP25;
+  const p50 = wages.wageP50 ?? wages.realWageP50;
+  const p75 = wages.wageP75 ?? wages.realWageP75;
+  const belowLegal = dwi.monthly < wages.effectiveMinWage;
   const bars = [
-    { label:tl(lang,'wc_dwiNeed'),  value:dwi.monthly,            color:"#0F2336", note: dwi.monthly === wages.effectiveMinWage ? tl(lang,'wc_eqLegalMin') : null },
+    { label:tl(lang,'wc_dwiNeed'),  value:dwi.monthly,            color:"#0F2336", note: belowLegal ? tl(lang,'wc_belowLegalMin') : (dwi.monthly === wages.effectiveMinWage ? tl(lang,'wc_eqLegalMin') : null) },
     { label:tl(lang,'wc_minWage'),  value:wages.effectiveMinWage, color:"#1A4F7A" },
-    { label:tl(lang,'wc_p25'),      value:wages.realWageP25,      color:"#C47E17" },
-    { label:tl(lang,'wc_p50'),      value:wages.realWageP50,      color:"#0E7C69" },
-    { label:tl(lang,'wc_p75'),      value:wages.realWageP75,      color:"#7B52AB" },
+    ...(isOA && wages.enterpriseIncome ? [{ label:tl(lang,'wc_enterpriseIncome'), value:wages.enterpriseIncome, color:"#0E7C69" }] : []),
+    { label:tl(lang,'wc_p25'),      value:p25,      color:"#C47E17" },
+    { label:isOA ? tl(lang,'wc_wageP50') : tl(lang,'wc_p50'), value:p50, color:"#0E7C69" },
+    { label:tl(lang,'wc_p75'),      value:p75,      color:"#7B52AB" },
   ].filter(b => b.value > 0).sort((a, b) => b.value - a.value);
   const max = Math.max(...bars.map(b => b.value), 1) * 1.1;
   return (
@@ -214,6 +219,11 @@ function WageComparison({ wages, dwi, toUnit, unitLabel, lang }) {
           </div>
         </div>
       ))}
+      {(dwi.monthly < wages.effectiveMinWage || dwi.belowLegalMin) && (
+        <div style={{ marginTop:12, padding:"8px 12px", background:"#EEF3F8", borderRadius:6, fontSize:11, color:"#4A6178" }}>
+          {tl(lang,'wc_modelBelowLegal')}
+        </div>
+      )}
       {dwi.monthly === wages.effectiveMinWage && (
         <div style={{ marginTop:12, padding:"8px 12px", background:"#EEF3F8", borderRadius:6, fontSize:11, color:"#4A6178" }}>
           {tl(lang,'wc_dlcEqualsLegal')}
@@ -263,7 +273,9 @@ function IncomeAnalysisPanel({ result, fmt, SYM, toUnit, ul, lang }) {
   const userAmt = cat => Number(userAlloc[cat]) || 0;
 
   const percentileOf = income => {
-    const { realWageP25: p25, realWageP50: p50, realWageP75: p75 } = result.wages;
+    const p25 = result.wages.wageP25 ?? result.wages.realWageP25;
+    const p50 = result.wages.wageP50 ?? result.wages.realWageP50;
+    const p75 = result.wages.wageP75 ?? result.wages.realWageP75;
     if (!p25 || !p50 || !p75 || income <= 0) return null;
     if (income >= p75) return Math.min(99, Math.round(75 + (income - p75) / p75 * 20));
     if (income >= p50) return Math.round(50 + (income - p50) / (p75 - p50) * 25);
@@ -275,11 +287,11 @@ function IncomeAnalysisPanel({ result, fmt, SYM, toUnit, ul, lang }) {
   // Include "Your income" in the list so sorting places it beside its natural Px neighbours
   const benchmarks = [
     { key:'user',  label: tl(lang,'income_your'), val:userMonthly,                     color:'#2563EB', bold:true },
-    { key:'dlc',   label:'DLC',         val:result.dwi.monthly,              color:'#0F2336' },
+    { key:'dlc',   label: tl(lang,'dwiLabel') || 'DLC', val:result.dwi.monthly, color:'#0F2336' },
     { key:'legal', label: tl(lang,'legalMin'),   val:result.wages.effectiveMinWage,   color:'#D97706' },
-    { key:'p25',   label:'P25',         val:result.wages.realWageP25,        color:'#C4CEDE' },
-    { key:'p50',   label:'P50',         val:result.wages.realWageP50,        color:'#9BA8B5' },
-    { key:'p75',   label:'P75',         val:result.wages.realWageP75,        color:'#6B7F90' },
+    { key:'p25',   label: tl(lang,'wc_p25'), val:result.wages.wageP25 ?? result.wages.realWageP25, color:'#C4CEDE' },
+    { key:'p50',   label: tl(lang,'wc_p50'), val:result.wages.wageP50 ?? result.wages.realWageP50, color:'#9BA8B5' },
+    { key:'p75',   label: tl(lang,'wc_p75'), val:result.wages.wageP75 ?? result.wages.realWageP75, color:'#6B7F90' },
   ].filter(b => b.val > 0).sort((a, b) => b.val - a.val);
   const maxBench    = Math.max(...benchmarks.map(b => b.val), 1);
   const maxCatScale = Math.max(...catList.map(c => Math.max(dlcAmt(c), userAmt(c))), 1);
@@ -401,7 +413,7 @@ function IncomeAnalysisPanel({ result, fmt, SYM, toUnit, ul, lang }) {
                             style={{ flex:1, border:"none", background:"transparent",
                               fontSize:13, fontWeight:600, color:"#0F2336",
                               outline:"none", fontFamily:"inherit", minWidth:0 }} />
-                          <span style={{ fontSize:10, color:"#C4CEDE" }}>/mo</span>
+                          <span style={{ fontSize:10, color:"#C4CEDE" }}>{tl(lang,'unit_mo')}</span>
                         </div>
                       </div>
                     );
@@ -412,7 +424,7 @@ function IncomeAnalysisPanel({ result, fmt, SYM, toUnit, ul, lang }) {
                     borderRadius:9, border:"1px solid #F0C07040" }}>
                     <div style={{ display:"flex", alignItems:"center", gap:5, marginBottom:5 }}>
                       <span style={{ fontSize:13 }}>🏦</span>
-                      <span style={{ fontSize:11, color:"#8A5600", flex:1 }}>Loans / EMI</span>
+                      <span style={{ fontSize:11, color:"#8A5600", flex:1 }}>{tl(lang,'income_loans')}</span>
                     </div>
                     <div style={{ display:"flex", alignItems:"center", gap:3 }}>
                       <span style={{ fontSize:11, color:"#9BA8B5" }}>{SYM}</span>
@@ -423,7 +435,7 @@ function IncomeAnalysisPanel({ result, fmt, SYM, toUnit, ul, lang }) {
                         style={{ flex:1, border:"none", background:"transparent",
                           fontSize:13, fontWeight:600, color:"#8A5600",
                           outline:"none", fontFamily:"inherit", minWidth:0 }} />
-                      <span style={{ fontSize:10, color:"#C4CEDE" }}>/mo</span>
+                      <span style={{ fontSize:10, color:"#C4CEDE" }}>{tl(lang,'unit_mo')}</span>
                     </div>
                   </div>
                 </div>
@@ -765,15 +777,15 @@ function SpendingStory({ result, fmt, SYM, toUnit, ul, lang }) {
         <div style={{ display:"flex", gap:16, marginBottom:14, flexWrap:"wrap" }}>
           <div style={{ display:"flex", alignItems:"center", gap:5 }}>
             <span style={{ width:14, height:5, background:"#9BA8B5", borderRadius:2, display:"block" }} />
-            <span style={{ fontSize:11, color:"#4A6178" }}>Prevailing (P50)</span>
+            <span style={{ fontSize:11, color:"#4A6178" }}>{tl(lang,'spend_prevP50')}</span>
           </div>
           <div style={{ display:"flex", alignItems:"center", gap:5 }}>
             <span style={{ width:14, height:5, background:"#B33A2A", borderRadius:2, display:"block" }} />
-            <span style={{ fontSize:11, color:"#4A6178" }}>Gap (DLC not covered)</span>
+            <span style={{ fontSize:11, color:"#4A6178" }}>{tl(lang,'spend_gapDlc')}</span>
           </div>
           <div style={{ display:"flex", alignItems:"center", gap:5 }}>
             <span style={{ width:14, height:5, background:"#0E7C69", borderRadius:2, display:"block" }} />
-            <span style={{ fontSize:11, color:"#4A6178" }}>Surplus (above DLC)</span>
+            <span style={{ fontSize:11, color:"#4A6178" }}>{tl(lang,'spend_surplusDlc')}</span>
           </div>
         </div>
       )}
@@ -817,7 +829,7 @@ function SpendingStory({ result, fmt, SYM, toUnit, ul, lang }) {
                   </div>
                   <div style={{ fontSize:11, fontWeight:500, color:"#0F2336", width:30, textAlign:"right" }}>{catPct}%</div>
                   <div style={{ fontSize:10, color:"#9BA8B5", width:54, textAlign:"right" }}>
-                    <span style={{ fontSize:9 }}>DLC </span>{uf(catDlc)}
+                    <span style={{ fontSize:9 }}>{tl(lang,'dwiLabel')} </span>{uf(catDlc)}
                   </div>
                 </div>
               )}
@@ -1126,7 +1138,7 @@ function _unused_ActualSpendingEditor({ result, fmt, SYM, toUnit, ul, lang }) {
                       style={{ flex:1, border:"none", background:"transparent", fontSize:13,
                         fontWeight:600, color:"#0F2336", outline:"none",
                         fontFamily:"inherit", minWidth:0 }} />
-                    <span style={{ fontSize:10, color:"#C4CEDE" }}>/mo</span>
+                    <span style={{ fontSize:10, color:"#C4CEDE" }}>{tl(lang,'unit_mo')}</span>
                   </div>
                 </div>
               );
@@ -1137,7 +1149,7 @@ function _unused_ActualSpendingEditor({ result, fmt, SYM, toUnit, ul, lang }) {
               border:"1px solid #F0C07040" }}>
               <div style={{ display:"flex", alignItems:"center", gap:6, marginBottom:6 }}>
                 <span>🏦</span>
-                <span style={{ fontSize:11, color:"#8A5600", flex:1 }}>Loans / EMI</span>
+                    <span style={{ fontSize:11, color:"#8A5600", flex:1 }}>{tl(lang,'income_loans')}</span>
               </div>
               <div style={{ display:"flex", alignItems:"center", gap:3 }}>
                 <span style={{ fontSize:12, color:"#9BA8B5" }}>{SYM}</span>
@@ -1149,7 +1161,7 @@ function _unused_ActualSpendingEditor({ result, fmt, SYM, toUnit, ul, lang }) {
                   style={{ flex:1, border:"none", background:"transparent", fontSize:13,
                     fontWeight:600, color:"#8A5600", outline:"none",
                     fontFamily:"inherit", minWidth:0 }} />
-                <span style={{ fontSize:10, color:"#C4CEDE" }}>/mo</span>
+                <span style={{ fontSize:10, color:"#C4CEDE" }}>{tl(lang,'unit_mo')}</span>
               </div>
             </div>
           </div>
@@ -1201,10 +1213,10 @@ function _unused_ActualSpendingEditor({ result, fmt, SYM, toUnit, ul, lang }) {
                         color: isOver ? "#0A5C4D" : "#B33A2A" }}>
                         {isOver ? `+${uf(diff)}` : `−${uf(Math.abs(diff))}`}
                         {' '}
-                        <span style={{ fontSize:10, fontWeight:400, color:"#9BA8B5" }}>vs DLC</span>
+                        <span style={{ fontSize:10, fontWeight:400, color:"#9BA8B5" }}>{tl(lang,'income_vsDlc')}</span>
                       </span>
                     ) : (
-                      <span style={{ fontSize:10, color:"#9BA8B5" }}>savings buffer</span>
+                      <span style={{ fontSize:10, color:"#9BA8B5" }}>{tl(lang,'income_savingsBuffer')}</span>
                     )}
                   </div>
                   {diff !== null ? (
@@ -1215,12 +1227,12 @@ function _unused_ActualSpendingEditor({ result, fmt, SYM, toUnit, ul, lang }) {
                           borderRadius:3, transition:"width 0.4s ease" }} />
                       </div>
                       <span style={{ fontSize:10, color:"#6B7F90", whiteSpace:"nowrap", flexShrink:0 }}>
-                        {uf(actual)} / {uf(need)} DLC
+                        {tlf(lang,'income_dlcOf', { actual: uf(actual), need: uf(need) })}
                       </span>
                     </div>
                   ) : (
                     <div style={{ fontSize:10, color:"#9BA8B5" }}>
-                      DLC target: {uf(need)} — funded after all need tiers are met
+                      {tlf(lang,'income_dlcTarget', { n: uf(need) })}
                     </div>
                   )}
                 </div>
@@ -1231,7 +1243,7 @@ function _unused_ActualSpendingEditor({ result, fmt, SYM, toUnit, ul, lang }) {
           {loans > 0 && (
             <div style={{ marginTop:12, padding:"8px 12px", background:"#FFF8EC",
               borderRadius:8, fontSize:11, color:"#8A5600", lineHeight:1.6 }}>
-              💡 Loan/EMI payments of {uf(loans)}/mo use {Math.round(loans / p50 * 100)}% of your prevailing income before any needs are funded.
+              💡 {tlf(lang,'income_loanNote', { n: uf(loans), pct: Math.round(loans / p50 * 100) })}
             </div>
           )}
 
@@ -1239,7 +1251,7 @@ function _unused_ActualSpendingEditor({ result, fmt, SYM, toUnit, ul, lang }) {
             style={{ marginTop:12, padding:"6px 14px", fontSize:11, color:"#6B7F90",
               background:"transparent", border:"1px solid #CBD5E1", borderRadius:6,
               cursor:"pointer", fontFamily:"inherit" }}>
-            Reset to prevailing baseline
+            {tl(lang,'income_reset')}
           </button>
         </>
       )}
@@ -1262,7 +1274,7 @@ function ResultPanel({ result, lang }) {
   };
 
   const toUnit = (m) => unit==="hourly" ? m/208 : unit==="annually" ? m*12 : m;
-  const ul = unit==="hourly" ? "/hr" : unit==="annually" ? "/yr" : "/mo";
+  const ul = unit==="hourly" ? tl(lang,'unit_hr') : unit==="annually" ? tl(lang,'unit_yr') : tl(lang,'unit_mo');
   const uf = (m) => `${SYM}${fmt(toUnit(m))}${ul}`;
   const dwiVal = uf(result.dwi.monthly);
 
@@ -1418,7 +1430,7 @@ function ResultPanel({ result, lang }) {
           <div>
             <div style={{ fontSize:12, fontWeight:600, color:"#0C447C", marginBottom:3 }}>{s.asuse_title}</div>
             <div style={{ fontSize:11, color:"#185FA5", lineHeight:1.6 }}>
-              {s.asuse_body} · {asuseMatchLabel} · {result.asuseContext.avgEnterpriseWorkers} {lang === 'en' ? 'workers/enterprise' : tl(lang, 'workers_per_ent') || 'workers/enterprise'}
+              {s.asuse_body} · {asuseMatchLabel} · {result.asuseContext.avgEnterpriseWorkers} {tl(lang, 'workers_per_ent')}
             </div>
           </div>
         </div>
@@ -1435,7 +1447,7 @@ function ResultPanel({ result, lang }) {
 
       {/* Stat cards */}
       <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(175px,1fr))", gap:14, marginBottom:24 }}>
-        <StatCard label={s.dwiLabel}     value={dwiVal}                             sub={s.dwiSub}            accent="#0F2336"/>
+        <StatCard label={s.dwiLabel}     value={dwiVal}                             sub={result.dwi.belowLegalMin ? `${s.dwiSub} · ${s.dwiSub2} · ${tl(lang,'wc_belowLegalMin')}` : `${s.dwiSub} · ${s.dwiSub2}`}            accent="#0F2336"/>
         <StatCard label={s.legalMinLabel} value={uf(result.wages.effectiveMinWage)} sub={s.legalMinSub}       accent="#1A4F7A"/>
         <StatCard
           label={isOA ? s.prevWageOA : s.prevWage}
@@ -1467,7 +1479,7 @@ function ResultPanel({ result, lang }) {
         <div style={{ marginBottom:20, padding:"14px 18px", background:"#EEF6FF", border:"1px solid #B5D4F4", borderRadius:12, display:"flex", gap:12, alignItems:"flex-start" }}>
           <div style={{ width:28, height:28, borderRadius:"50%", background:"#1A4F7A", color:"#fff", display:"flex", alignItems:"center", justifyContent:"center", fontSize:13, fontWeight:700, flexShrink:0 }}>2</div>
           <div style={{ fontSize:12, color:"#185FA5", lineHeight:1.7 }}>
-            {s.t2_maslow} <strong>{result.lifestyle.tier.toLowerCase()}-tier</strong> {s.t2_tier_worker} <strong>{uf(result.costBasket.totalWithBuffer)}</strong>. {s.t2_legal} (<strong>{uf(result.wages.effectiveMinWage)}</strong>) {s.t2_exceeds}
+            {s.t2_maslow} <strong>{tl(lang, `lifestyle_${result.lifestyle.tier.replace('-', '')}`)}{tl(lang, 'tier_suffix')}</strong> {s.t2_tier_worker} <strong>{uf(result.costBasket.totalWithBuffer)}</strong>. {s.t2_legal} (<strong>{uf(result.wages.effectiveMinWage)}</strong>) {s.t2_exceeds}
           </div>
         </div>
       )}
@@ -1491,7 +1503,7 @@ function ResultPanel({ result, lang }) {
       <div style={{ background:"#fff", border:"1px solid rgba(15,35,54,0.1)", borderRadius:14, padding:"20px 24px" }}>
         <div style={{ fontWeight:600, fontSize:14, color:"#0F2336", marginBottom:4 }}>{s.wageComp}</div>
         <div style={{ fontSize:12, color:"#6B7F90", marginBottom:16 }}>{wageCompSub}</div>
-        <WageComparison wages={result.wages} dwi={result.dwi} toUnit={toUnit} unitLabel={ul} lang={lang} />
+        <WageComparison wages={result.wages} dwi={result.dwi} toUnit={toUnit} unitLabel={ul} lang={lang} isOA={isOA} />
       </div>
 
       {/* Spending story — DLC vs Prevailing breakdown */}
@@ -1641,6 +1653,7 @@ export default function WageCalculator() {
   const [locHint,        setLocHint]        = useState("");
   const [locQuery,       setLocQuery]       = useState("");
   const locQueryLive     = useRef("");
+  const pendingLoc       = useRef(null);
   const [citySuggestions, setCitySuggestions] = useState([]);
   const [otherStateHint,  setOtherStateHint]  = useState(null);
   const [resolvingCity,   setResolvingCity]   = useState(false);
@@ -1656,7 +1669,7 @@ export default function WageCalculator() {
     sessionRef.current = sid;
     sessionStart.current = new Date().toISOString();
     sendAudit({ session_id:sid, event_type:"session_start", session_started_at:sessionStart.current });
-    const onUnload = () => navigator.sendBeacon("/api/audit", JSON.stringify({ session_id:sid, event_type:"session_end", session_started_at:sessionStart.current }));
+    const onUnload = () => navigator.sendBeacon("/api/audit", new Blob([JSON.stringify({ session_id:sid, event_type:"session_end", session_started_at:sessionStart.current })], { type:"application/json" }));
     window.addEventListener("beforeunload", onUnload);
     return () => window.removeEventListener("beforeunload", onUnload);
   }, []);
@@ -1668,34 +1681,48 @@ export default function WageCalculator() {
     { label:tl(lang,'ig_informal'),  items:availableIndustries.filter(i => i.lifestyle < 4) },
   ], [lang]);
 
+  // Changing the state clears the old city. When the app itself switches state
+  // for a known city, that city is kept in pendingLoc so it is not wiped here.
   useEffect(() => {
-    setRegion("");
+    const next = pendingLoc.current?.state === state ? pendingLoc.current : null;
+    pendingLoc.current = null;
+    setRegion(next?.region || "");
     setResult(null);
     setError("");
-    setGeoNote("");
-    setLocHint("");
+    setGeoNote(next?.geoNote || "");
+    setLocHint(next?.hint || "");
+    locQueryLive.current = "";
+    setLocQuery("");
   }, [state]);
 
   const applyCrossStateLocation = useCallback(
     (match) => {
-      setState(match.state);
-      setRegion(match.region);
       const loc = allLocationsInState(match.state).find((c) => c.value === match.region);
       const msg = tlf(lang, "calc_locationAutoState", {
         city: loc ? locName(loc, lang) : match.cityLabel,
         state: stateName(match.state, lang),
       });
+      pendingLoc.current = { state: match.state, region: match.region, hint: msg };
+      setState(match.state);
+      setRegion(match.region);
       setLocHint(msg);
       setError("");
     },
     [lang],
   );
 
-  const applyGeoSuggestion = useCallback((data) => {
+  // Automatic hints only fill an empty form. A tap on "Use my location"
+  // (force) replaces whatever state and city were there.
+  const stateRef = useRef("");
+  stateRef.current = state;
+  const applyGeoSuggestion = useCallback((data, force = false) => {
     if (!data?.ok || !data.state) return;
-    setState((s) => s || data.state);
-    if (data.region) setRegion((r) => r || data.region);
-    setGeoNote(tl(lang, "calc_geoApplied"));
+    if (stateRef.current && !force) return;
+    const note = tl(lang, "calc_geoApplied");
+    pendingLoc.current = { state: data.state, region: data.region, geoNote: note };
+    setState(data.state);
+    if (data.region) setRegion(data.region);
+    setGeoNote(note);
   }, [lang]);
 
   useEffect(() => {
@@ -1731,7 +1758,7 @@ export default function WageCalculator() {
           if (!res.ok || !data.ok) {
             setError(tl(lang, "calc_geoUnavailable"));
           } else {
-            applyGeoSuggestion(data);
+            applyGeoSuggestion(data, true);
           }
         } catch {
           setError(tl(lang, "calc_geoUnavailable"));
@@ -1760,7 +1787,7 @@ export default function WageCalculator() {
 
   const handleSubmit = useCallback(async (e) => {
     if (e?.preventDefault) e.preventDefault();
-    const stateVal = state;
+    let stateVal = state;
     let regionVal = region;
     const q = (locQueryLive.current || locQuery).trim();
 
@@ -1797,6 +1824,10 @@ export default function WageCalculator() {
           return;
         }
         regionVal = picked.region;
+        if (picked.state && picked.state !== stateVal) {
+          stateVal = picked.state;
+          applyCrossStateLocation(picked);
+        }
         setRegion(regionVal);
         const hint = lookupHint(picked, lang);
         if (hint) setLocHint(hint);
@@ -1839,7 +1870,7 @@ export default function WageCalculator() {
       setResult(data);
       if (sessionRef.current) sendAudit({session_id:sessionRef.current,event_type:"query",industry,region:regionVal,family_size:parseInt(family),session_started_at:sessionStart.current});
     } catch(err) { setError(err.message); } finally { setLoading(false); }
-  }, [industry, state, region, locQuery, family, lang, resolvedEmpType, showEmpToggle, employmentType]);
+  }, [industry, state, region, locQuery, family, lang, resolvedEmpType, showEmpToggle, employmentType, applyCrossStateLocation]);
 
   useEffect(() => { if (result && industry && region) handleSubmit(null); }, [family]); // eslint-disable-line
 
@@ -1995,6 +2026,7 @@ export default function WageCalculator() {
                     <button
                       type="button"
                       onClick={() => {
+                        pendingLoc.current = { state: otherStateHint.state, region: otherStateHint.region };
                         setState(otherStateHint.state);
                         if (otherStateHint.region) setRegion(otherStateHint.region);
                         setOtherStateHint(null);
@@ -2039,7 +2071,7 @@ export default function WageCalculator() {
           </div>
         </div>
 
-        {loading && <div style={{ textAlign:"center", padding:"60px 0" }}><div style={{ width:44, height:44, border:"3px solid #EEF3F8", borderTopColor:"#0F2336", borderRadius:"50%", animation:"spin 0.8s linear infinite", margin:"0 auto 16px" }}/><div style={{ fontSize:15, color:"#0F2336" }}>Calculating…</div></div>}
+        {loading && <div style={{ textAlign:"center", padding:"60px 0" }}><div style={{ width:44, height:44, border:"3px solid #EEF3F8", borderTopColor:"#0F2336", borderRadius:"50%", animation:"spin 0.8s linear infinite", margin:"0 auto 16px" }}/><div style={{ fontSize:15, color:"#0F2336" }}>{tl(lang,'calc_calculating')}</div></div>}
         {result && !loading && <DwiSummary result={result} lang={lang} />}
         {result && !loading && <ResultPanel result={result} lang={lang} />}
         {result && !loading && (

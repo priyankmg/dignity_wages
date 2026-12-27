@@ -151,4 +151,27 @@ const assamSummary = generateSummary(assamSample);
 assert(!/We rate this estimate/.test(assamSummary), 'high conf should omit reason sentence');
 console.log('\nAssam-style high-conf summary:\n', assamSummary);
 
+const belowLegal = {
+  input: { industry: 'Textiles_Garment', region: 'Tiruppur' },
+  dwi: { hourly: 53.1, monthly: 11044, gap: 0, surplus: 2456, belowLegalMin: true },
+  wages: { effectiveMinWage: 13500 },
+  verdict: { assessment: 'cost_accurate', confidence: 0.9 },
+  confidence: {
+    overall: 'medium',
+    wageFloorSource: { type: 'unverified_generic', note: 'x' },
+  },
+  dataCoverage: { level: 'high' },
+};
+const belowEn = generateSummary(belowLegal);
+assert(belowEn.includes('11,044'), belowEn);
+assert(belowEn.includes('13,500'), belowEn);
+assert(/model's own estimate/.test(belowEn), belowEn);
+assert(/shown beside it/.test(belowEn), belowEn);
+assert(!/This is ₹/.test(belowEn) || !/less than the government/.test(belowEn), belowEn);
+console.log('\nBelow-legal summary:\n', belowEn);
+
+const belowHi = generateSummaryHi(belowLegal);
+assert(belowHi.includes('11,044'), belowHi);
+assert(/मॉडल का अपना अनुमान/.test(belowHi), belowHi);
+
 console.log('\nAll unit checks passed.');

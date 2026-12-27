@@ -196,15 +196,15 @@ CREATE TABLE IF NOT EXISTS dwi_audit_log (
   id              SERIAL PRIMARY KEY,
   session_id      VARCHAR(36)    NOT NULL,           -- browser-generated UUID
   event_type      VARCHAR(20)    NOT NULL,           -- 'session_start' | 'query' | 'session_end'
-  ip_address      TEXT,                              -- raw IP string (may be IPv6)
-  ip_country      VARCHAR(100),                      -- from ip-api.com geolocation
+  ip_address      TEXT,                              -- unused; raw IP is not stored
+  ip_country      VARCHAR(100),                      -- approximate country from geo lookup
   ip_region       VARCHAR(100),                      -- state/province
   ip_city         VARCHAR(100),
   industry        VARCHAR(50),                       -- query param (event_type='query' only)
   region          VARCHAR(50),                       -- query param
   family_size     SMALLINT,                          -- query param
-  user_agent      TEXT,
-  browser         VARCHAR(40),                       -- parsed from user_agent (Safari ≠ Mozilla)
+  user_agent      TEXT,                              -- unused; raw UA is not stored
+  browser         VARCHAR(40),                       -- short label such as "Chrome on Windows"
   is_mobile       BOOLEAN,
   session_started_at TIMESTAMPTZ,                   -- passed from client for session_start
   created_at      TIMESTAMPTZ    NOT NULL DEFAULT NOW()
@@ -228,12 +228,12 @@ CREATE TABLE IF NOT EXISTS dwi_feedback (
   dwi_monthly INTEGER,                           -- the DWI estimate they rated
   -- Coarse location from client IP (ip-api.com). City/region is approximate —
   -- mobile carrier NATs often resolve to a regional gateway, not GPS precision.
-  ip_address  TEXT,
+  ip_address  TEXT,                              -- unused; raw IP is not stored
   ip_country  VARCHAR(100),
   ip_region   VARCHAR(100),
   ip_city     VARCHAR(100),
-  user_agent  TEXT,                              -- raw UA (all browsers start with Mozilla/5.0)
-  browser     VARCHAR(40),                       -- parsed: Safari | Chrome | Firefox | Edge | …
+  user_agent  TEXT,                              -- unused; raw UA is not stored
+  browser     VARCHAR(40),                       -- short label such as "Chrome on Windows"
   is_mobile   BOOLEAN,                           -- true when UA looks like a phone/tablet
   created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -253,11 +253,11 @@ CREATE TABLE IF NOT EXISTS dwi_contact_messages (
   subject      VARCHAR(200),
   message      TEXT          NOT NULL,
   lang         VARCHAR(5),
-  ip_address   TEXT,
+  ip_address   TEXT,                             -- unused; raw IP is not stored
   ip_country   VARCHAR(100),
   ip_region    VARCHAR(100),
   ip_city      VARCHAR(100),
-  user_agent   TEXT,
+  user_agent   TEXT,                             -- unused; raw UA is not stored
   browser      VARCHAR(40),
   is_mobile    BOOLEAN,
   email_sent   BOOLEAN       NOT NULL DEFAULT FALSE,
@@ -275,11 +275,11 @@ CREATE TABLE IF NOT EXISTS dwi_disclaimer_ack (
   acknowledgement VARCHAR(20)  NOT NULL,           -- 'accepted' | 'denied'
   disclaimer_version VARCHAR(20) NOT NULL DEFAULT '1',
   lang            VARCHAR(5),
-  ip_address      TEXT,
+  ip_address      TEXT,                              -- unused; raw IP is not stored
   ip_country      VARCHAR(100),
   ip_region       VARCHAR(100),
   ip_city         VARCHAR(100),
-  user_agent      TEXT,
+  user_agent      TEXT,                              -- unused; raw UA is not stored
   browser         VARCHAR(40),
   is_mobile       BOOLEAN,
   created_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW()
@@ -413,7 +413,8 @@ INSERT INTO dwi_industries (country, industry_id, industry_label, lifestyle_scor
   ('IN','Auto_Components',     'Auto Components',            5.0, 13000, 22000,  38000,  918, 'C', '2026-04-01', 'CLC VDA Order Apr 2026; ASI auto components'),
   ('IN','Gems_Jewellery',      'Gems & Jewellery',           3.0,  7000, 12000,  20000,  821, 'C', '2026-04-01', 'CLC VDA Order Apr 2026; estimated from artisan wage data'),
   ('IN','Salt_Farming',        'Salt Farming',               1.6,  4000,  7000,  11000,  530, 'B', '2026-04-01', 'CLC VDA Order Apr 2026; estimated from salt worker surveys'),
-  ('IN','Beedi_Manufacturing', 'Beedi Manufacturing',        2.0,  5000,  8500,  13000,  530, 'C', '2026-04-01', 'CLC VDA Order Apr 2026; estimated from beedi worker surveys');
+  ('IN','Beedi_Manufacturing', 'Beedi Manufacturing',        2.0,  5000,  8500,  13000,  530, 'C', '2026-04-01', 'CLC VDA Order Apr 2026; estimated from beedi worker surveys'),
+  ('IN','Footwear_Leather',    'Footwear & Leather',         3.2,  7000, 12000,  20000,  821, 'C', '2026-04-01', 'CLC VDA Order Apr 2026; estimated from leather/footwear wage data');
 
 -- ── Bangladesh industries ─────────────────────────────────────────────────────
 INSERT INTO dwi_industries (country, industry_id, industry_label, lifestyle_score, wage_p25, wage_p50, wage_p75, min_day_wage, isic_code, source) VALUES

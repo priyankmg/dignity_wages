@@ -9,7 +9,7 @@
 //   CONTACT_TO_EMAIL=mg.priyank@gmail.com
 //   CONTACT_FROM_EMAIL=Dignity Wage Index <onboarding@resend.dev>  (or your verified domain)
 
-import { getClientIp, resolveRequestGeo, parseBrowser, isMobileUserAgent } from '../../lib/geo';
+import { resolveRequestGeo, browserLabel, isMobileUserAgent } from '../../lib/geo';
 
 const DEFAULT_TO = 'mg.priyank@gmail.com';
 
@@ -61,9 +61,8 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Please provide a valid email address.' });
   }
 
-  const ip = getClientIp(req);
   const user_agent = req.headers['user-agent'] || null;
-  const browser = parseBrowser(user_agent);
+  const browser = browserLabel(user_agent);
   const is_mobile = isMobileUserAgent(user_agent);
   const geo = await resolveRequestGeo(req);
 
@@ -80,7 +79,6 @@ export default async function handler(req, res) {
     messageVal,
     '',
     '---',
-    `IP: ${ip || 'n/a'}`,
     `Location: ${[geo.ip_city, geo.ip_region, geo.ip_country].filter(Boolean).join(', ') || 'n/a'}`,
     `Browser: ${browser || 'n/a'}${is_mobile ? ' (mobile)' : ''}`,
   ].filter((line) => line !== null).join('\n');
@@ -110,12 +108,12 @@ export default async function handler(req, res) {
       await sql`
         INSERT INTO dwi_contact_messages
           (name, email, subject, message, lang,
-           ip_address, ip_country, ip_region, ip_city,
-           user_agent, browser, is_mobile, email_sent, email_error)
+           ip_country, ip_region, ip_city,
+           browser, is_mobile, email_sent, email_error)
         VALUES
           (${nameVal}, ${emailVal}, ${subjectVal}, ${messageVal}, ${langVal},
-           ${ip}, ${geo.ip_country ?? null}, ${geo.ip_region ?? null}, ${geo.ip_city ?? null},
-           ${user_agent}, ${browser}, ${is_mobile}, ${emailSent}, ${emailError})
+           ${geo.ip_country ?? null}, ${geo.ip_region ?? null}, ${geo.ip_city ?? null},
+           ${browser}, ${is_mobile}, ${emailSent}, ${emailError})
       `;
     } catch (err) {
       console.error('contact DB error:', err.message);
