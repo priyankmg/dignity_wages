@@ -215,7 +215,10 @@ CREATE INDEX idx_audit_created  ON dwi_audit_log (created_at DESC);
 
 -- ── 7. User feedback ───────────────────────────────────────────────────────────
 -- Stores thumbs-up/down ratings and optional text comments per DWI result.
+-- Disagree responses may also include a short structured survey. These rows
+-- are review signals, not automatic model corrections.
 -- Populated by /api/feedback endpoint called from the FeedbackPanel UI component.
+-- Existing databases: run db/add_feedback_survey.sql (safe, additive).
 
 CREATE TABLE IF NOT EXISTS dwi_feedback (
   id          SERIAL PRIMARY KEY,
@@ -223,9 +226,27 @@ CREATE TABLE IF NOT EXISTS dwi_feedback (
   thumbs      VARCHAR(4),                        -- 'up' | 'down'
   comment     TEXT,                              -- optional free-text
   industry    VARCHAR(50),
-  region      VARCHAR(50),
+  region      VARCHAR(50),                       -- queried location, not device GPS
   family_size SMALLINT,
   dwi_monthly INTEGER,                           -- the DWI estimate they rated
+  employment_type VARCHAR(40),                   -- wage_employed | own_account_household
+  -- Structured Disagree survey. Figures are review signals only.
+  disagree_figures TEXT,                         -- dlc,legal_min,prevailing and/or unsure
+  shown_dlc INTEGER,                             -- DLC shown on the result
+  shown_legal_min INTEGER,                       -- legal minimum shown
+  shown_prevailing INTEGER,                      -- prevailing wage shown
+  suggested_dlc INTEGER,                         -- optional replacement, if they know it
+  suggested_legal_min INTEGER,
+  suggested_prevailing INTEGER,
+  respondent_situation VARCHAR(40),              -- live_or_work_here | checking_for_someone_else
+  -- Device GPS only after a clear opt-in. Stored beside queried region so a
+  -- researcher in Delhi checking Rural Assam is not treated as Assam evidence.
+  device_location_opt_in BOOLEAN,
+  device_lat  NUMERIC(8,5),
+  device_lon  NUMERIC(8,5),
+  device_city VARCHAR(100),
+  device_region VARCHAR(100),
+  device_state VARCHAR(100),
   -- Coarse location from client IP (ip-api.com). City/region is approximate —
   -- mobile carrier NATs often resolve to a regional gateway, not GPS precision.
   ip_address  TEXT,                              -- unused; raw IP is not stored

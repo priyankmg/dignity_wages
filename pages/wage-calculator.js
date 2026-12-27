@@ -1541,6 +1541,14 @@ function ResultPanel({ result, lang }) {
 
 // ── Feedback Panel ────────────────────────────────────────────────────────────
 
+function parseRupeeInput(value) {
+  const trimmed = String(value || "").replace(/,/g, "").trim();
+  if (!trimmed) return null;
+  const n = Number(trimmed);
+  if (!Number.isFinite(n) || n < 0) return null;
+  return Math.round(n);
+}
+
 function FeedbackPanel({ result, lang, sessionId }) {
   const s = UI[lang] || UI.en;
   const [thumbs,    setThumbs]    = useState(null);
@@ -1548,27 +1556,132 @@ function FeedbackPanel({ result, lang, sessionId }) {
   const [submitted, setSubmitted] = useState(false);
   const [loading,   setLoading]   = useState(false);
   const [error,     setError]     = useState("");
+  const [figures,   setFigures]   = useState([]);
+  const [rightDlc,  setRightDlc]  = useState("");
+  const [rightMin,  setRightMin]  = useState("");
+  const [rightPrev, setRightPrev] = useState("");
+  const [situation, setSituation] = useState("");
+  const [shareLoc,  setShareLoc]  = useState(false);
+  const [locBusy,   setLocBusy]   = useState(false);
+  const [locNote,   setLocNote]   = useState("");
+  const [deviceFix, setDeviceFix] = useState(null);
+
+  const shownDlc = Math.round(result.dwi.monthly);
+  const shownMin = Math.round(result.wages.effectiveMinWage);
+  const shownPrev = Math.round(result.wages.realWageP50);
+  const employmentType = result.employmentType || result.input?.employmentType || "wage_employed";
+  const disagreeOpen = thumbs === "down";
 
   const canSubmit = (thumbs !== null || text.trim().length > 0) && !submitted;
 
-  const handleClear = () => { setThumbs(null); setText(""); setError(""); };
+  const resetSurvey = () => {
+    setFigures([]);
+    setRightDlc(""); setRightMin(""); setRightPrev("");
+    setSituation("");
+    setShareLoc(false); setLocBusy(false); setLocNote(""); setDeviceFix(null);
+  };
+
+  const handleClear = () => { setThumbs(null); setText(""); setError(""); resetSurvey(); };
+
+  const toggleFigure = (key) => {
+    setFigures((prev) => {
+      if (key === "unsure") return prev.includes("unsure") ? [] : ["unsure"];
+      const withoutUnsure = prev.filter((k) => k !== "unsure");
+      return withoutUnsure.includes(key)
+        ? withoutUnsure.filter((k) => k !== key)
+        : [...withoutUnsure, key];
+    });
+  };
+
+  const requestDeviceLocation = () => {
+    if (typeof window === "undefined" || !navigator.geolocation) {
+      setShareLoc(false);
+      setDeviceFix(null);
+      setLocNote(s.fb_locationUnavailable);
+      return;
+    }
+    setLocBusy(true);
+    setLocNote("");
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+        let city = null, regionName = null, stateName = null;
+        try {
+          const res = await fetch("/api/reverse-geo", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ lat, lon }),
+          });
+          const data = await res.json();
+          if (data?.ok) {
+            city = data.cityLabel || null;
+            regionName = data.region || null;
+            stateName = data.stateLabel || data.state || null;
+          }
+        } catch { /* coords still stored without a city label */ }
+        setDeviceFix({ lat, lon, city, region: regionName, state: stateName });
+        setShareLoc(true);
+        setLocBusy(false);
+        setLocNote(s.fb_locationShared);
+      },
+      () => {
+        setShareLoc(false);
+        setDeviceFix(null);
+        setLocBusy(false);
+        setLocNote(s.fb_locationDenied);
+      },
+      { enableHighAccuracy: false, timeout: 12000, maximumAge: 600000 },
+    );
+  };
+
+  const handleShareLoc = (checked) => {
+    if (!checked) {
+      setShareLoc(false);
+      setDeviceFix(null);
+      setLocNote("");
+      return;
+    }
+    setShareLoc(true);
+    requestDeviceLocation();
+  };
 
   const handleSubmit = async () => {
     if (!canSubmit) return;
     setLoading(true); setError("");
     try {
+      const payload = {
+        session_id:  sessionId,
+        thumbs,
+        comment:     text.trim() || null,
+        industry:    result.input.industry,
+        region:      result.input.region,
+        family_size: result.input.familySize,
+        dwi_monthly: result.dwi.monthly,
+        employment_type: employmentType,
+      };
+      if (thumbs === "down") {
+        payload.disagree_figures = figures;
+        payload.shown_dlc = shownDlc;
+        payload.shown_legal_min = shownMin;
+        payload.shown_prevailing = shownPrev;
+        payload.suggested_dlc = figures.includes("dlc") ? parseRupeeInput(rightDlc) : null;
+        payload.suggested_legal_min = figures.includes("legal_min") ? parseRupeeInput(rightMin) : null;
+        payload.suggested_prevailing = figures.includes("prevailing") ? parseRupeeInput(rightPrev) : null;
+        payload.respondent_situation = situation || null;
+        payload.device_location_opt_in = Boolean(shareLoc && deviceFix);
+        if (shareLoc && deviceFix) {
+          payload.device_lat = deviceFix.lat;
+          payload.device_lon = deviceFix.lon;
+          payload.device_city = deviceFix.city;
+          payload.device_region = deviceFix.region;
+          payload.device_state = deviceFix.state;
+        }
+      }
       const res = await fetch("/api/feedback", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          session_id:  sessionId,
-          thumbs,
-          comment:     text.trim() || null,
-          industry:    result.input.industry,
-          region:      result.input.region,
-          family_size: result.input.familySize,
-          dwi_monthly: result.dwi.monthly,
-        }),
+        body: JSON.stringify(payload),
       });
       if (!res.ok) { const d = await res.json(); throw new Error(d.error || "Error"); }
       setSubmitted(true);
@@ -1602,7 +1715,11 @@ function FeedbackPanel({ result, lang, sessionId }) {
           ].map(btn => {
             const active = thumbs === btn.val;
             return (
-              <button key={btn.val} onClick={() => setThumbs(active ? null : btn.val)}
+              <button key={btn.val} onClick={() => {
+                  const next = active ? null : btn.val;
+                  setThumbs(next);
+                  if (next !== "down") resetSurvey();
+                }}
                 title={btn.label}
                 style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:4, padding:"10px 16px", borderRadius:10, border:`1.5px solid ${active ? btn.activeColor : "rgba(15,35,54,0.15)"}`, background:active ? btn.activeBg : "#fff", cursor:"pointer", transition:"all 0.2s", minWidth:56 }}>
                 <span style={{ fontSize:22, lineHeight:1 }}>{btn.icon}</span>
@@ -1612,6 +1729,72 @@ function FeedbackPanel({ result, lang, sessionId }) {
           })}
         </div>
       </div>
+      {disagreeOpen && (
+        <div style={{ marginBottom:14, padding:"14px 14px 12px", background:"#FBF7F6", border:"1px solid #F0D2CC", borderRadius:12 }}>
+          <div style={{ fontSize:13, fontWeight:600, color:"#0F2336", marginBottom:8 }}>{s.fb_whichOff}</div>
+          <div style={{ display:"flex", flexDirection:"column", gap:8, marginBottom:12 }}>
+            {[
+              { key:"dlc", label:s.dwiLabel, shown:shownDlc, value:rightDlc, setValue:setRightDlc },
+              { key:"legal_min", label:s.legalMinLabel, shown:shownMin, value:rightMin, setValue:setRightMin },
+              { key:"prevailing", label:s.fb_prevailing, shown:shownPrev, value:rightPrev, setValue:setRightPrev },
+            ].map((item) => {
+              const checked = figures.includes(item.key);
+              return (
+                <div key={item.key}>
+                  <label style={{ display:"flex", alignItems:"center", gap:8, cursor:"pointer", fontSize:13, color:"#0F2336" }}>
+                    <input type="checkbox" checked={checked} onChange={() => toggleFigure(item.key)} />
+                    <span>{item.label}</span>
+                    <span style={{ color:"#6B7F90", fontSize:12 }}>{SYM}{fmt(item.shown)}</span>
+                  </label>
+                  {checked && (
+                    <div style={{ margin:"6px 0 0 24px" }}>
+                      <div style={{ fontSize:11, color:"#6B7F90", marginBottom:4 }}>{s.fb_whatRight}</div>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        value={item.value}
+                        onChange={(e) => item.setValue(e.target.value)}
+                        placeholder={s.fb_rupeeOptional}
+                        style={{ width:"100%", maxWidth:220, padding:"7px 10px", borderRadius:8, border:"1px solid rgba(15,35,54,0.2)", fontSize:13, fontFamily:"inherit", boxSizing:"border-box" }}
+                      />
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+            <label style={{ display:"flex", alignItems:"center", gap:8, cursor:"pointer", fontSize:13, color:"#0F2336" }}>
+              <input type="checkbox" checked={figures.includes("unsure")} onChange={() => toggleFigure("unsure")} />
+              <span>{s.fb_unsure}</span>
+            </label>
+          </div>
+          <div style={{ fontSize:13, fontWeight:600, color:"#0F2336", marginBottom:8 }}>{s.fb_whose}</div>
+          <div style={{ display:"flex", flexDirection:"column", gap:6, marginBottom:12 }}>
+            {[
+              { val:"live_or_work_here", label:s.fb_liveHere },
+              { val:"checking_for_someone_else", label:s.fb_checkingOther },
+            ].map((opt) => (
+              <label key={opt.val} style={{ display:"flex", alignItems:"center", gap:8, cursor:"pointer", fontSize:13, color:"#0F2336" }}>
+                <input type="radio" name="fb-situation" checked={situation === opt.val} onChange={() => setSituation(opt.val)} />
+                <span>{opt.label}</span>
+              </label>
+            ))}
+          </div>
+          <label style={{ display:"flex", alignItems:"flex-start", gap:8, cursor:locBusy ? "default" : "pointer", fontSize:13, color:"#0F2336" }}>
+            <input
+              type="checkbox"
+              checked={shareLoc}
+              disabled={locBusy}
+              onChange={(e) => handleShareLoc(e.target.checked)}
+              style={{ marginTop:3 }}
+            />
+            <span>
+              <span style={{ fontWeight:500 }}>{s.fb_shareLocation}</span>
+              <span style={{ display:"block", fontSize:11, color:"#6B7F90", lineHeight:1.5, marginTop:3 }}>{s.fb_shareLocationHelp}</span>
+            </span>
+          </label>
+          {locNote && <div style={{ fontSize:11, color:"#6B7F90", marginTop:6 }}>{locNote}</div>}
+        </div>
+      )}
       <textarea
         value={text}
         onChange={e => setText(e.target.value)}
@@ -1622,8 +1805,8 @@ function FeedbackPanel({ result, lang, sessionId }) {
       />
       {error && <div style={{ fontSize:12, color:"#B33A2A", marginTop:6 }}>{error}</div>}
       <div style={{ display:"flex", gap:8, marginTop:10, justifyContent:"flex-end" }}>
-        <button onClick={handleClear} disabled={!thumbs && !text.trim()}
-          style={{ padding:"7px 18px", borderRadius:8, border:"1px solid rgba(15,35,54,0.2)", background:"transparent", color:"#4A6178", fontSize:13, cursor:(!thumbs && !text.trim())?"default":"pointer", fontFamily:"inherit", opacity:(!thumbs && !text.trim())?0.4:1, transition:"opacity 0.2s" }}>
+        <button onClick={handleClear} disabled={!thumbs && !text.trim() && figures.length === 0 && !situation && !shareLoc}
+          style={{ padding:"7px 18px", borderRadius:8, border:"1px solid rgba(15,35,54,0.2)", background:"transparent", color:"#4A6178", fontSize:13, cursor:(!thumbs && !text.trim() && figures.length === 0 && !situation && !shareLoc)?"default":"pointer", fontFamily:"inherit", opacity:(!thumbs && !text.trim() && figures.length === 0 && !situation && !shareLoc)?0.4:1, transition:"opacity 0.2s" }}>
           {s.fb_clear}
         </button>
         <button onClick={handleSubmit} disabled={!canSubmit || loading}
