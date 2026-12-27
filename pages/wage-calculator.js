@@ -3,7 +3,7 @@ import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import Head from "next/head";
 import Link from "next/link";
 import { INDUSTRIES } from "../lib/industries";
-import { STATES_IN, LOCATION_I18N } from "../lib/locations";
+import { STATES_IN, LOCATION_I18N, allLocationsInState } from "../lib/locations";
 import SiteNav from "../components/SiteNav";
 import { useLanguage } from "../components/LanguageProvider";
 import SiteFooter from "../components/SiteFooter";
@@ -15,7 +15,7 @@ import {
 } from "../lib/maslowTiers";
 import SavingsAdvice from "../components/SavingsAdvice";
 import LocationCombobox from "../components/LocationCombobox";
-import { UI, tl } from "../lib/i18n";
+import { UI, tl, tlf } from "../lib/i18n";
 
 const COUNTRY = "IN";
 const SYM = "₹";
@@ -80,6 +80,79 @@ function stateName(val, lang) { return (REG_NAMES[lang] || {})[val] || STATES_IN
 function locName(loc, lang) {
   const key = loc.nameKey || loc.value;
   return (LOCATION_I18N[lang] || {})[key] || (REG_NAMES[lang] || {})[key] || loc.label;
+}
+
+function regionLabel(id, lang, fallback) {
+  const key = String(id || "");
+  const named = (LOCATION_I18N[lang] || {})[key] || (REG_NAMES[lang] || {})[key];
+  if (named) return named;
+  if (fallback) return fallback;
+  const dynState = STATES_IN.find((st) => key.startsWith(`Dyn_${st.value}_`));
+  if (dynState) return key.slice(`Dyn_${dynState.value}_`.length).replace(/_/g, " ");
+  return key.replace(/_/g, " ");
+}
+
+function costSourceNote(src, lang) {
+  if (!src?.type) return null;
+  const city = src.displayName || regionLabel(src.city, lang);
+  const capital = regionLabel(src.capital, lang, src.capital);
+  const km = src.kmFromCapital ?? "";
+  if (src.type === "city_numbeo_scaled") {
+    if (src.displayName && src.capital) {
+      return tlf(lang, "costNote_numbeoMatch", { city, capital });
+    }
+    return tlf(lang, "costNote_numbeo", { city: city || capital });
+  }
+  if (src.type === "derived_from_capital") {
+    return tlf(lang, "costNote_capital", { city: regionLabel(src.city, lang, city), capital, km });
+  }
+  if (src.type === "derived_from_observed_city") {
+    return tlf(lang, "costNote_observed", { city, capital, km });
+  }
+  return null;
+}
+
+function verdictPolicyText(result, lang) {
+  const assessment = result?.verdict?.assessment;
+  if (!assessment) return result?.verdict?.policy || "";
+  const key = (result.employmentType === "own_account_household" ? "policy_oa_" : "policy_") + assessment;
+  const translated = tl(lang, key);
+  return translated && translated !== key ? translated : (result.verdict.policy || "");
+}
+
+function resolveErrorMessage(picked, lang, stateVal) {
+  if (picked?.code === "wrong_state") {
+    return tlf(lang, "calc_wrongState", {
+      city: picked.maybeOtherState?.cityLabel || "",
+      foundState: stateName(picked.maybeOtherState?.state, lang) || picked.maybeOtherState?.stateLabel || "",
+      state: stateName(stateVal, lang),
+    });
+  }
+  const byCode = {
+    not_found: "calc_cityNotFound",
+    geocode_unavailable: "calc_geocodeUnavailable",
+    geocode_failed: "calc_geocodeFailed",
+    missing_input: "calc_errBoth",
+    unmapped: "calc_cityUnmapped",
+    cost_unavailable: "calc_cityCostFail",
+  };
+  const key = byCode[picked?.code];
+  if (key) return tl(lang, key);
+  return tl(lang, "calc_cityNotFound");
+}
+
+function lookupHint(picked, lang) {
+  if (!picked?.ok || !picked.method || picked.method === "picker") return "";
+  const city = picked.cityLabel || "";
+  const capital = regionLabel(picked.nearestCity, lang, picked.nearestCity);
+  if (picked.method === "numbeo_online") return tlf(lang, "locHint_numbeo", { city, capital });
+  if (picked.method === "decay") return tlf(lang, "locHint_decay", { city, capital, km: picked.distanceKm ?? "" });
+  return "";
+}
+
+function suggestionLabel(item, lang, stateVal) {
+  const loc = allLocationsInState(stateVal).find((c) => c.value === item.value);
+  return loc ? locName(loc, lang) : item.label;
 }
 
 // ── Sub-components ────────────────────────────────────────────────────────────
@@ -639,7 +712,7 @@ function SpendingStory({ result, fmt, SYM, toUnit, ul, lang }) {
 
   const views = [
     { key:'split',   label: tl(lang,'spend_split')   || '% Split' },
-    { key:'compare', label: 'DLC vs Prevailing' },
+    { key:'compare', label: tl(lang,'spend_vsPrev') },
   ];
 
   return (
@@ -649,7 +722,7 @@ function SpendingStory({ result, fmt, SYM, toUnit, ul, lang }) {
           {tl(lang,'spend_heading') || 'Spending breakdown'}
         </div>
         <div style={{ fontSize:12, color:"#6B7F90" }}>
-          PREV = Prevailing P50 Wage · DLC = Dignified Living Cost
+          {tl(lang,'spend_legend')}
         </div>
       </div>
 
@@ -818,8 +891,6 @@ function SpendingStory({ result, fmt, SYM, toUnit, ul, lang }) {
   );
 }
 
-const ORDINAL = ['', '1st', '2nd', '3rd', '4th', '5th'];
-
 function TierPriorityViz({ coverage, fmt, SYM, toUnit, ul, lang }) {
   const [expandedTier, setExpandedTier] = useState(null);
   if (!coverage?.tiers?.length) return null;
@@ -830,10 +901,10 @@ function TierPriorityViz({ coverage, fmt, SYM, toUnit, ul, lang }) {
   coverage.tiers.forEach(t => { tMap[t.tier] = t; });
 
   const statusCfg = {
-    met:            { label:'Covered',  textColor:'#0A5C4D', fillOpacity:'CC' },
-    partial:        { label:'Partial',  textColor:'#8A5600', fillOpacity:'88' },
-    unmet:          { label:'Not met',  textColor:'#B33A2A', fillOpacity:'40' },
-    not_applicable: { label:'N/A',      textColor:'#9BA8B5', fillOpacity:'20' },
+    met:            { label: tl(lang, 'status_covered'),  textColor:'#0A5C4D', fillOpacity:'CC' },
+    partial:        { label: tl(lang, 'status_partialShort'),  textColor:'#8A5600', fillOpacity:'88' },
+    unmet:          { label: tl(lang, 'status_unmet'),  textColor:'#B33A2A', fillOpacity:'40' },
+    not_applicable: { label: tl(lang, 'status_na'),      textColor:'#9BA8B5', fillOpacity:'20' },
   };
 
   const coinCount = pct => {
@@ -849,10 +920,10 @@ function TierPriorityViz({ coverage, fmt, SYM, toUnit, ul, lang }) {
     <div style={{ background:"#fff", border:"1px solid rgba(15,35,54,0.1)", borderRadius:14, padding:"20px 24px", marginBottom:20 }}>
       <div style={{ marginBottom:16 }}>
         <div style={{ fontWeight:600, fontSize:14, color:"#0F2336", marginBottom:2 }}>
-          Maslow tier coverage — prevailing wage
+          {tl(lang, 'maslowCoverTitle')}
         </div>
         <div style={{ fontSize:12, color:"#6B7F90" }}>
-          Address from bottom up: Physiological needs first. Tap a tier to see its categories.
+          {tl(lang, 'maslowCoverHint')}
         </div>
       </div>
 
@@ -875,7 +946,7 @@ function TierPriorityViz({ coverage, fmt, SYM, toUnit, ul, lang }) {
 
               <div style={{ fontSize:9, fontWeight:700, color:"#C4CEDE", marginBottom:4,
                 letterSpacing:"0.07em", textTransform:"uppercase" }}>
-                {ORDINAL[t.level] || t.level}
+                {t.level}
               </div>
 
               {/* Vessel */}
@@ -937,15 +1008,15 @@ function TierPriorityViz({ coverage, fmt, SYM, toUnit, ul, lang }) {
                 {tl(lang,'tier_'+expandedTier)}
               </div>
               <div style={{ fontSize:11, color:"#4A6178", textAlign:"right" }}>
-                {uf(t.covered)} of {uf(t.cost)} covered
+                {tlf(lang, 'maslowCoveredOf', { covered: uf(t.covered), cost: uf(t.cost) })}
                 {t.shortfall > 0 && (
-                  <span style={{ color:"#B33A2A", display:"block" }}>−{uf(t.shortfall)} gap</span>
+                  <span style={{ color:"#B33A2A", display:"block" }}>{tlf(lang, 'maslowGapAmt', { amount: uf(t.shortfall) })}</span>
                 )}
               </div>
             </div>
             {isResilience ? (
               <div style={{ fontSize:11, color:"#4A6178", lineHeight:1.6 }}>
-                💰 This is the <strong>15% savings / emergency buffer</strong> built into the DLC — not a spending category. It represents the minimum financial cushion a worker needs to handle unexpected costs and build resilience. It is funded only after all four need tiers above are met.
+                {tl(lang, 'maslowResilienceNote')}
               </div>
             ) : (
               <div style={{ display:"flex", flexWrap:"wrap", gap:6 }}>
@@ -965,8 +1036,8 @@ function TierPriorityViz({ coverage, fmt, SYM, toUnit, ul, lang }) {
 
       <div style={{ marginTop:14, fontSize:11, color:"#6B7F90", lineHeight:1.6,
         padding:"8px 12px", background:"#F7F9FB", borderRadius:8 }}>
-        <strong style={{ color:"#0F2336" }}>Priority order: </strong>
-        Physiological → Safety → Belonging → Esteem → Resilience (savings buffer). Once a tier is fully covered, move to the next.
+        <strong style={{ color:"#0F2336" }}>{tl(lang, 'priorityOrder')} </strong>
+        {tl(lang, 'maslowPriorityFooter')}
       </div>
     </div>
   );
@@ -1221,10 +1292,10 @@ function ResultPanel({ result, lang }) {
               <span style={{ fontSize:12, color:"#6B7F90" }}>· 🇮🇳 {s.india} · {s.familyOf} {result.input.familySize}</span>
             </div>
             <p style={{ fontSize:13, color:ht.text, lineHeight:1.7, marginBottom:6 }}>{ht.description}</p>
-            <p style={{ fontSize:12, color:"#6B7F90", lineHeight:1.6 }}>{result.verdict.policy}</p>
-            {(result.costBasketSource?.type === 'city_numbeo_scaled' || result.costBasketSource?.type === 'derived_from_capital' || result.costBasketSource?.type === 'derived_from_observed_city') && (
+            <p style={{ fontSize:12, color:"#6B7F90", lineHeight:1.6 }}>{verdictPolicyText(result, lang)}</p>
+            {costSourceNote(result.costBasketSource, lang) && (
               <p style={{ fontSize:11, color:"#6B7F90", lineHeight:1.5, marginTop:6 }}>
-                {result.costBasketSource.note}
+                {costSourceNote(result.costBasketSource, lang)}
               </p>
             )}
             {informalityNote}
@@ -1265,10 +1336,10 @@ function ResultPanel({ result, lang }) {
             <div style={{ display:"flex", alignItems:"center", gap:8 }}>
               <span style={{ fontSize:11, fontWeight:700, letterSpacing:"0.08em",
                 textTransform:"uppercase", color:"#0F2336" }}>
-                Dignity Tier
+                {tl(lang,'dignityTierLabel')}
               </span>
               <span style={{ fontSize:11, color:"#6B7F90" }}>
-                · Understanding priority tiers
+                · {tl(lang,'dignityTierHint')}
               </span>
             </div>
             <span style={{ fontSize:13, color:"#9BA8B5",
@@ -1609,9 +1680,11 @@ export default function WageCalculator() {
     (match) => {
       setState(match.state);
       setRegion(match.region);
-      const msg = tl(lang, "calc_locationAutoState")
-        .replace("{city}", match.cityLabel)
-        .replace("{state}", match.stateLabel);
+      const loc = allLocationsInState(match.state).find((c) => c.value === match.region);
+      const msg = tlf(lang, "calc_locationAutoState", {
+        city: loc ? locName(loc, lang) : match.cityLabel,
+        state: stateName(match.state, lang),
+      });
       setLocHint(msg);
       setError("");
     },
@@ -1719,13 +1792,14 @@ export default function WageCalculator() {
         if (!picked.ok) {
           setCitySuggestions(picked.suggestions || []);
           setOtherStateHint(picked.maybeOtherState || null);
-          setError(picked.error || tl(lang, "calc_cityNotFound"));
+          setError(resolveErrorMessage(picked, lang, stateVal));
           setResult(null);
           return;
         }
         regionVal = picked.region;
         setRegion(regionVal);
-        if (picked.message) setLocHint(picked.message);
+        const hint = lookupHint(picked, lang);
+        if (hint) setLocHint(hint);
       } catch {
         setError(tl(lang, "calc_geoUnavailable"));
         return;
@@ -1928,7 +2002,7 @@ export default function WageCalculator() {
                       }}
                       style={{ display:"block", marginTop:8, fontSize:12, color:"#1A4F7A", background:"none", border:"none", padding:0, cursor:"pointer", fontFamily:"inherit", textDecoration:"underline" }}
                     >
-                      {tl(lang, "calc_switchState").replace("{state}", otherStateHint.stateLabel || otherStateHint.state)}
+                      {tlf(lang, "calc_switchState", { state: stateName(otherStateHint.state, lang) })}
                     </button>
                   )}
                   {citySuggestions.length > 0 && (
@@ -1939,14 +2013,14 @@ export default function WageCalculator() {
                             type="button"
                             onClick={() => {
                               setRegion(s.value);
-                              setLocQuery(s.label);
-                              locQueryLive.current = s.label;
+                              setLocQuery(suggestionLabel(s, lang, state));
+                              locQueryLive.current = "";
                               setCitySuggestions([]);
                               setError("");
                             }}
                             style={{ fontSize:12, color:"#1A4F7A", background:"none", border:"none", padding:0, cursor:"pointer", fontFamily:"inherit", textDecoration:"underline" }}
                           >
-                            {s.label}{s.kind === "rural" ? ` (${tl(lang, "loc_rural")})` : ""}
+                            {suggestionLabel(s, lang, state)}{s.kind === "rural" ? ` (${tl(lang, "loc_rural")})` : ""}
                           </button>
                         </li>
                       ))}
