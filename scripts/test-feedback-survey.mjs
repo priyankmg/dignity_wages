@@ -58,7 +58,7 @@ const opted = parseFeedbackSurvey({
 });
 assert(opted.disagree_figures === 'unsure', 'stores unsure');
 assert(opted.device_location_opt_in === true, 'records opt-in');
-assert(opted.device_lat === 28.6139 && opted.device_lon === 77.209, 'stores opted-in coords');
+assert(opted.device_lat === 28.61 && opted.device_lon === 77.21, 'stores opted-in coords rounded to two decimals');
 assert(opted.device_city === 'New Delhi', 'stores device city separately');
 
 const agree = parseFeedbackSurvey({
