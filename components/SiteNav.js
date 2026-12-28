@@ -1,13 +1,25 @@
-// components/SiteNav.js
-// Shared navigation bar + burger drawer used across all pages.
-// Supports 8 languages via a compact dropdown (auto-detects browser language on first visit).
-
-import { useState, useEffect } from "react";
+// Shared editorial masthead, primary navigation, and mobile drawer.
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
+import { Home, Calculator, Lightbulb, BookOpen, User, Mail, Scale, Menu, X } from "lucide-react";
 import { useLanguage } from "./LanguageProvider";
 import { tl } from "../lib/i18n";
 import LangSelect from "./LangSelect";
+import { ICON_PROPS } from "./CategoryIcon";
+
+const ITEMS = [
+  { Icon: Home,       key: "nav_home",        href: "/" },
+  { Icon: Calculator, key: "nav_wageCalc",    href: "/wage-calculator" },
+  { Icon: Lightbulb,  key: "nav_whyMatters",  href: "/why-it-matters" },
+  { Icon: BookOpen,   key: "nav_methodology", href: "/methodology" },
+  { Icon: User,       key: "nav_about",       href: "/about" },
+  { Icon: Mail,       key: "nav_contact",     href: "/contact" },
+];
+const DRAWER_ITEMS = [
+  ...ITEMS,
+  { Icon: Scale, key: "nav_disclaimer", href: "/disclaimer" },
+];
 
 export function BurgerDrawer({ open, onClose, lang, setLang }) {
   const router = useRouter();
@@ -17,68 +29,43 @@ export function BurgerDrawer({ open, onClose, lang, setLang }) {
     setTimeout(() => router.push(href), 200);
   };
 
-  const items = [
-    { icon: "🏠", key: "nav_home",        href: "/" },
-    { icon: "🧮", key: "nav_wageCalc",    href: "/wage-calculator" },
-    { icon: "💡", key: "nav_whyMatters",  href: "/why-it-matters" },
-    { icon: "📖", key: "nav_methodology", href: "/methodology" },
-    { icon: "👤", key: "nav_about",       href: "/about" },
-    { icon: "✉️", key: "nav_contact",     href: "/contact" },
-    { icon: "⚖️", key: "nav_disclaimer",  href: "/disclaimer" },
-  ];
-
   return (
     <>
+      <div className={`drawer-overlay${open ? " is-open" : ""}`} onClick={onClose} aria-hidden="true" />
       <div
-        onClick={onClose}
-        style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.45)", zIndex:200,
-          opacity:open?1:0, pointerEvents:open?"auto":"none", transition:"opacity 0.25s ease" }}
-      />
-      <div style={{ position:"fixed", top:0, left:0, height:"100%", width:270, background:"#fff",
-        zIndex:201, transform:open?"translateX(0)":"translateX(-100%)", transition:"transform 0.25s ease",
-        display:"flex", flexDirection:"column", boxShadow:"4px 0 20px rgba(0,0,0,0.15)" }}>
-
-        {/* Header */}
-        <div style={{ background:"#fff", padding:"12px 20px", display:"flex", alignItems:"center", justifyContent:"space-between", borderBottom:"1px solid rgba(15,35,54,0.08)" }}>
-          <img src="/DWI-Header.png" alt="Dignity Wage Index" className="site-header-logo" style={{ height:34 }} />
-          <button onClick={onClose}
-            style={{ background:"none", border:"none", color:"#A8C4D8", fontSize:20, cursor:"pointer", padding:"0 4px", lineHeight:1 }}
-            aria-label={tl(lang, "nav_closeMenu")}>✕</button>
+        id="site-drawer"
+        className={`site-drawer${open ? " is-open" : ""}`}
+        aria-hidden={!open}
+        {...(!open ? { inert: "" } : {})}
+      >
+        <div className="drawer-header">
+          <span className="drawer-title">Dignity Wage Index</span>
+          <button type="button" className="icon-button" onClick={onClose} aria-label={tl(lang, "nav_closeMenu")}>
+            <X {...ICON_PROPS} />
+          </button>
         </div>
 
-        {/* Nav items */}
-        <nav style={{ flex:1, padding:"12px 0", overflowY:"auto" }}>
-          {items.map((item) => {
+        <nav className="drawer-nav" aria-label="Mobile navigation">
+          {DRAWER_ITEMS.map(({ Icon, ...item }) => {
             const active = router.pathname === item.href;
             return (
-              <button key={item.href} onClick={() => go(item.href)}
-                style={{ width:"100%", display:"flex", alignItems:"center", gap:14, padding:"14px 22px",
-                  background: active ? "#F0F4F8" : "none", border:"none", borderBottom:"1px solid rgba(15,35,54,0.06)",
-                  textAlign:"left", cursor:"pointer", fontFamily:"inherit", transition:"background 0.15s" }}
-                onMouseEnter={e => e.currentTarget.style.background="#F7F9FB"}
-                onMouseLeave={e => e.currentTarget.style.background=active?"#F0F4F8":"none"}>
-                <span style={{ fontSize:18, width:24, textAlign:"center", flexShrink:0 }}>{item.icon}</span>
-                <div style={{ fontSize:14, color: active ? "#0F2336" : "#4A6178", fontWeight: active ? 600 : 500 }}>
-                  {tl(lang, item.key)}
-                </div>
+              <button
+                type="button"
+                key={item.href}
+                onClick={() => go(item.href)}
+                className={active ? "drawer-link is-active" : "drawer-link"}
+                aria-current={active ? "page" : undefined}
+              >
+                <Icon {...ICON_PROPS} />
+                <span>{tl(lang, item.key)}</span>
               </button>
             );
           })}
         </nav>
 
-        {/* Language selector */}
-        <div style={{ padding:"16px 22px", borderTop:"1px solid rgba(15,35,54,0.08)" }}>
-          <div style={{ fontSize:11, color:"#6B7F90", marginBottom:10, textTransform:"uppercase", letterSpacing:"0.06em" }}>
-            {tl(lang, "nav_langLabel")}
-          </div>
+        <div className="drawer-language">
+          <div className="eyebrow">{tl(lang, "nav_langLabel")}</div>
           <LangSelect lang={lang} setLang={setLang} variant="drawer" />
-        </div>
-
-        {/* Footer */}
-        <div style={{ padding:"12px 22px", borderTop:"1px solid rgba(15,35,54,0.08)", background:"#F7F9FB" }}>
-          <div style={{ fontSize:10, color:"#9BA8B5", lineHeight:1.6 }}>
-            Dignity Wage Index
-          </div>
         </div>
       </div>
     </>
@@ -87,10 +74,16 @@ export function BurgerDrawer({ open, onClose, lang, setLang }) {
 
 export default function SiteNav() {
   const { lang, setLang } = useLanguage();
+  const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef(null);
 
   useEffect(() => {
-    const handler = (e) => { if (e.key === "Escape") setMenuOpen(false); };
+    const handler = (e) => {
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+      }
+    };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
   }, []);
@@ -99,31 +92,68 @@ export default function SiteNav() {
     <>
       <BurgerDrawer open={menuOpen} onClose={() => setMenuOpen(false)} lang={lang} setLang={setLang} />
 
-      <nav style={{ borderBottom:"1px solid rgba(15,35,54,0.1)", background:"#fff", position:"sticky", top:0, zIndex:100 }}>
-        <div className="container" style={{ display:"flex", alignItems:"center", justifyContent:"space-between", height:52, gap:8 }}>
-
-          {/* Left: hamburger + wordmark */}
-          <div style={{ display:"flex", alignItems:"center", gap:10, flexShrink:0 }}>
-            <button onClick={() => setMenuOpen(true)} aria-label={tl(lang, "nav_openMenu")}
-              style={{ width:36, height:36, border:"none", background:"none", cursor:"pointer",
-                display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center",
-                gap:5, padding:0, borderRadius:6 }}
-              onMouseEnter={e => e.currentTarget.style.background="#F0F4F8"}
-              onMouseLeave={e => e.currentTarget.style.background="none"}>
-              <span style={{ display:"block", width:20, height:2, background:"#0F2336", borderRadius:2 }} />
-              <span style={{ display:"block", width:20, height:2, background:"#0F2336", borderRadius:2 }} />
-              <span style={{ display:"block", width:20, height:2, background:"#0F2336", borderRadius:2 }} />
-            </button>
-            <Link href="/" style={{ display:"flex", alignItems:"center", textDecoration:"none" }}>
-              <img src="/DWI-Header.png" alt="Dignity Wage Index" className="site-header-logo" />
-            </Link>
+      <header className="site-header">
+        <div className="utility-bar">
+          <div className="container utility-inner">
+            <span className="utility-name">Dignity Wage Index · Independent Research Initiative</span>
+            <nav className="utility-links" aria-label="Publication">
+              <Link href="/methodology">{lang === "en" ? "Methodology" : tl(lang, "nav_methodology")}</Link>
+              <span aria-hidden="true">·</span>
+              <Link href="/about">{tl(lang, "nav_about")}</Link>
+              <span aria-hidden="true">·</span>
+              <Link href="/contact">{tl(lang, "nav_contact")}</Link>
+            </nav>
           </div>
-
-          {/* Right: language dropdown */}
-          <LangSelect lang={lang} setLang={setLang} variant="topbar" />
-
         </div>
-      </nav>
+
+        <div className="masthead">
+          <div className="container masthead-inner">
+            <Link href="/" className="wordmark">
+              <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <rect x="1" y="1" width="30" height="30" stroke="currentColor" />
+                <path d="M8 23V15M16 23V8M24 23V12M6 26H26" stroke="var(--accent-terracotta)" strokeWidth="1.5" />
+              </svg>
+              <span>Dignity Wage Index</span>
+            </Link>
+            <div className="masthead-meta">
+              <span className="data-badge">April 2026 Minimum Wage Data</span>
+              <LangSelect lang={lang} setLang={setLang} variant="topbar" />
+            </div>
+          </div>
+        </div>
+
+        <nav className="primary-nav" aria-label="Primary navigation">
+          <div className="container primary-inner">
+            <button
+              ref={menuButton}
+              type="button"
+              className="menu-button"
+              onClick={() => setMenuOpen(true)}
+              aria-label={tl(lang, "nav_openMenu")}
+              aria-expanded={menuOpen}
+              aria-controls="site-drawer"
+            >
+              <Menu {...ICON_PROPS} />
+              <span>{tl(lang, "nav_openMenu")}</span>
+            </button>
+            <div className="primary-links">
+              {ITEMS.map((item) => {
+                const active = router.pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={active ? "primary-link is-active" : "primary-link"}
+                    aria-current={active ? "page" : undefined}
+                  >
+                    {tl(lang, item.key)}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </nav>
+      </header>
     </>
   );
 }
