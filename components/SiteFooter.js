@@ -1,22 +1,17 @@
-// components/SiteFooter.js
 import Link from "next/link";
 import { tl } from "../lib/i18n";
 
 export default function SiteFooter({ lang = "en" }) {
   return (
-    <div style={{ borderTop: "1px solid rgba(15,35,54,0.1)", background: "#fff", padding: "16px 0" }}>
-      <div className="container" style={{
-        display: "flex", justifyContent: "space-between", alignItems: "center",
-        flexWrap: "wrap", gap: 8, maxWidth: 960, margin: "0 auto", padding: "0 16px",
-      }}>
-        <div style={{ fontSize: 11, color: "#6B7F90" }}>
-          {tl(lang, "footer_built")}
-          {" · "}
-          <Link href="/disclaimer" style={{ color: "#1A4F7A", textDecoration: "underline", textUnderlineOffset: 2 }}>
-            {tl(lang, "footer_link")}
-          </Link>
-        </div>
+    <footer className="site-footer">
+      <div className="container footer-inner">
+        <div>© 2026 Dignity Wage Index · Independent Research Initiative</div>
+        <nav className="footer-links" aria-label="Footer">
+          <Link href="/methodology">{tl(lang, "nav_methodology")}</Link>
+          <span aria-hidden="true">·</span>
+          <Link href="/disclaimer">{tl(lang, "footer_link")}</Link>
+        </nav>
       </div>
-    </div>
+    </footer>
   );
 }

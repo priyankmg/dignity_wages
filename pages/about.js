@@ -1,72 +1,54 @@
 // pages/about.js
 import Head from "next/head";
 import Link from "next/link";
-import SiteNav from "../components/SiteNav";
+import EditorialLayout from "../components/EditorialLayout";
 import { useLanguage } from "../components/LanguageProvider";
 import { tl } from "../lib/i18n";
-import SiteFooter from "../components/SiteFooter";
-
-const GLOBAL_STYLE = `
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
-  .container { max-width: 960px; margin: 0 auto; padding: 0 16px; }
-`;
 
 export default function About() {
   const { lang } = useLanguage();
+  const en = lang === "en";
+
+  const sections = [
+    { id: "about-project", label: en ? "An independent research project" : tl(lang, "about_heroLabel") },
+    { id: "about-wages", label: en ? "The conversation about wages" : tl(lang, "nav_whyMatters") },
+    { id: "about-purpose", label: en ? "Making the cost of living visible" : tl(lang, "home_missionLabel") },
+    { id: "about-contact", label: tl(lang, "nav_contact") },
+  ];
 
   return (
     <>
       <Head>
-        <title>{tl(lang, 'about_pageTitle')}</title>
-        <meta name="description" content={tl(lang, 'about_heroDesc')} />
+        <title>{tl(lang, "about_pageTitle")}</title>
+        <meta name="description" content={tl(lang, "about_heroDesc")} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
-      <style dangerouslySetInnerHTML={{ __html: GLOBAL_STYLE }} />
 
-      <SiteNav />
+      <EditorialLayout
+        lang={lang}
+        eyebrow={tl(lang, "about_heroLabel")}
+        title={tl(lang, "about_heroH1")}
+        description={tl(lang, "about_heroDesc")}
+        sections={sections}
+      >
+        {[1, 2, 3].map((n) => (
+          <section className="editorial-section" id={sections[n - 1].id} key={n}>
+            {en ? (
+              <h2>{n}. {sections[n - 1].label}</h2>
+            ) : (
+              <div className="eyebrow section-index">0{n}</div>
+            )}
+            <p>{tl(lang, `about_p${n}`)}</p>
+          </section>
+        ))}
 
-      <div style={{ background:"#1A3A5C", color:"#fff", padding:"36px 0 32px" }}>
-        <div className="container">
-          <div style={{ fontSize:11, letterSpacing:"0.12em", textTransform:"uppercase", background:"rgba(255,255,255,0.12)", display:"inline-block", padding:"3px 10px", borderRadius:20, color:"#A8C4D8", marginBottom:12 }}>
-            {tl(lang, 'about_heroLabel')}
-          </div>
-          <h1 style={{ fontFamily:"'DM Serif Display',serif", fontSize:"clamp(26px,5vw,42px)", lineHeight:1.2, marginBottom:12, fontWeight:400, maxWidth:640 }}>
-            {tl(lang, 'about_heroH1')}
-          </h1>
-          <p style={{ fontSize:14, color:"#A8C4D8", lineHeight:1.7, maxWidth:560, margin:0 }}>
-            {tl(lang, 'about_heroDesc')}
+        <section className="editorial-section" id="about-contact">
+          <p className="data-callout">
+            {tl(lang, "about_more")}
+            <Link href="/contact">{tl(lang, "about_contact")}</Link>.
           </p>
-        </div>
-      </div>
-
-      <div style={{ background:"#fff", padding:"48px 0 72px" }}>
-        <div className="container">
-          <div style={{ maxWidth:720, margin:"0 auto" }}>
-            <p style={{ fontSize:17, color:"#0F2336", lineHeight:1.95, marginBottom:24 }}>
-              {tl(lang, 'about_p1')}
-            </p>
-
-            <p style={{ fontSize:15, color:"#1A3A5C", lineHeight:1.95, marginBottom:24 }}>
-              {tl(lang, 'about_p2')}
-            </p>
-
-            <p style={{ fontSize:15, color:"#1A3A5C", lineHeight:1.95, marginBottom:24 }}>
-              {tl(lang, 'about_p3')}
-            </p>
-
-            <p style={{ fontSize:15, color:"#1A3A5C", lineHeight:1.95, margin:0 }}>
-              {tl(lang, 'about_more')}
-              <Link href="/contact" style={{ color:"#1A4F7A", fontWeight:600, textDecoration:"underline", textUnderlineOffset:2 }}>
-                {tl(lang, 'about_contact')}
-              </Link>
-              .
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <SiteFooter lang={lang} />
+        </section>
+      </EditorialLayout>
     </>
   );
 }

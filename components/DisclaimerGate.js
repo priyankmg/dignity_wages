@@ -98,28 +98,27 @@ function BlockedScreen({ copy, onReconsider }) {
   return (
     <div style={{
       minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center",
-      background: "#0F2336", padding: 24, fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      background: "var(--ink-primary)", padding: 24, fontFamily: "var(--font-serif)",
     }}>
       <div style={{
-        maxWidth: 440, width: "100%", background: "#fff", borderRadius: 14,
-        padding: "36px 28px", textAlign: "center", boxShadow: "0 20px 50px rgba(0,0,0,0.35)",
+        maxWidth: 440, width: "100%", background: "var(--bg-paper)", borderRadius: 2,
+        padding: "36px 28px", textAlign: "center", boxShadow: "none",
       }}>
-        <div style={{ fontSize: 32, marginBottom: 14 }}>🔒</div>
         <h1 style={{
-          fontFamily: "'DM Serif Display', Georgia, serif", fontSize: 24, color: "#0F2336",
+          fontFamily: "var(--font-serif)", fontSize: 24, color: "var(--ink-primary)",
           fontWeight: 400, margin: "0 0 12px", lineHeight: 1.3,
         }}>
           {copy.blockedTitle}
         </h1>
-        <p style={{ fontSize: 14, color: "#4A6178", lineHeight: 1.7, margin: "0 0 22px" }}>
+        <p style={{ fontSize: 14, color: "var(--ink-secondary)", lineHeight: 1.7, margin: "0 0 22px" }}>
           {copy.blockedBody}
         </p>
         <button
           type="button"
           onClick={onReconsider}
           style={{
-            padding: "11px 20px", borderRadius: 8, border: "1px solid #0F2336",
-            background: "#fff", color: "#0F2336", fontSize: 14, fontWeight: 600,
+            padding: "11px 20px", borderRadius: 2, border: "1px solid var(--ink-primary)",
+            background: "var(--bg-paper)", color: "var(--ink-primary)", fontSize: 14, fontWeight: 600,
             cursor: "pointer", fontFamily: "inherit",
           }}
         >
@@ -157,24 +156,24 @@ function DisclaimerModal({ lang, setLang, onAccept, onDeny }) {
       aria-labelledby="disclaimer-title"
       style={{
         position: "fixed", inset: 0, zIndex: 9999,
-        background: "rgba(8, 18, 30, 0.72)",
+        background: "rgba(45,48,46,0.72)",
         display: "flex", alignItems: "center", justifyContent: "center",
         padding: 16,
-        fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+        fontFamily: "var(--font-serif)",
       }}
     >
       <div
         style={{
           width: "100%", maxWidth: 560, maxHeight: "min(90vh, 720px)",
-          background: "#fff", borderRadius: 14, display: "flex", flexDirection: "column",
-          boxShadow: "0 24px 60px rgba(0,0,0,0.4)", overflow: "hidden",
+          background: "var(--bg-paper)", borderRadius: 2, display: "flex", flexDirection: "column",
+          boxShadow: "none", overflow: "hidden",
         }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div style={{ padding: "18px 22px 12px", borderBottom: "1px solid rgba(15,35,54,0.08)" }}>
+        <div style={{ padding: "18px 22px 12px", borderBottom: "1px solid var(--rule-hairline)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 10 }}>
             <h2 id="disclaimer-title" style={{
-              fontFamily: "'DM Serif Display', Georgia, serif", fontSize: 22, color: "#0F2336",
+              fontFamily: "var(--font-serif)", fontSize: 22, color: "var(--ink-primary)",
               fontWeight: 400, margin: 0,
             }}>
               {copy.modalTitle}
@@ -183,7 +182,7 @@ function DisclaimerModal({ lang, setLang, onAccept, onDeny }) {
               <LangSelect lang={lang} setLang={setLang} variant="modal" />
             </div>
           </div>
-          <p style={{ fontSize: 13, color: "#4A6178", lineHeight: 1.65, margin: 0, whiteSpace: "pre-line" }}>
+          <p style={{ fontSize: 13, color: "var(--ink-secondary)", lineHeight: 1.65, margin: 0, whiteSpace: "pre-line" }}>
             {copy.modalIntro}
           </p>
         </div>
@@ -193,20 +192,20 @@ function DisclaimerModal({ lang, setLang, onAccept, onDeny }) {
           onScroll={checkScroll}
           style={{
             flex: 1, overflowY: "auto", padding: "16px 22px",
-            background: "#F7F9FB", minHeight: 200,
+            background: "var(--bg-paper)", minHeight: 200,
           }}
         >
           {copy.sections.map((s) => (
             <div key={s.h} style={{ marginBottom: 16 }}>
-              <h3 style={{ fontSize: 13, fontWeight: 700, color: "#0F2336", margin: "0 0 6px" }}>{s.h}</h3>
-              <p style={{ fontSize: 12.5, color: "#4A6178", lineHeight: 1.7, margin: 0, whiteSpace: "pre-line" }}>{s.p}</p>
+              <h3 style={{ fontSize: 13, fontWeight: 600, color: "var(--ink-primary)", margin: "0 0 6px" }}>{s.h}</h3>
+              <p style={{ fontSize: 12.5, color: "var(--ink-secondary)", lineHeight: 1.7, margin: 0, whiteSpace: "pre-line" }}>{s.p}</p>
             </div>
           ))}
         </div>
 
-        <div style={{ padding: "14px 22px 18px", borderTop: "1px solid rgba(15,35,54,0.08)", background: "#fff" }}>
+        <div style={{ padding: "14px 22px 18px", borderTop: "1px solid var(--rule-hairline)", background: "var(--bg-paper)" }}>
           {!scrolledToEnd && (
-            <div style={{ fontSize: 12, color: "#8A5600", marginBottom: 10 }}>{copy.scrollHint}</div>
+            <div style={{ fontSize: 12, color: "var(--accent-terracotta)", marginBottom: 10 }}>{copy.scrollHint}</div>
           )}
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             <button
@@ -214,8 +213,8 @@ function DisclaimerModal({ lang, setLang, onAccept, onDeny }) {
               disabled={!scrolledToEnd}
               onClick={onAccept}
               style={{
-                flex: 1, minWidth: 140, padding: "12px 16px", borderRadius: 8, border: "none",
-                background: scrolledToEnd ? "#0F2336" : "#A8B4C0",
+                flex: 1, minWidth: 140, padding: "12px 16px", borderRadius: 2, border: "none",
+                background: scrolledToEnd ? "var(--ink-primary)" : "#8A877D",
                 color: "#fff", fontSize: 14, fontWeight: 600,
                 cursor: scrolledToEnd ? "pointer" : "not-allowed", fontFamily: "inherit",
               }}
@@ -226,9 +225,9 @@ function DisclaimerModal({ lang, setLang, onAccept, onDeny }) {
               type="button"
               onClick={onDeny}
               style={{
-                flex: 1, minWidth: 140, padding: "12px 16px", borderRadius: 8,
-                border: "1px solid rgba(15,35,54,0.25)", background: "#fff",
-                color: "#4A6178", fontSize: 14, fontWeight: 500,
+                flex: 1, minWidth: 140, padding: "12px 16px", borderRadius: 2,
+                border: "1px solid var(--rule-hairline)", background: "var(--bg-paper)",
+                color: "var(--ink-secondary)", fontSize: 14, fontWeight: 500,
                 cursor: "pointer", fontFamily: "inherit",
               }}
             >
@@ -274,7 +273,7 @@ export default function DisclaimerGate({ children }) {
   };
 
   if (!ready) {
-    return <div style={{ minHeight: "100vh", background: "#0F2336" }} />;
+    return <div style={{ minHeight: "100vh", background: "var(--ink-primary)" }} />;
   }
 
   if (status === "denied") {
@@ -292,7 +291,7 @@ export default function DisclaimerGate({ children }) {
 
   return (
     <>
-      <div style={{ minHeight: "100vh", background: "#0F2336" }} aria-hidden="true" />
+      <div style={{ minHeight: "100vh", background: "var(--ink-primary)" }} aria-hidden="true" />
       <DisclaimerModal
         lang={lang}
         setLang={setLang}

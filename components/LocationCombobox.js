@@ -93,6 +93,8 @@ export default function LocationCombobox({
   return (
     <div ref={wrapRef} style={{ position: "relative" }}>
       <input
+        id="calc-location"
+        className="field-control"
         type="text"
         value={query}
         disabled={disabled || !state}
@@ -127,15 +129,8 @@ export default function LocationCombobox({
           } else if (e.key === "Escape") setOpen(false);
         }}
         style={{
-          width: "100%",
-          padding: "10px 12px",
-          borderRadius: 10,
-          border: "1px solid rgba(15,35,54,0.2)",
-          fontSize: 13,
-          color: state && (query || region) ? "#0F2336" : "#9BA8B5",
-          background: state ? "#fff" : "#F7F9FB",
-          fontFamily: "inherit",
-          outline: "none",
+          color: state && (query || region) ? "var(--ink-primary)" : "var(--ink-secondary)",
+          background: state ? "#fff" : "var(--bg-paper)",
         }}
       />
       {open && state && options.length > 0 && (
@@ -150,12 +145,12 @@ export default function LocationCombobox({
             margin: "4px 0 0",
             padding: 6,
             listStyle: "none",
-            background: "#fff",
-            border: "1px solid rgba(15,35,54,0.12)",
-            borderRadius: 10,
+            background: "var(--bg-paper)",
+            border: "1px solid var(--rule-hairline)",
+            borderRadius: 2,
             maxHeight: 220,
             overflowY: "auto",
-            boxShadow: "0 12px 28px rgba(15,35,54,0.12)",
+            boxShadow: "none",
           }}
         >
           {options.map((loc, i) => (
@@ -170,17 +165,17 @@ export default function LocationCombobox({
                   width: "100%",
                   textAlign: "left",
                   border: "none",
-                  background: i === active ? "#F0F4F8" : "transparent",
+                  background: i === active ? "var(--bg-panel)" : "transparent",
                   padding: "8px 10px",
-                  borderRadius: 8,
+                  borderRadius: 2,
                   fontSize: 13,
                   cursor: "pointer",
                   fontFamily: "inherit",
-                  color: "#0F2336",
+                  color: "var(--ink-primary)",
                 }}
               >
                 {loc.kind === "rural" ? (
-                  <span style={{ fontSize: 10, color: "#6B7F90", marginRight: 6 }}>
+                  <span style={{ fontSize: 10, color: "var(--ink-secondary)", marginRight: 6 }}>
                     {tl(lang, "loc_rural")}
                   </span>
                 ) : null}
