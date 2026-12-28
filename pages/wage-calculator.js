@@ -15,7 +15,7 @@ import {
 } from "../lib/maslowTiers";
 import LocationCombobox from "../components/LocationCombobox";
 import { UI, tl, tlf } from "../lib/i18n";
-import { MapPin, Landmark, Check, ThumbsUp, ThumbsDown } from "lucide-react";
+import { MapPin, Landmark, Check, CircleAlert, CircleCheck, ThumbsUp, ThumbsDown } from "lucide-react";
 import CategoryIcon, { ICON_PROPS } from "../components/CategoryIcon";
 
 const COUNTRY = "IN";
@@ -622,30 +622,54 @@ function IncomeAnalysisPanel({ result, fmt, SYM, toUnit, ul, lang, startOpen = f
 
 // ──────────────────────────────────────────────────────────────────────────────
 
-function DignityLedger({ result, lang, uf, ht }) {
+function DignityLedger({ result, lang, fmt, SYM, toUnit, ul, ht }) {
   const s = UI[lang] || UI.en;
+  const uf = (m) => `${SYM}${fmt(toUnit(m))}${ul}`;
   const legal = Number(result.wages.effectiveMinWage) || 0;
+  const prevailing = Number(result.wages.realWageP50) || 0;
   const dignity = Number(result.dwi.monthly) || 0;
-  const max = Math.max(legal, dignity, 1);
+  const max = Math.max(legal, prevailing, dignity, 1);
+  const isOA = result.employmentType === "own_account_household";
+  const costs = [
+    { key: "legal", label: s.legalMinLabel, value: legal, color: "var(--accent-olive)" },
+    { key: "prevailing", label: isOA ? s.prevWageOA : tl(lang, "prevWageLabel"), value: prevailing, color: "var(--ink-primary)", subscript: tl(lang, "prevWagePct") },
+    { key: "dignity", label: s.dwiLabel, value: dignity, color: "var(--accent-terracotta)", highlight: true },
+  ].sort((a, b) => a.value - b.value || a.key.localeCompare(b.key));
   const categories = CATEGORY_ORDER.filter(c => (result.spendingShares?.[c] || 0) > 0);
+  const crisis = getHierarchyTier(result) === 4;
+  const prevailingAboveDlc = prevailing >= dignity;
+  const statusLabel = crisis
+    ? ht.shortLabel
+    : prevailingAboveDlc
+      ? (lang === "en" ? "Prevailing wage is above the dignified living cost" : ht.shortLabel)
+      : ht.shortLabel;
 
   return (
     <>
       <section className="wage-comparison">
         <div className="wage-comparison-head">
           <div className="eyebrow">{lang === "en" ? "Dignity Ledger" : s.dwiLabel}</div>
-          <span className="priority-tag" style={{ color: ht.text, borderColor: ht.border }}>
-            {s.priorityTier}: {ht.shortLabel}
-          </span>
+          {crisis || !prevailingAboveDlc ? (
+            <span className="ledger-status is-alert" role="img" aria-label={statusLabel} title={statusLabel}>
+              <CircleAlert size={16} strokeWidth={1.5} aria-hidden="true" />
+            </span>
+          ) : (
+            <span className="ledger-status is-ok" role="img" aria-label={statusLabel} title={statusLabel}>
+              <CircleCheck size={16} strokeWidth={1.5} aria-hidden="true" />
+            </span>
+          )}
         </div>
         <div className="wage-comparison-grid">
-          {[
-            { label: s.legalMinLabel, value: legal, color: "var(--accent-olive)" },
-            { label: s.dwiLabel, value: dignity, color: "var(--accent-terracotta)" },
-          ].map(item => (
-            <div key={item.label}>
-              <div className="eyebrow">{item.label}</div>
-              <div className="wage-comparison-value">{uf(item.value)}</div>
+          {costs.map(item => (
+            <div key={item.key} className={item.highlight ? "wage-comparison-item is-dignity" : "wage-comparison-item"}>
+              <div className="eyebrow">
+                {item.label}
+                {item.subscript && <sub className="wage-subscript">{item.subscript}</sub>}
+              </div>
+              <div className="wage-comparison-value">
+                <span className="wage-amount">{SYM}{fmt(toUnit(item.value))}</span>
+                <span className="wage-unit">{ul}</span>
+              </div>
               <div className="wage-track" aria-hidden="true">
                 <div style={{ width: `${Math.max(0, item.value / max * 100)}%`, background: item.color }} />
               </div>
@@ -771,7 +795,7 @@ function ResultPanel({ result, lang }) {
         ))}
       </div>
 
-      <DignityLedger result={result} lang={lang} uf={uf} ht={ht} />
+      <DignityLedger result={result} lang={lang} fmt={fmt} SYM={SYM} toUnit={toUnit} ul={ul} ht={ht} />
 
       <DwiSummary result={result} lang={lang} />
 

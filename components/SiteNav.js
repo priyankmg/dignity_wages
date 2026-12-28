@@ -151,9 +151,6 @@ export default function SiteNav() {
                 );
               })}
             </div>
-            <Link href="/wage-calculator" className="btn btn-primary nav-cta">
-              {lang === "en" ? "Open Calculator →" : `${tl(lang, "nav_wageCalc")} →`}
-            </Link>
           </div>
         </nav>
       </header>

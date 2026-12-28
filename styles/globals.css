@@ -324,8 +324,6 @@ p { max-width: 62ch; }
   color: var(--accent-terracotta);
 }
 
-.nav-cta { margin-left: auto; white-space: nowrap; flex-shrink: 0; }
-
 .menu-button {
   display: none;
   align-items: center;
@@ -1070,29 +1068,84 @@ textarea.field-control {
 }
 .tab-index { font-size: 11px; margin-right: 6px; }
 
-.wage-comparison { margin-bottom: 32px; }
+.wage-comparison {
+  margin-bottom: 32px;
+  container-type: inline-size;
+}
 .wage-comparison-head {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   margin-bottom: 18px;
 }
-.wage-comparison-head .eyebrow { margin: 0; }
+.wage-comparison-head .eyebrow {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-primary);
+}
+.ledger-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+.ledger-status.is-alert { color: var(--accent-terracotta); }
+.ledger-status.is-ok { color: #2F7A4A; }
 
 .wage-comparison-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto auto auto;
+  column-gap: 10px;
+  align-items: stretch;
+}
+.wage-comparison-item {
+  min-width: 0;
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  padding: 10px 8px 12px;
+  border: 1px solid transparent;
+}
+.wage-comparison-item .eyebrow {
+  margin-bottom: 8px;
+  align-self: start;
+}
+.wage-subscript {
+  display: block;
+  margin-top: 3px;
+  font-size: 10px;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  font-weight: 500;
+  color: var(--ink-muted);
+  vertical-align: baseline;
+}
+.wage-comparison-item.is-dignity {
+  background: var(--bg-surface);
+  border-color: var(--accent-terracotta);
+}
+.wage-comparison-item.is-dignity .eyebrow,
+.wage-comparison-item.is-dignity .wage-comparison-value {
+  color: var(--accent-terracotta);
 }
 .wage-comparison-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  min-width: 0;
+  max-width: 100%;
   font-family: var(--font-serif);
-  font-size: clamp(28px, 3vw, 38px);
+  font-size: clamp(15px, 3.4cqi, 26px);
   line-height: 1.15;
   font-weight: 500;
-  margin-bottom: 14px;
-  overflow-wrap: anywhere;
+  margin-bottom: 12px;
+  align-self: start;
+}
+.wage-amount,
+.wage-unit {
+  white-space: nowrap;
 }
 .wage-track { height: 10px; background: var(--rule-hairline); }
 .wage-track > div { height: 100%; }
@@ -1200,8 +1253,8 @@ textarea.field-control {
   .calc-header { padding: 28px 0 24px; }
   .calc-location-row { grid-template-columns: minmax(0, 1fr); }
   .calc-output { padding: 18px 14px; }
-  .wage-comparison-grid { gap: 14px; }
-  .wage-comparison-value { font-size: 27px; }
+  .wage-comparison-grid { column-gap: 8px; }
+  .wage-comparison-value { font-size: clamp(14px, 3.2cqi, 18px); white-space: normal; }
   .ledger-table .ledger-tier { display: none; }
   .result-tabs { gap: 16px; }
 
@@ -1263,9 +1316,8 @@ textarea.field-control {
   .result-tabs { gap: 12px; }
   .result-tabs button { flex: 1; font-size: 12px; line-height: 1.35; }
   .wage-comparison-value {
-    font-size: 23px;
-    white-space: nowrap;
-    overflow-wrap: normal;
+    font-size: clamp(13px, 3.1cqi, 16px);
+    white-space: normal;
   }
   .dignity-breakdown .ledger-table th {
     white-space: normal;
@@ -1282,7 +1334,15 @@ textarea.field-control {
 }
 
 @media (max-width: 359px) {
-  .wage-comparison-grid { grid-template-columns: minmax(0, 1fr); }
+  .wage-comparison-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+  .wage-comparison-item {
+    display: block;
+    grid-row: auto;
+  }
+  .wage-comparison-value { font-size: 22px; white-space: normal; }
 }
 
 /* Give Indic scripts enough vertical space for their combining marks. */
