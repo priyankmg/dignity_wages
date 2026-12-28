@@ -187,55 +187,9 @@ function CostBar({ label, icon, value, total, maslow }) {
   );
 }
 
-function WageComparison({ wages, dwi, toUnit, unitLabel, lang, isOA }) {
-  const lbl = unitLabel || tl(lang, "unit_mo");
-  const tf = toUnit || (v => v);
-  const p25 = wages.wageP25 ?? wages.realWageP25;
-  const p50 = wages.wageP50 ?? wages.realWageP50;
-  const p75 = wages.wageP75 ?? wages.realWageP75;
-  const belowLegal = dwi.monthly < wages.effectiveMinWage;
-  const bars = [
-    { label:tl(lang,'wc_dwiNeed'),  value:dwi.monthly,            color:"#0F2336", note: belowLegal ? tl(lang,'wc_belowLegalMin') : (dwi.monthly === wages.effectiveMinWage ? tl(lang,'wc_eqLegalMin') : null) },
-    { label:tl(lang,'wc_minWage'),  value:wages.effectiveMinWage, color:"#1A4F7A" },
-    ...(isOA && wages.enterpriseIncome ? [{ label:tl(lang,'wc_enterpriseIncome'), value:wages.enterpriseIncome, color:"#0E7C69" }] : []),
-    { label:tl(lang,'wc_p25'),      value:p25,      color:"#C47E17" },
-    { label:isOA ? tl(lang,'wc_wageP50') : tl(lang,'wc_p50'), value:p50, color:"#0E7C69" },
-    { label:tl(lang,'wc_p75'),      value:p75,      color:"#7B52AB" },
-  ].filter(b => b.value > 0).sort((a, b) => b.value - a.value);
-  const max = Math.max(...bars.map(b => b.value), 1) * 1.1;
-  return (
-    <div style={{ marginTop:8 }}>
-      {bars.map(b => (
-        <div key={b.label} style={{ marginBottom:10 }}>
-          <div style={{ display:"flex", justifyContent:"space-between", fontSize:12, marginBottom:3 }}>
-            <span style={{ color:"#4A6178" }}>
-              {b.label}
-              {b.note && <span style={{ fontSize:10, color:"#9BA8B5", marginLeft:6 }}>({b.note})</span>}
-            </span>
-            <span style={{ fontWeight:500, color:"#0F2336" }}>{SYM}{fmt(tf(b.value))}{lbl}</span>
-          </div>
-          <div style={{ height:10, background:"#EEF3F8", borderRadius:5, overflow:"hidden" }}>
-            <div style={{ height:"100%", width:`${(b.value/max)*100}%`, background:b.color, borderRadius:5, transition:"width 0.8s ease" }} />
-          </div>
-        </div>
-      ))}
-      {(dwi.monthly < wages.effectiveMinWage || dwi.belowLegalMin) && (
-        <div style={{ marginTop:12, padding:"8px 12px", background:"#EEF3F8", borderRadius:6, fontSize:11, color:"#4A6178" }}>
-          {tl(lang,'wc_modelBelowLegal')}
-        </div>
-      )}
-      {dwi.monthly === wages.effectiveMinWage && (
-        <div style={{ marginTop:12, padding:"8px 12px", background:"#EEF3F8", borderRadius:6, fontSize:11, color:"#4A6178" }}>
-          {tl(lang,'wc_dlcEqualsLegal')}
-        </div>
-      )}
-    </div>
-  );
-}
-
 // ─── My Income Analysis panel (Use Case 2) ────────────────────────────────
-function IncomeAnalysisPanel({ result, fmt, SYM, toUnit, ul, lang }) {
-  const [open, setOpen]             = useState(false);
+function IncomeAnalysisPanel({ result, fmt, SYM, toUnit, ul, lang, startOpen = false }) {
+  const [open, setOpen]             = useState(startOpen);
   const [incomeStr, setIncomeStr]   = useState('');
   const [incomeUnit, setIncomeUnit] = useState('monthly');
   const [userAlloc, setUserAlloc]   = useState({});
@@ -1259,9 +1213,40 @@ function _unused_ActualSpendingEditor({ result, fmt, SYM, toUnit, ul, lang }) {
   );
 }
 
+function ResultNextButton({ nextLabel, prompt, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      style={{
+        width: "100%",
+        marginTop: 16,
+        marginBottom: 8,
+        padding: "14px 18px",
+        borderRadius: 12,
+        border: "1px solid #0F2336",
+        background: "#0F2336",
+        color: "#fff",
+        cursor: "pointer",
+        fontFamily: "inherit",
+        textAlign: "left",
+        display: "flex",
+        flexDirection: "column",
+        gap: 4,
+      }}
+    >
+      <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", opacity: 0.72 }}>
+        {nextLabel}
+      </span>
+      <span style={{ fontSize: 14, fontWeight: 500, lineHeight: 1.45 }}>{prompt}</span>
+    </button>
+  );
+}
+
 function ResultPanel({ result, lang }) {
   const [unit, setUnit]           = useState("monthly");
   const [tierOpen, setTierOpen]   = useState(false);
+  const [reveal, setReveal]       = useState(0);
   const s = UI[lang] || UI.en;
   const isOA = result.employmentType === 'own_account_household';
   const tier = getHierarchyTier(result);
@@ -1287,8 +1272,12 @@ function ResultPanel({ result, lang }) {
 
   const diagnosticBody = tl(lang,'diagnosticBody').replace('{n}', String(result.householdNorm?.familySize || 3));
   const costSub = `${s.costSubFamily} ${result.input.familySize} · ${s.costSubINR} · ${unit==="hourly" ? s.costSubHourly : unit==="annually" ? s.costSubAnnually : s.costSubMonthly}`;
-  const wageCompSub = `${s.wageCompINR} ${unit==="hourly" ? s.costSubHourly : unit==="annually" ? s.costSubAnnually : s.costSubMonthly} ${s.wageCompVs}`;
   const asuseMatchLabel = result.asuseContext?.coverageTier === 'asuse_state_match' ? s.asuseStateMatch : s.asuseNational;
+
+  useEffect(() => {
+    setReveal(0);
+    setTierOpen(false);
+  }, [result]);
 
   return (
     <div style={{ animation:"fadeUp 0.4s ease" }}>
@@ -1474,50 +1463,79 @@ function ResultPanel({ result, lang }) {
         <div style={{ fontSize:11, color:"#0A5C4D", lineHeight:1.7 }}><strong>{s.takeHomeTitle}</strong> {s.takeHomeBody}</div>
       </div>
 
-      {/* Tier 2 / 3 callouts */}
-      {tier===2 && (
-        <div style={{ marginBottom:20, padding:"14px 18px", background:"#EEF6FF", border:"1px solid #B5D4F4", borderRadius:12, display:"flex", gap:12, alignItems:"flex-start" }}>
-          <div style={{ width:28, height:28, borderRadius:"50%", background:"#1A4F7A", color:"#fff", display:"flex", alignItems:"center", justifyContent:"center", fontSize:13, fontWeight:700, flexShrink:0 }}>2</div>
-          <div style={{ fontSize:12, color:"#185FA5", lineHeight:1.7 }}>
-            {s.t2_maslow} <strong>{tl(lang, `lifestyle_${result.lifestyle.tier.replace('-', '')}`)}{tl(lang, 'tier_suffix')}</strong> {s.t2_tier_worker} <strong>{uf(result.costBasket.totalWithBuffer)}</strong>. {s.t2_legal} (<strong>{uf(result.wages.effectiveMinWage)}</strong>) {s.t2_exceeds}
-          </div>
-        </div>
-      )}
-      {tier===3 && (
-        <div style={{ marginBottom:20, padding:"14px 18px", background:"#FFF8EC", border:"1px solid #F0C070", borderRadius:12, display:"flex", gap:12, alignItems:"flex-start" }}>
-          <div style={{ width:28, height:28, borderRadius:"50%", background:"#C47E17", color:"#fff", display:"flex", alignItems:"center", justifyContent:"center", fontSize:13, fontWeight:700, flexShrink:0 }}>3</div>
-          <div style={{ fontSize:12, color:"#8A5600", lineHeight:1.7 }}>
-            {s.t3_prevailing} (<strong>{uf(result.wages.realWageP50)}</strong>) {s.t3_fall_below} (<strong>{uf(result.costBasket.totalWithBuffer)}</strong>). {s.t3_cant_meet}
-          </div>
-        </div>
-      )}
-
-      {/* Maslow tier priority visualization */}
-      {result.maslowCoverage && (
-        <TierPriorityViz
-          coverage={result.maslowCoverage}
-          fmt={fmt} SYM={SYM} toUnit={toUnit} ul={ul} lang={lang} />
-      )}
-
-      {/* Wage comparison — macro overview */}
-      <div style={{ background:"#fff", border:"1px solid rgba(15,35,54,0.1)", borderRadius:14, padding:"20px 24px" }}>
-        <div style={{ fontWeight:600, fontSize:14, color:"#0F2336", marginBottom:4 }}>{s.wageComp}</div>
-        <div style={{ fontSize:12, color:"#6B7F90", marginBottom:16 }}>{wageCompSub}</div>
-        <WageComparison wages={result.wages} dwi={result.dwi} toUnit={toUnit} unitLabel={ul} lang={lang} isOA={isOA} />
-      </div>
-
-      {/* Spending story — DLC vs Prevailing breakdown */}
-      <SpendingStory result={result} fmt={fmt} SYM={SYM} toUnit={toUnit} ul={ul} lang={lang} />
-
-      {result.savingsAdvice && (
-        <SavingsAdvice
-          advice={result.savingsAdvice}
-          fmt={fmt} sym={SYM} lang={lang}
+      {reveal < 1 && (
+        <ResultNextButton
+          nextLabel={tl(lang, "result_next")}
+          prompt={tl(lang, "result_nextNeeds")}
+          onClick={() => setReveal(1)}
         />
       )}
 
-      {/* My Income Analysis — standalone card */}
-      <IncomeAnalysisPanel result={result} fmt={fmt} SYM={SYM} toUnit={toUnit} ul={ul} lang={lang} />
+      {reveal >= 1 && (
+        <>
+          {/* Tier 2 / 3 callouts */}
+          {tier===2 && (
+            <div style={{ marginBottom:20, padding:"14px 18px", background:"#EEF6FF", border:"1px solid #B5D4F4", borderRadius:12, display:"flex", gap:12, alignItems:"flex-start" }}>
+              <div style={{ width:28, height:28, borderRadius:"50%", background:"#1A4F7A", color:"#fff", display:"flex", alignItems:"center", justifyContent:"center", fontSize:13, fontWeight:700, flexShrink:0 }}>2</div>
+              <div style={{ fontSize:12, color:"#185FA5", lineHeight:1.7 }}>
+                {s.t2_maslow} <strong>{tl(lang, `lifestyle_${result.lifestyle.tier.replace('-', '')}`)}{tl(lang, 'tier_suffix')}</strong> {s.t2_tier_worker} <strong>{uf(result.costBasket.totalWithBuffer)}</strong>. {s.t2_legal} (<strong>{uf(result.wages.effectiveMinWage)}</strong>) {s.t2_exceeds}
+              </div>
+            </div>
+          )}
+          {tier===3 && (
+            <div style={{ marginBottom:20, padding:"14px 18px", background:"#FFF8EC", border:"1px solid #F0C070", borderRadius:12, display:"flex", gap:12, alignItems:"flex-start" }}>
+              <div style={{ width:28, height:28, borderRadius:"50%", background:"#C47E17", color:"#fff", display:"flex", alignItems:"center", justifyContent:"center", fontSize:13, fontWeight:700, flexShrink:0 }}>3</div>
+              <div style={{ fontSize:12, color:"#8A5600", lineHeight:1.7 }}>
+                {s.t3_prevailing} (<strong>{uf(result.wages.realWageP50)}</strong>) {s.t3_fall_below} (<strong>{uf(result.costBasket.totalWithBuffer)}</strong>). {s.t3_cant_meet}
+              </div>
+            </div>
+          )}
+
+          {/* Maslow tier priority visualization */}
+          {result.maslowCoverage && (
+            <TierPriorityViz
+              coverage={result.maslowCoverage}
+              fmt={fmt} SYM={SYM} toUnit={toUnit} ul={ul} lang={lang} />
+          )}
+
+          {result.savingsAdvice && (
+            <SavingsAdvice
+              advice={result.savingsAdvice}
+              fmt={fmt} sym={SYM} lang={lang}
+            />
+          )}
+
+          {reveal < 2 && (
+            <ResultNextButton
+              nextLabel={tl(lang, "result_next")}
+              prompt={tl(lang, "result_nextSpend")}
+              onClick={() => setReveal(2)}
+            />
+          )}
+        </>
+      )}
+
+      {reveal >= 2 && (
+        <>
+          {/* Spending story — DLC vs Prevailing breakdown */}
+          <SpendingStory result={result} fmt={fmt} SYM={SYM} toUnit={toUnit} ul={ul} lang={lang} />
+
+          {reveal < 3 && (
+            <ResultNextButton
+              nextLabel={tl(lang, "result_next")}
+              prompt={tl(lang, "result_nextAnalysis")}
+              onClick={() => setReveal(3)}
+            />
+          )}
+        </>
+      )}
+
+      {reveal >= 3 && (
+        <IncomeAnalysisPanel
+          result={result} fmt={fmt} SYM={SYM} toUnit={toUnit} ul={ul} lang={lang}
+          startOpen
+        />
+      )}
 
       {/* Code on Wages notes */}
       {(result.wages.isPieceRate || result.wages.ctcDistortionRisk || result.wages.overtimeRisk) && (
