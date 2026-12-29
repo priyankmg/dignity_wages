@@ -116,7 +116,7 @@ export default function SiteNav() {
               <span>Dignity Wage Index</span>
             </Link>
             <div className="masthead-meta">
-              <span className="data-badge">April 2026 Minimum Wage Data</span>
+              <span className="data-badge">Latest Minimum Wage Data</span>
               <LangSelect lang={lang} setLang={setLang} variant="topbar" />
             </div>
           </div>
