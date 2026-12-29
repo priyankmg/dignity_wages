@@ -12,10 +12,33 @@ const reply = (city, state, lat, lon) => {
   ] });
 };
 
-// 1. An unlisted city resolves instead of throwing.
-reply('Dindigul', 'Tamil Nadu', 10.3673, 77.9803);
-let r = await resolveCityOnline({ state: 'Tamil_Nadu', query: 'Dindigul' });
-assert(r.ok && r.nearestCity === 'Coimbatore' && Number.isFinite(r.distanceKm), JSON.stringify(r));
+const never = async () => { throw new Error('geocoder should not be called'); };
+
+// 1. A town in the stored table resolves without the geocoder, by any spelling.
+globalThis.fetch = never;
+let r;
+for (const [st, q, want] of [
+  ['Tamil_Nadu', 'Dindigul', 'Town_Tamil_Nadu_Dindigul'],
+  ['Karnataka', 'udupi', 'Town_Karnataka_Udupi'],
+  ['Karnataka', 'Mysore', 'Town_Karnataka_Mysore'],
+  ['Karnataka', 'Mysuru', 'Town_Karnataka_Mysore'],
+  ['Telangana', 'Secunderabad', 'Hyderabad'],
+  ['Delhi', 'Jaitpur', 'Delhi'],
+  ['Delhi', 'Johripur', 'Delhi'],
+  ['Tamil_Nadu', 'Madras', 'Chennai'],
+  ['Karnataka', 'ಉಡುಪಿ', 'Town_Karnataka_Udupi'],
+  ['Maharashtra', 'Thane', 'Town_Maharashtra_Thane'],
+  ['Maharashtra', 'Chandrapur', 'Town_Maharashtra_Chandrapur'],
+]) {
+  r = await resolveCityOnline({ state: st, query: q });
+  assert(r.ok && r.region === want, `${q} -> ${JSON.stringify(r)}`);
+}
+
+// 1b. A place outside the table is geocoded and priced from two cities.
+reply('Aldona', 'Goa', 15.5937, 73.8737);
+r = await resolveCityOnline({ state: 'Goa', query: 'Zzaldona' });
+assert(r.ok && r.region === 'Dyn_Goa_Aldona', JSON.stringify(r));
+assert(resolveLocationBasket(r.region).wageIdx === resolveLocationBasket('Goa').wageIdx, 'wages follow the state');
 
 // 2. A name that merely contains another city's name must not borrow its prices.
 for (const [city, st, label, lat, lon, wrong] of [
@@ -26,7 +49,7 @@ for (const [city, st, label, lat, lon, wrong] of [
 ]) {
   reply(city, label, lat, lon);
   r = await resolveCityOnline({ state: st, query: city });
-  assert(r.ok && r.nearestCity !== wrong, `${city} matched ${wrong}: ${JSON.stringify(r)}`);
+  assert(r.ok && r.region !== wrong && r.region.startsWith('Town_'), `${city} matched ${wrong}: ${JSON.stringify(r)}`);
 }
 
 // 3. Every hub is in the picker, has a cost basket, and never acts as a price source.
@@ -35,11 +58,11 @@ for (const [key, h] of Object.entries(HUB_CITIES)) {
   const b = resolveLocationBasket(key);
   assert(b?.food > 0 && b.housing > 0 && b.parentState === h.state, `${key} basket`);
   assert(!CITY_COSTS[key], `${key} must not be a price source`);
-  if (CITY_COSTS[b.capital].confidence === 'low') assert(b.confidence === 'low', `${key} confidence exceeds its source`);
+  assert(b.sourceMeta.otherFrom.length >= 1 && b.confidence !== 'high', `${key} confidence exceeds its source`);
 }
 
 // 4. Common alternate spellings resolve without the geocoder.
-globalThis.fetch = async () => { throw new Error('should not be called'); };
+globalThis.fetch = never;
 for (const [st, q, want] of [
   ['Tamil_Nadu', 'Tirupur', 'Tiruppur'], ['Tamil_Nadu', 'Shivakasi', 'Sivakasi'], ['Uttar_Pradesh', 'Banaras', 'Varanasi'],
 ]) {

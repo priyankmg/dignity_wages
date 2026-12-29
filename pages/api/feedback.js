@@ -7,7 +7,7 @@
 // Device GPS is stored only when the visitor opted in, beside the queried region.
 //
 // Inserts degrade gracefully if newer columns are not yet migrated in Neon:
-//   survey + device + geo + browser → survey + geo + browser → geo + browser
+//   survey + rent + device + geo + browser → survey + device + geo + browser → survey + geo + browser → geo + browser
 //   → geo only → legacy columns only.
 
 import { resolveRequestGeo, browserLabel, isMobileUserAgent } from '../../lib/geo';
@@ -45,6 +45,26 @@ export default async function handler(req, res) {
     const sql = neon(process.env.DATABASE_URL);
 
     const attempts = [
+      () => sql`
+        INSERT INTO dwi_feedback
+          (session_id, thumbs, comment, industry, region, family_size, dwi_monthly,
+           employment_type, disagree_figures, shown_dlc, shown_legal_min, shown_prevailing,
+           suggested_dlc, suggested_legal_min, suggested_prevailing, reported_rent, respondent_situation,
+           device_location_opt_in, device_lat, device_lon, device_city, device_region, device_state,
+           ip_country, ip_region, ip_city, browser, is_mobile)
+        VALUES
+          (${session_id ?? null}, ${thumbs ?? null}, ${commentVal},
+           ${industry ?? null}, ${region ?? null}, ${family}, ${dwi},
+           ${survey.employment_type}, ${survey.disagree_figures},
+           ${survey.shown_dlc}, ${survey.shown_legal_min}, ${survey.shown_prevailing},
+           ${survey.suggested_dlc}, ${survey.suggested_legal_min}, ${survey.suggested_prevailing},
+           ${survey.reported_rent},
+           ${survey.respondent_situation}, ${survey.device_location_opt_in},
+           ${survey.device_lat}, ${survey.device_lon},
+           ${survey.device_city}, ${survey.device_region}, ${survey.device_state},
+           ${geo.ip_country ?? null}, ${geo.ip_region ?? null},
+           ${geo.ip_city ?? null}, ${browser}, ${is_mobile})
+      `,
       () => sql`
         INSERT INTO dwi_feedback
           (session_id, thumbs, comment, industry, region, family_size, dwi_monthly,

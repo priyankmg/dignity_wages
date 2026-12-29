@@ -28,6 +28,7 @@ const disagree = parseFeedbackSurvey({
   suggested_dlc: '25,000',
   suggested_legal_min: '',
   suggested_prevailing: 99999,
+  reported_rent: '6,500',
   respondent_situation: 'checking_for_someone_else',
   employment_type: 'wage_employed',
   device_location_opt_in: false,
@@ -40,6 +41,9 @@ assert(disagree.disagree_figures === 'dlc,legal_min', 'stores selected figures')
 assert(disagree.suggested_dlc === 25000, 'parses optional rupee replacement');
 assert(disagree.suggested_legal_min === null, 'blank replacement stays empty');
 assert(disagree.suggested_prevailing === null, 'ignores rupees for figures not selected');
+assert(disagree.reported_rent === 6500, 'stores the reported rent');
+assert(parseFeedbackSurvey({ thumbs: 'down', reported_rent: 65 }).reported_rent === null, 'drops an impossible rent');
+assert(parseFeedbackSurvey({ thumbs: 'up', reported_rent: 6500 }).reported_rent === null, 'Agree stores no rent');
 assert(disagree.shown_dlc === 22000 && disagree.shown_legal_min === 13500 && disagree.shown_prevailing === 18000, 'stores shown figures');
 assert(disagree.respondent_situation === 'checking_for_someone_else', 'stores situation');
 assert(disagree.device_lat === null && disagree.device_city === null, 'drops device location without opt-in');

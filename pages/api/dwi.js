@@ -16,7 +16,7 @@ import { resolveWageFloor } from '../../lib/wageFloor';
 import { buildConfidence } from '../../lib/confidenceSummary';
 import { computeSpendingShares, computeTierCoverage, buildSavingsAdvice } from '../../lib/maslowTiers';
 import {
-  CITY_COSTS, CITY_PARENT, CITY_TIER_UNITY, COST_CATS, pickCostCats,
+  CITY_COSTS, CITY_TIER_UNITY, COST_CATS, parentStateOf, pickCostCats,
   resolveLocationBasket,
 } from '../../lib/cityCosts';
 import { EXTRA_RURAL_REGIONS } from '../../lib/locations';
@@ -160,7 +160,7 @@ function resolveAsuse(nicCode, state, asuseData) {
   const src = asuseData ?? FB_ASUSE;
   const entry = src[nicCode];
   if (!entry) return null;
-  const parent = CITY_PARENT[state] || state;
+  const parent = parentStateOf(state) || state;
   const stateRow = entry.states?.[state] || entry.states?.[parent];
   if (stateRow) {
     return { gva: stateRow.gva, workers: Math.max(1, stateRow.workers), coverage_tier: 'asuse_state_match', data_source: 'ASUSE 2023-24' };
@@ -1806,7 +1806,7 @@ function getDataCoverage(industry, region) {
   let level;
   if (ind[region] !== undefined) level = ind[region];
   else {
-    const parent = CITY_PARENT[region];
+    const parent = parentStateOf(region);
     if (parent && ind[parent] !== undefined) level = ind[parent];
     else level = ind.default ?? 'medium';
   }
@@ -1869,10 +1869,9 @@ function computeDWI({ country, industry, region, familySize, employmentType = 'w
   const ind  = indData?.[country]?.[industry];
   let reg  = regData?.[country]?.[region];
   const cityBasket = country === 'IN' ? resolveLocationBasket(region) : null;
-  if (!reg && cityBasket && country === 'IN' && String(region).startsWith('Dyn_')) {
-    const parent = cityBasket.parentState;
-    if (parent) reg = regData?.[country]?.[parent];
-  }
+  // A looked-up town has no wage row of its own: use the worker's state,
+  // whichever state its costs came from.
+  if (!reg && cityBasket) reg = regData?.[country]?.[parentStateOf(region)];
   const base = cityBasket ? pickCostCats(cityBasket) : baseCosts?.[country];
   if (!ind || !reg || !base) return null;
 

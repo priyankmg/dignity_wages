@@ -1,11 +1,8 @@
 // GET /api/geo-hint — coarse state/city suggestion from IP (no GPS).
 
 import { resolveRequestGeo } from '../../lib/geo.js';
-import {
-  inferRegionFromGeoText,
-  inferStateFromGeoText,
-  STATES_IN,
-} from '../../lib/locations.js';
+import { inferStateFromGeoText, STATES_IN } from '../../lib/locations.js';
+import { regionForDetectedPlace } from '../../lib/townTable.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
@@ -25,7 +22,7 @@ export default async function handler(req, res) {
     });
   }
 
-  const region = inferRegionFromGeoText(state, geo.ip_city, geo.ip_region);
+  const region = regionForDetectedPlace(state, geo.ip_city, geo.ip_region);
   const stateLabel = STATES_IN.find((s) => s.value === state)?.label ?? state;
 
   return res.status(200).json({
