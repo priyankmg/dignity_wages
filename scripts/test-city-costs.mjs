@@ -1,10 +1,12 @@
 // scripts/test-city-costs.mjs
-// Sanity checks for city baskets, and for the rural presets that keep distance decay.
+// Sanity checks for city baskets, and for the rural and statewide choices.
 
 import {
   CITY_COSTS, DELHI_BASE, NUMBEO_NOV_2026, resolveLocationBasket,
-  deriveFromCapital, distanceDecay, DISTANCE_DECAY,
+  deriveFromCapital, distanceDecay, DISTANCE_DECAY, REGION_WAGE_IDX, parentStateOf, COST_CATS,
 } from '../lib/cityCosts.js';
+import { RURAL_PARENT } from '../lib/locations.js';
+import { typicalTownCosts } from '../lib/townTable.js';
 
 function assert(cond, msg) {
   if (!cond) throw new Error(msg);
@@ -50,22 +52,25 @@ assert(mh.kmFromCapital === 280, mh.kmFromCapital);
 assert(mh.housing < CITY_COSTS.Mumbai.housing, `MH housing ${mh.housing} vs Mumbai ${CITY_COSTS.Mumbai.housing}`);
 
 const rural = resolveLocationBasket('Rural_Maharashtra');
-assert(rural.kmFromCapital > mh.kmFromCapital, 'rural further than state');
-assert(rural.housing <= mh.housing, `rural housing ${rural.housing} vs state ${mh.housing}`);
+assert(rural.sourceMeta.type === 'village_estimate', rural.sourceMeta.type);
+assert(rural.housing < CITY_COSTS.Mumbai.housing, 'rural housing below Mumbai');
 
 const lucknow = resolveLocationBasket('Lucknow');
 assert(lucknow.sourceMeta.type === 'city_numbeo_scaled', lucknow.sourceMeta);
 const up = resolveLocationBasket('Uttar_Pradesh');
 assert(up.capital === 'Lucknow', up.capital);
-// Rural and statewide presets keep the figures they had before v2.2.
-for (const [region, housing, food] of [['Rural_UP', 2550, 3850], ['Rural_Maharashtra', 8000, 4950], ['Rural_Goa', 9500, 4700]]) {
+// Every "Rural <state>" is a typical small town in that state less 18%, and
+// keeps its own state's rural wage scaler and legal minimum.
+for (const [region, state] of Object.entries(RURAL_PARENT)) {
   const b = resolveLocationBasket(region);
-  assert(b.housing === housing && b.food === food, `${region} moved: ${b.housing} ${b.food}`);
+  assert(b.sourceMeta.type === 'village_estimate' && b.sourceMeta.towns > 0, `${region} not a village estimate`);
+  assert(b.parentState === state && parentStateOf(region) === state, `${region} state`);
+  assert(b.wageIdx === REGION_WAGE_IDX[region], `${region} wages moved`);
+  const town = typicalTownCosts(state).costs;
+  for (const c of COST_CATS) {
+    assert(b[c] === Math.round((town[c] * 0.82) / 50) * 50, `${region} ${c}: ${b[c]} vs town ${town[c]}`);
+  }
 }
-
-const kutch = resolveLocationBasket('Rural_Gujarat');
-assert(kutch.capital === 'Ahmedabad', kutch.capital);
-assert(kutch.kmFromCapital === 420, kutch.kmFromCapital);
 
 // Islands: Chennai with fixed local multipliers, not a 1,400 km estimate.
 const an = resolveLocationBasket('Andaman_Nicobar');

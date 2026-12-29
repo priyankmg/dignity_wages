@@ -11,7 +11,8 @@ Before v2.2 a town took all its prices from one city, reduced by distance. Now e
 | Any other town, 8+ listings | Its own median rent | Two nearest base cities |
 | 1–7 listings | Own rent blended with the estimate, own share n / (n + 2) | Two nearest base cities |
 | No listings | Estimate from the two nearest cities with 5+ listings | Two nearest base cities |
-| Rural and statewide presets | Unchanged from before v2.2 | Unchanged |
+| "Rural <state>" | A typical small town in the state, less 18% | Same |
+| Statewide presets (not in the picker) | Unchanged from before v2.2 | Unchanged |
 | Andaman & Nicobar, Ladakh | Chennai or Srinagar × fixed local multipliers | Same |
 
 - Housing line = 12,000 × median rent ÷ 15,750 (Delhi's median), rounded to ₹50.
@@ -24,6 +25,8 @@ Before v2.2 a town took all its prices from one city, reduced by distance. Now e
 - `hold` stops a city's rent being used. It is set where 5 or more usable listings were found and most were fully furnished flats.
 - Kochi and Kozhikode count only listings known to be semi-furnished or unfurnished, because most were fully furnished flats. `neighbour` = yes lets them price nearby towns although few listings are left.
 - One listing is noisy but still helps: in a test on 83 places, one real listing blended this way cut the average miss compared with the estimate alone.
+- "Rural <state>" is one village estimate for the whole state, because a village could be anywhere in it. It takes the middle cost of the state's towns with no listings, line by line, less 18%.
+- Where the 18% comes from: the 2011–12 all-India poverty lines were ₹816 rural and ₹1,000 urban, and Anker-method estimates for September 2025 put rural Tamil Nadu, Telangana and Karnataka 17%, 13% and 25% below their non-metro cities. Both average 18%.
 - Every constant is in `PRICING` in `lib/locationPricing.js`.
 
 - Suburbs inside a metro's city limits, such as Secunderabad or Borivli, use that metro's figures. So does all of Delhi.
