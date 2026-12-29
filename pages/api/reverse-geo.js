@@ -1,12 +1,9 @@
 // POST /api/reverse-geo — map device GPS to state + region picker ids.
 
-import {
-  inferRegionFromGeoText,
-  inferStateFromGeoText,
-  STATES_IN,
-} from '../../lib/locations.js';
+import { inferStateFromGeoText, STATES_IN } from '../../lib/locations.js';
+import { regionForDetectedPlace } from '../../lib/townTable.js';
 
-const UA = 'DignityWageIndex/1.0 (https://dignity-wages.vercel.app; dignity wage research)';
+const UA = 'DignityWageIndex/1.0 (https://www.dignitywageindex.com; dignity wage research)';
 
 function inIndia(lat, lon) {
   return lat >= 6 && lat <= 38 && lon >= 67 && lon <= 98;
@@ -54,7 +51,7 @@ export default async function handler(req, res) {
       });
     }
 
-    const region = inferRegionFromGeoText(state, cityName, regionName);
+    const region = regionForDetectedPlace(state, cityName, regionName, { lat: latitude, lon: longitude });
     const stateLabel = STATES_IN.find((s) => s.value === state)?.label ?? state;
 
     return res.status(200).json({

@@ -3,6 +3,7 @@ import {
   searchLocationsInState,
   resolveTypedLocation,
   findLocationAcrossStates,
+  placeFromRegionId,
 } from "../lib/locations";
 import { tl } from "../lib/i18n";
 
@@ -19,9 +20,32 @@ export default function LocationCombobox({
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
+  const [towns, setTowns] = useState([]);
   const wrapRef = useRef(null);
 
-  const options = useMemo(() => {
+  // Towns outside the picker list, looked up by name as the user types.
+  useEffect(() => {
+    const q = query.trim();
+    const picked = placeFromRegionId(region)?.name;
+    if (!state || q.length < 2 || q === picked) {
+      setTowns([]);
+      return undefined;
+    }
+    const ctrl = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/towns?${new URLSearchParams({ state, q })}`, { signal: ctrl.signal });
+        const data = await res.json();
+        setTowns(Array.isArray(data.towns) ? data.towns : []);
+      } catch { /* typing on; the lookup on submit still works */ }
+    }, 200);
+    return () => {
+      clearTimeout(timer);
+      ctrl.abort();
+    };
+  }, [state, query, region]);
+
+  const pickerOptions = useMemo(() => {
     if (!state) return [];
     const hits = searchLocationsInState(state, query);
     const q = query.trim().toLowerCase();
@@ -31,6 +55,14 @@ export default function LocationCombobox({
       (c) => hits.includes(c) || locName(c, lang).toLowerCase().includes(q),
     );
   }, [state, query, lang, locName]);
+
+  const options = useMemo(() => {
+    const listed = new Set(pickerOptions.map((c) => c.label.toLowerCase()));
+    return [
+      ...pickerOptions,
+      ...towns.filter((t) => !listed.has(t.label.toLowerCase())).map((t) => ({ ...t, kind: "town" })),
+    ];
+  }, [pickerOptions, towns]);
 
   useEffect(() => {
     if (!state) {
@@ -42,7 +74,12 @@ export default function LocationCombobox({
       return;
     }
     const loc = searchLocationsInState(state, "").find((c) => c.value === region);
-    if (loc) setQuery(locName(loc, lang));
+    if (loc) {
+      setQuery(locName(loc, lang));
+      return;
+    }
+    const place = placeFromRegionId(region);
+    if (place) setQuery((q) => q || place.name);
   }, [state, region, lang, locName]);
 
   useEffect(() => {
@@ -54,7 +91,7 @@ export default function LocationCombobox({
   }, []);
 
   const pick = (loc) => {
-    const label = locName(loc, lang);
+    const label = loc.kind === "town" ? loc.label : locName(loc, lang);
     setRegion(loc.value);
     setQuery(label);
     // The region id is already known, so clear the free text: sending a
@@ -65,6 +102,14 @@ export default function LocationCombobox({
 
   const onBlurResolve = () => {
     if (!query.trim()) return;
+    // A town chosen from the list is already settled.
+    const town = towns.find((t) => t.label.toLowerCase() === query.trim().toLowerCase());
+    if (town && !resolveTypedLocation(state, query)) {
+      setRegion(town.value);
+      onQueryChange?.("");
+      return;
+    }
+    if (placeFromRegionId(region)?.name === query.trim()) return;
     if (state) {
       const typed = query.trim().toLowerCase();
       const native = searchLocationsInState(state, "").find(
@@ -179,7 +224,7 @@ export default function LocationCombobox({
                     {tl(lang, "loc_rural")}
                   </span>
                 ) : null}
-                {locName(loc, lang)}
+                {loc.kind === "town" ? loc.label : locName(loc, lang)}
               </button>
             </li>
           ))}

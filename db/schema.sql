@@ -238,6 +238,7 @@ CREATE TABLE IF NOT EXISTS dwi_feedback (
   suggested_dlc INTEGER,                         -- optional replacement, if they know it
   suggested_legal_min INTEGER,
   suggested_prevailing INTEGER,
+  reported_rent INTEGER,                         -- one-room rent in that town, if they know it
   respondent_situation VARCHAR(40),              -- live_or_work_here | checking_for_someone_else
   -- Device GPS only after a clear opt-in. Stored beside queried region so a
   -- researcher in Delhi checking Rural Assam is not treated as Assam evidence.

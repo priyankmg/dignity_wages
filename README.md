@@ -60,7 +60,7 @@ INPUT: industry, region, family_size, employment_type
          ▼
 ┌────────────────────────────────────────────┐
 │  STEP 2 — Maslow cost basket               │
-│  Location basket (city capital / decay)    │
+│  Location basket (own rent / two cities)   │
 │  ÷ workers per household by lifestyle      │
 └────────────────────────────────────────────┘
          │
@@ -72,7 +72,7 @@ INPUT: industry, region, family_size, employment_type
 └────────────────────────────────────────────┘
 ```
 
-Location baskets: `lib/cityCosts.js` (Numbeo-scaled capitals + distance decay). Picker hierarchy: `lib/locations.js` (`STATES_IN`, cities, `Rural_*` regions).
+Location baskets: `lib/cityCosts.js`, priced by `lib/locationPricing.js` from the stored tables in `lib/data/`. Rules and refresh steps: `docs/location-costs.md`. Picker hierarchy: `lib/locations.js` (`STATES_IN`, cities, `Rural_*` regions).
 
 ---
 

@@ -3,7 +3,7 @@ import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import Head from "next/head";
 import Link from "next/link";
 import { INDUSTRIES } from "../lib/industries";
-import { STATES_IN, LOCATION_I18N, allLocationsInState } from "../lib/locations";
+import { STATES_IN, LOCATION_I18N, allLocationsInState, placeFromRegionId } from "../lib/locations";
 import SiteNav from "../components/SiteNav";
 import { useLanguage } from "../components/LanguageProvider";
 import SiteFooter from "../components/SiteFooter";
@@ -88,27 +88,43 @@ function regionLabel(id, lang, fallback) {
   const named = (LOCATION_I18N[lang] || {})[key] || (REG_NAMES[lang] || {})[key];
   if (named) return named;
   if (fallback) return fallback;
-  const dynState = STATES_IN.find((st) => key.startsWith(`Dyn_${st.value}_`));
-  if (dynState) return key.slice(`Dyn_${dynState.value}_`.length).replace(/_/g, " ");
+  const place = placeFromRegionId(key);
+  if (place) return place.name;
   return key.replace(/_/g, " ");
+}
+
+function placeList(places, lang) {
+  const names = (places || []).map((p) => {
+    const city = regionLabel(p.city, lang);
+    return p.km > 0 ? tlf(lang, "costNote_place", { city, km: p.km }) : city;
+  });
+  return new Intl.ListFormat(lang, { type: "conjunction" }).format(names);
 }
 
 function costSourceNote(src, lang) {
   if (!src?.type) return null;
   const city = src.displayName || regionLabel(src.city, lang);
-  const capital = regionLabel(src.capital, lang, src.capital);
-  const km = src.kmFromCapital ?? "";
   if (src.type === "city_numbeo_scaled") {
-    if (src.displayName && src.capital) {
-      return tlf(lang, "costNote_numbeoMatch", { city, capital });
-    }
-    return tlf(lang, "costNote_numbeo", { city: city || capital });
+    return src.housingSource === "own"
+      ? tlf(lang, "costNote_cityRent", { city, n: src.listings })
+      : tlf(lang, "costNote_numbeo", { city });
   }
   if (src.type === "derived_from_capital") {
-    return tlf(lang, "costNote_capital", { city: regionLabel(src.city, lang, city), capital, km });
+    const capital = regionLabel(src.capital, lang, src.capital);
+    return tlf(lang, "costNote_capital", { city, capital, km: src.kmFromCapital ?? "" });
   }
-  if (src.type === "derived_from_observed_city") {
-    return tlf(lang, "costNote_observed", { city, capital, km });
+  if (src.type === "adjusted_city") {
+    return tlf(lang, "costNote_adjusted", { city, places: placeList(src.housingFrom, lang) });
+  }
+  if (src.type === "two_city") {
+    const parts = [
+      tlf(lang, `costNote_${src.housingSource}`, {
+        city, n: src.listings, places: placeList(src.housingFrom, lang),
+      }),
+    ];
+    if (src.nearMetro) parts.push(tlf(lang, "costNote_nearMetro", { city, metro: regionLabel(src.nearMetro.city, lang) }));
+    parts.push(tlf(lang, "costNote_other", { places: placeList(src.otherFrom, lang) }));
+    return parts.join(" ");
   }
   return null;
 }
@@ -143,12 +159,8 @@ function resolveErrorMessage(picked, lang, stateVal) {
 }
 
 function lookupHint(picked, lang) {
-  if (!picked?.ok || !picked.method || picked.method === "picker") return "";
-  const city = picked.cityLabel || "";
-  const capital = regionLabel(picked.nearestCity, lang, picked.nearestCity);
-  if (picked.method === "numbeo_online") return tlf(lang, "locHint_numbeo", { city, capital });
-  if (picked.method === "decay") return tlf(lang, "locHint_decay", { city, capital, km: picked.distanceKm ?? "" });
-  return "";
+  if (!picked?.ok || picked.method !== "town") return "";
+  return tlf(lang, "locHint_town", { city: picked.cityLabel || "" });
 }
 
 function suggestionLabel(item, lang, stateVal) {
@@ -886,6 +898,7 @@ function FeedbackPanel({ result, lang, sessionId }) {
   const [rightDlc,  setRightDlc]  = useState("");
   const [rightMin,  setRightMin]  = useState("");
   const [rightPrev, setRightPrev] = useState("");
+  const [localRent, setLocalRent] = useState("");
   const [situation, setSituation] = useState("");
   const [shareLoc,  setShareLoc]  = useState(false);
   const [locBusy,   setLocBusy]   = useState(false);
@@ -902,7 +915,7 @@ function FeedbackPanel({ result, lang, sessionId }) {
 
   const resetSurvey = () => {
     setFigures([]);
-    setRightDlc(""); setRightMin(""); setRightPrev("");
+    setRightDlc(""); setRightMin(""); setRightPrev(""); setLocalRent("");
     setSituation("");
     setShareLoc(false); setLocBusy(false); setLocNote(""); setDeviceFix(null);
   };
@@ -994,6 +1007,7 @@ function FeedbackPanel({ result, lang, sessionId }) {
         payload.suggested_dlc = figures.includes("dlc") ? parseRupeeInput(rightDlc) : null;
         payload.suggested_legal_min = figures.includes("legal_min") ? parseRupeeInput(rightMin) : null;
         payload.suggested_prevailing = figures.includes("prevailing") ? parseRupeeInput(rightPrev) : null;
+        payload.reported_rent = parseRupeeInput(localRent);
         payload.respondent_situation = situation || null;
         payload.device_location_opt_in = Boolean(shareLoc && deviceFix);
         if (shareLoc && deviceFix) {
@@ -1092,6 +1106,18 @@ function FeedbackPanel({ result, lang, sessionId }) {
               <input type="checkbox" checked={figures.includes("unsure")} onChange={() => toggleFigure("unsure")} />
               <span>{s.fb_unsure}</span>
             </label>
+          </div>
+          <div style={{ marginBottom:12 }}>
+            <label htmlFor="fb-rent" style={{ display:"block", fontSize:13, fontWeight:600, color:"var(--ink-primary)", marginBottom:6 }}>{s.fb_rent}</label>
+            <input
+              id="fb-rent"
+              type="text"
+              inputMode="numeric"
+              value={localRent}
+              onChange={(e) => setLocalRent(e.target.value)}
+              placeholder={s.fb_rupeeOptional}
+              style={{ width:"100%", maxWidth:220, padding:"7px 10px", borderRadius:2, border:"1px solid var(--rule-hairline)", fontSize:13, fontFamily:"inherit", boxSizing:"border-box" }}
+            />
           </div>
           <div style={{ fontSize:13, fontWeight:600, color:"var(--ink-primary)", marginBottom:8 }}>{s.fb_whose}</div>
           <div style={{ display:"flex", flexDirection:"column", gap:6, marginBottom:12 }}>
