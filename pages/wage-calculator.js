@@ -750,7 +750,8 @@ function ResultPanel({ result, lang }) {
     ...style,
     label:       tl(lang, `ht${tier}_label`),
     shortLabel:  tl(lang, `ht${tier}_short`),
-    description: tl(lang, `ht${tier}_desc`),
+    // Tier 4 means pay is below the legal minimum. In a few places it still covers the DLC.
+    description: tl(lang, tier === 4 && result.wages.realWageP50 >= result.dwi.monthly ? 'ht4_descMin' : `ht${tier}_desc`),
   };
 
   const toUnit = (m) => unit==="hourly" ? m/208 : unit==="annually" ? m*12 : m;
