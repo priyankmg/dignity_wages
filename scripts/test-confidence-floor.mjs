@@ -88,11 +88,11 @@ const upFloor = resolveWageFloor({
   country: 'IN',
   industry: 'Construction',
   region: 'Uttar_Pradesh',
-  regionMin: 11314,
+  regionMin: 12530,
 });
 assert(upFloor.wageFloorConfidence === 'verified', 'UP Construction verified');
 assert(
-  upFloor.effectiveMin === Math.round(Math.max(11314, 435.14 * 26)),
+  upFloor.effectiveMin === Math.round(Math.max(12530, 481.93 * 26)),
   `UP floor=${upFloor.effectiveMin}`
 );
 

@@ -13,6 +13,7 @@
 // This avoids any CJS/ESM conflict and works in all Next.js configurations.
 
 import { resolveWageFloor } from '../../lib/wageFloor';
+import { upMinWage } from '../../lib/upMinWage.js';
 import { buildConfidence } from '../../lib/confidenceSummary';
 import { computeSpendingShares, computeTierCoverage, buildSavingsAdvice } from '../../lib/maslowTiers';
 import {
@@ -236,9 +237,9 @@ const FB_REGIONS = {
     Pune:             { minWage:13921, tier:'city',  costIdx:1.00, currency:'INR' }, // MH Zone I
     Patna:            { minWage:11336, tier:'city',  costIdx:1.00, currency:'INR' }, // BR
     Hyderabad:        { minWage:16000, tier:'city',  costIdx:1.00, currency:'INR' }, // TS Zone I
-    Kanpur:           { minWage:11314, tier:'city',  costIdx:1.00, currency:'INR' }, // UP
+    Kanpur:           { minWage:13190, tier:'city',  costIdx:1.00, currency:'INR' }, // UP Oct 2026, by district
     Jaipur:           { minWage:12350, tier:'city',  costIdx:1.00, currency:'INR' }, // RJ
-    Lucknow:          { minWage:11314, tier:'city',  costIdx:1.00, currency:'INR' }, // UP capital
+    Lucknow:          { minWage:13190, tier:'city',  costIdx:1.00, currency:'INR' }, // UP Oct 2026, by district
     Ahmedabad:        { minWage:13076, tier:'city',  costIdx:1.00, currency:'INR' }, // GJ proxy for Gandhinagar
     Bhopal:           { minWage:12425, tier:'city',  costIdx:1.00, currency:'INR' }, // MP
     Bhubaneswar:      { minWage:12272, tier:'city',  costIdx:1.00, currency:'INR' }, // OD
@@ -254,9 +255,9 @@ const FB_REGIONS = {
     Gurgaon:          { minWage:14000, tier:'city',  costIdx:1.00, currency:'INR' }, // HR / NCR
     Coimbatore:      { minWage:13500, tier:'city',  costIdx:1.00, currency:'INR' }, // TN state rate
     Surat:           { minWage:13076, tier:'city',  costIdx:1.00, currency:'INR' }, // GJ state rate
-    Noida:           { minWage:11314, tier:'city',  costIdx:1.00, currency:'INR' }, // UP state rate
+    Noida:           { minWage:13884, tier:'city',  costIdx:1.00, currency:'INR' }, // UP Oct 2026, by district
     Indore:          { minWage:12425, tier:'city',  costIdx:1.00, currency:'INR' }, // MP state rate
-    Agra:            { minWage:11314, tier:'city',  costIdx:1.00, currency:'INR' }, // UP state rate
+    Agra:            { minWage:13190, tier:'city',  costIdx:1.00, currency:'INR' }, // UP Oct 2026, by district
     Vijayawada:      { minWage:13650, tier:'city',  costIdx:1.00, currency:'INR' }, // AP state rate
     Tiruppur:        { minWage:13500, tier:'city',  costIdx:1.00, currency:'INR' }, // TN state rate
     Erode:           { minWage:13500, tier:'city',  costIdx:1.00, currency:'INR' }, // TN state rate
@@ -264,9 +265,9 @@ const FB_REGIONS = {
     Madurai:         { minWage:13500, tier:'city',  costIdx:1.00, currency:'INR' }, // TN state rate
     Ambur:           { minWage:13500, tier:'city',  costIdx:1.00, currency:'INR' }, // TN state rate
     Sivakasi:        { minWage:13500, tier:'city',  costIdx:1.00, currency:'INR' }, // TN state rate
-    Bhadohi:         { minWage:11314, tier:'city',  costIdx:1.00, currency:'INR' }, // UP state rate
-    Varanasi:        { minWage:11314, tier:'city',  costIdx:1.00, currency:'INR' }, // UP state rate
-    Moradabad:       { minWage:11314, tier:'city',  costIdx:1.00, currency:'INR' }, // UP state rate
+    Bhadohi:         { minWage:12530, tier:'city',  costIdx:1.00, currency:'INR' }, // UP Oct 2026, by district
+    Varanasi:        { minWage:13190, tier:'city',  costIdx:1.00, currency:'INR' }, // UP Oct 2026, by district
+    Moradabad:       { minWage:13190, tier:'city',  costIdx:1.00, currency:'INR' }, // UP Oct 2026, by district
     Ludhiana:        { minWage:11726, tier:'city',  costIdx:1.00, currency:'INR' }, // PB state rate
     Panipat:         { minWage:14000, tier:'city',  costIdx:1.00, currency:'INR' }, // HR state rate
     Vapi:            { minWage:13076, tier:'city',  costIdx:1.00, currency:'INR' }, // GJ state rate
@@ -283,7 +284,7 @@ const FB_REGIONS = {
     West_Bengal:      { minWage:10383, tier:'tier1', costIdx:0.78, currency:'INR' }, // Jan 2026 Zone A
     Rajasthan:        { minWage:12350, tier:'tier1', costIdx:0.72, currency:'INR' }, // Apr 2026
     Madhya_Pradesh:   { minWage:12425, tier:'tier1', costIdx:0.70, currency:'INR' }, // Apr 2026
-    Uttar_Pradesh:    { minWage:11314, tier:'tier2', costIdx:0.65, currency:'INR' }, // Apr 2026
+    Uttar_Pradesh:    { minWage:12530, tier:'tier2', costIdx:0.65, currency:'INR' }, // Oct 2026, most districts (lib/upMinWage.js)
     Himachal_Pradesh: { minWage:12750, tier:'tier2', costIdx:0.68, currency:'INR' }, // Apr 2025
     Odisha:           { minWage:12272, tier:'tier2', costIdx:0.62, currency:'INR' }, // Apr 2026
     Chhattisgarh:     { minWage:11176, tier:'tier2', costIdx:0.61, currency:'INR' }, // Oct 2025 Zone A
@@ -306,7 +307,7 @@ const FB_REGIONS = {
     Andaman_Nicobar:  { minWage:16952, tier:'tier1', costIdx:0.82, currency:'INR' }, // Jan 2026
     // Rural sub-tiers for high-population agricultural states
     // costIdx reflects rural cost levels — approx 0.38–0.50 of metro Delhi
-    Rural_UP:         { minWage:11314, tier:'tier3', costIdx:0.42, currency:'INR' }, // same as UP state floor
+    Rural_UP:         { minWage:12530, tier:'tier3', costIdx:0.42, currency:'INR' }, // same as UP state floor
     Rural_Bihar:      { minWage:11336, tier:'tier3', costIdx:0.38, currency:'INR' }, // same as Bihar state floor
     Rural_Rajasthan:  { minWage:12350, tier:'tier3', costIdx:0.44, currency:'INR' },
     Rural_MP:         { minWage:12425, tier:'tier3', costIdx:0.43, currency:'INR' },
@@ -1878,7 +1879,11 @@ function computeDWI({ country, industry, region, familySize, employmentType = 'w
   const isOwnAccount = employmentType === 'own_account_household';
 
   const { lifestyle:ls, p25, p50, p75 } = ind;
-  const { minWage:regionMin, tier, costIdx } = reg;
+  const { tier, costIdx } = reg;
+  // Uttar Pradesh sets its minimum by district; other states use one figure.
+  const regionMin = country === 'IN' && (parentStateOf(region) || region) === 'Uttar_Pradesh'
+    ? upMinWage(region, cityBasket?.upDistrict)
+    : reg.minWage;
   // Two-tier wage floor: only verified industry×region day-rates may raise
   // the statutory floor. Unverified generic minDay must not override regionMin.
   const {

@@ -110,7 +110,7 @@ assert(checked > 3000, `only ${checked} towns`);
 const udupi = resolveLocationBasket('Town_Karnataka_Udupi');
 assert(udupi.sourceMeta.otherFrom[0].city === 'Goa' && udupi.wageIdx === REGION_WAGE_IDX.Karnataka, 'Udupi');
 assert(udupi.wageIdx !== CITY_WAGE_IDX.Goa, 'Udupi must not take Goa wages');
-const floor = resolveWageFloor({ country: 'IN', industry: 'Construction', region: 'Town_Uttar_Pradesh_Hapur', regionMin: 11314 });
+const floor = resolveWageFloor({ country: 'IN', industry: 'Construction', region: 'Town_Uttar_Pradesh_Hapur', regionMin: 12530 });
 assert(floor.wageFloorConfidence === 'verified', 'a UP town uses the verified UP construction rate');
 
 // 11. A base city with its own rents uses them; a held one keeps the Numbeo line.
