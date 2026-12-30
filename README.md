@@ -18,7 +18,7 @@ Dignity Wage Index answers a different question: **given where a worker lives, w
 Key outputs per query:
 
 - **Dignified Living Cost (DLC)** — per earner, monthly, take-home Maslow basket (incl. 15% resilience buffer)
-- **Legal minimum wage** — the state's general unskilled rate for its highest zone, or a verified industry rate where that is higher
+- **Legal minimum wage** — the state's general unskilled rate for its highest zone (by district in Uttar Pradesh), or a verified industry rate where that is higher
 - **Prevailing market wage** — P25 / P50 / P75
 - **Priority tier** — four-level classification (Dignity Met → Dignity Crisis)
 - **Verdict & confidence** — model grounding + data coverage
@@ -294,7 +294,7 @@ Rent for a single place is less certain. With the real rents of 89 places hidden
 - Village presets use one figure per state, so they can't tell a village near a city from a remote one.
 - Rents are asking prices from listings. Cheaper rooms let by word of mouth can be missing.
 - The number of earners is assumed from the industry's lifestyle score, not measured for each family.
-- Legal minimums are for the state's highest zone. Smaller towns can have a lower rate.
+- Legal minimums are for the state's highest zone, so smaller towns can have a lower rate. Uttar Pradesh is the exception: it uses each district's own rate (`lib/upMinWage.js`), and villages use the lowest one.
 - Benchmark wages and thin Numbeo samples are flagged in coverage metadata.
 - ASUSE covers a subset of NIC codes; other industries disable own-account.
 - Abuse guardrails are in-memory per serverless instance — use Vercel firewall / shared store for fleet-wide limits.

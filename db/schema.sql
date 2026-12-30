@@ -348,7 +348,7 @@ INSERT INTO dwi_regions (country, region_id, region_label, tier, min_wage_monthl
   ('IN','West_Bengal',      'West Bengal',        'tier1', 10383, 0.78, 'INR', '2026-01-01', 'WB Govt Jan 2026, Zone A; India Briefing/Simpliance'),
   ('IN','Rajasthan',        'Rajasthan',          'tier1', 12350, 0.72, 'INR', '2026-04-01', 'Rajasthan Govt Apr 2026; Omnivoo'),
   ('IN','Madhya_Pradesh',   'Madhya Pradesh',     'tier1', 12425, 0.70, 'INR', '2026-04-01', 'MP Govt Apr 2026; India Briefing/Simpliance'),
-  ('IN','Uttar_Pradesh',    'Uttar Pradesh',      'tier2', 11314, 0.65, 'INR', '2026-04-01', 'UP Govt Apr 2026; India Briefing/Simpliance'),
+  ('IN','Uttar_Pradesh',    'Uttar Pradesh',      'tier2', 12530, 0.65, 'INR', '2026-10-01', 'UP Govt Oct 2026, most districts; the app uses lib/upMinWage.js by district'),
   ('IN','Himachal_Pradesh', 'Himachal Pradesh',   'tier2', 12750, 0.68, 'INR', '2025-04-01', 'HP Govt Apr 2025, Zone I; India Briefing/Simpliance'),
   ('IN','Odisha',           'Odisha',             'tier2', 12272, 0.62, 'INR', '2026-04-01', 'Odisha Govt Apr 2026; India Briefing/Simpliance'),
   ('IN','Chhattisgarh',     'Chhattisgarh',       'tier2', 11176, 0.61, 'INR', '2025-10-01', 'CG Govt Oct 2025, Zone A; India Briefing/Simpliance'),
@@ -368,7 +368,7 @@ INSERT INTO dwi_regions (country, region_id, region_label, tier, min_wage_monthl
   ('IN','Pune',       'Pune',       'city', 13921, 1.00, 'INR', '2026-11-01', 'Numbeo COL Nov 2026 scaled from Delhi; MH Zone I min wage'),
   ('IN','Patna',      'Patna',      'city', 11336, 1.00, 'INR', '2026-11-01', 'Numbeo COL Nov 2026 scaled from Delhi; BR min wage — thin Numbeo sample'),
   ('IN','Hyderabad',  'Hyderabad',  'city', 16000, 1.00, 'INR', '2026-11-01', 'Numbeo COL Nov 2026 scaled from Delhi; TS Zone I min wage'),
-  ('IN','Kanpur',     'Kanpur',     'city', 11314, 1.00, 'INR', '2026-11-01', 'Numbeo COL Nov 2026 scaled from Delhi; UP min wage — thin Numbeo sample'),
+  ('IN','Kanpur',     'Kanpur',     'city', 13190, 1.00, 'INR', '2026-11-01', 'Numbeo COL Nov 2026 scaled from Delhi; UP min wage — thin Numbeo sample'),
   ('IN','Jaipur',     'Jaipur',     'city', 12350, 1.00, 'INR', '2026-11-01', 'Numbeo COL Nov 2026 scaled from Delhi; RJ min wage');
 
 -- ── Bangladesh regions ────────────────────────────────────────────────────────
