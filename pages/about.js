@@ -5,6 +5,20 @@ import EditorialLayout from "../components/EditorialLayout";
 import { useLanguage } from "../components/LanguageProvider";
 import { tl } from "../lib/i18n";
 
+const LINKEDIN_PLAIN = "www.linkedin.com/priyankmohan/";
+
+function renderAboutIntro(text) {
+  const i = text.indexOf(LINKEDIN_PLAIN);
+  if (i === -1) return text;
+  return (
+    <>
+      {text.slice(0, i)}
+      <span>{LINKEDIN_PLAIN}</span>
+      {text.slice(i + LINKEDIN_PLAIN.length)}
+    </>
+  );
+}
+
 export default function About() {
   const { lang } = useLanguage();
   const en = lang === "en";
@@ -38,7 +52,7 @@ export default function About() {
             ) : (
               <div className="eyebrow section-index">0{n}</div>
             )}
-            <p>{tl(lang, `about_p${n}`)}</p>
+            <p>{n === 1 ? renderAboutIntro(tl(lang, "about_p1")) : tl(lang, `about_p${n}`)}</p>
           </section>
         ))}
 
